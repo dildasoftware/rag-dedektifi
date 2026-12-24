@@ -20,9 +20,12 @@ class Script:
     def __init__(self, *replies):
         self.replies = list(replies)
         self.states = []
+        self.tools = []
 
     def __call__(self, system, state, schema):
         self.states.append(state)
+        choices = schema["properties"]["islem"]["anyOf"]
+        self.tools.append([choice["properties"]["arac"]["enum"][0] for choice in choices])
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
@@ -92,6 +95,17 @@ def test_step_limit_and_repeat_notice(make_lab):
     assert run.stop_reason == "tur sınırı doldu"
     assert run.steps[1].result.startswith("Bu deney zaten yapılmıştı")
     assert "Az tur kaldı" in script.states[0]
+
+
+def test_only_possible_actions_are_offered(make_lab):
+    script = Script(
+        act("bozulma_dene", bozulmalar=["ascii"]),
+        act("bulgu_yaz", bozulmalar=["ascii"], duzeltmeler=[], aciklama="a"),
+        act("bitir"),
+    )
+    investigate(make_lab(budget=4), script)  # bütçe tek deneye yeter
+    assert script.tools[0] == ["bozulma_dene", "duzeltme_dene"]
+    assert script.tools[1] == ["hatalara_bak", "bulgu_yaz", "bitir"]
 
 
 def test_work_is_kept_when_the_model_crashes(make_lab):

@@ -17,12 +17,15 @@ MAX_INVALID = 3  # üst üste bu kadar geçersiz cevapta durulur
 MAX_IDLE = 5  # üst üste bu kadar tur yeni bir şey denenmezse durulur
 
 _TOOLS = {
-    "bozulma_dene": "seçtiğin bozulmaları bütün sorulara birlikte uygular, kayıpları sayar",
-    "duzeltme_dene": "aynı bozulmaları düzeltmeyle ve düzeltmesiz karşılaştırır; düzgün yazılmış "
-    "soruların bozulup bozulmadığına da bakar",
-    "hatalara_bak": "bir deneyde kaybedilen sorulardan örnek gösterir (bütçe harcamaz)",
-    "ara": "bir soruyu kendi yazdığın metinle arar, doğru cevabın sırasını verir (1 arama)",
-    "bulgu_yaz": "deneylerle desteklenen bir sonucu kaydeder (bütçe harcamaz)",
+    "bozulma_dene": "(bozulmalar) seçtiğin bozulmaları bütün sorulara birlikte uygular, "
+    "kayıpları sayar",
+    "duzeltme_dene": "(bozulmalar, duzeltmeler) aynı bozulmaları düzeltmeyle ve düzeltmesiz "
+    "karşılaştırır; düzgün yazılmış soruların bozulup bozulmadığına da bakar",
+    "hatalara_bak": "(deney_no) bir deneyde kaybedilen sorulardan örnek gösterir (bütçe harcamaz)",
+    "ara": "(soru_id, metin) bir soruyu kendi yazdığın metinle arar, doğru cevabın sırasını "
+    "verir (1 arama)",
+    "bulgu_yaz": "(bozulmalar, duzeltmeler, aciklama) deneylerle desteklenen bir sonucu kaydeder "
+    "(bütçe harcamaz); düzeltme önermiyorsan duzeltmeler boş liste olur",
     "bitir": "araştırmayı bitirir",
 }
 
@@ -74,8 +77,7 @@ asıl nedeni ayır.
 - Yalnızca deney sonuçlarına dayan. Yapmadığın deneyin sonucunu varsayma, sayı uydurma.
 - Aynı deneyi tekrarlama. Arama bütçen ve tur sayın sınırlı.
 - Bulgularını en geç son turlarda bulgu_yaz ile kaydet, sonra bitir.
-- hipotez ve gerekce alanlarına birer kısa Türkçe cümle yaz. Örnek biçim:
-{{"hipotez": "...", "gerekce": "...", "islem": {{"arac": "hatalara_bak", "deney_no": 1}}}}
+- Cevabın bir JSON nesnesi: hipotez (neyi sınıyorsun, kısa bir Türkçe cümle), gerekce (neden bu işlem, kısa bir Türkçe cümle) ve islem (aşağıdaki işlemlerden biri, alanlarıyla).
 
 BOZULMALAR
 {lines({name: text for name, (_, text) in COMPONENTS.items()})}
@@ -88,6 +90,7 @@ DÜZELTMELER
 
 
 def reply_schema(lab: Lab) -> dict:
+    """Cevabın şeması. O an yapılamayacak işlemler hiç sunulmaz; model onlarda takılmaz."""
     components = {
         "type": "array",
         "items": {"type": "string", "enum": list(COMPONENTS)},
@@ -103,11 +106,17 @@ def reply_schema(lab: Lab) -> dict:
     parameters = {
         "bozulma_dene": {"bozulmalar": components},
         "duzeltme_dene": {"bozulmalar": components, "duzeltmeler": {**fixes, "minItems": 1}},
-        "hatalara_bak": {"deney_no": {"type": "integer"}},
+        "hatalara_bak": {
+            "deney_no": {"type": "integer", "enum": [e.number for e in lab.experiments]}
+        },
         "ara": {"soru_id": text, "metin": text},
         "bulgu_yaz": {"bozulmalar": components, "duzeltmeler": fixes, "aciklama": text},
         "bitir": {},
     }
+    if not lab.experiments:
+        parameters = {name: parameters[name] for name in ("bozulma_dene", "duzeltme_dene")}
+    elif lab.remaining == 0:
+        parameters = {name: parameters[name] for name in ("hatalara_bak", "bulgu_yaz", "bitir")}
     actions = [
         {
             "type": "object",
@@ -234,12 +243,12 @@ def investigate(
     lab: Lab, ask: Ask, max_steps: int = 25, on_step: Callable[[Step], None] = lambda step: None
 ) -> Run:
     run = Run()
-    system, schema = system_message(lab), reply_schema(lab)
+    system = system_message(lab)
     invalid_in_a_row = idle_in_a_row = 0
     warned_empty = False
     while len(run.steps) < max_steps:
         try:
-            reply = ask(system, _state(lab, run, max_steps), schema)
+            reply = ask(system, _state(lab, run, max_steps), reply_schema(lab))
         except LLMError as error:
             # Buraya kadarki deneyler kaybolmasın: rapor yine yazılır.
             run.stop_reason, run.failed = f"model hatası: {error}", True
