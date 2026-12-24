@@ -5,7 +5,13 @@ import pytest
 from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.dataset import Dataset, Passage, Query
 from rag_dedektifi.evaluation import evaluate
-from rag_dedektifi.metrics import hit_at, ndcg_at, recall_at, reciprocal_rank_at
+from rag_dedektifi.metrics import (
+    hit_at,
+    ndcg_at,
+    recall_at,
+    reciprocal_rank_at,
+    wilson_interval,
+)
 from rag_dedektifi.text import tokens_folded, tokens_plain, tokens_turkish
 
 
@@ -47,6 +53,12 @@ def test_metrics_match_hand_calculation():
     assert ndcg_at(ranking, relevant, 10) == pytest.approx(expected)
     assert ndcg_at(["a", "b"], relevant, 10) == pytest.approx(1)
     assert ndcg_at([], relevant, 10) == recall_at([], relevant, 5) == 0
+
+
+def test_wilson_interval_matches_published_values():
+    # Newcombe (1998), Tablo I: 81/263 için 0,2553-0,3662 ve 0/20 için 0-0,1611.
+    assert wilson_interval(81, 263) == pytest.approx((0.2553, 0.3662), abs=1e-4)
+    assert wilson_interval(0, 20) == pytest.approx((0, 0.1611), abs=1e-4)
 
 
 def test_evaluate_uses_only_the_requested_split_and_skips_rejected():

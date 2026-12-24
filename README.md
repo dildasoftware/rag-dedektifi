@@ -58,10 +58,19 @@ uv run rag-dedektifi agent --llm gemma4:e4b
 
 ## Veri
 
-Sorular bu proje için yazıldı. Belgeler
+**1. İlk yardım (varsayılan):** 277 parça, 62 soru. Sorular bu proje için yazıldı. Belgeler
 [Afet Anı Çevrimdışı İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim)
 deposundan sabit bir commit ile indirilir ve burada yeniden dağıtılmaz. Metinler Sağlık Bakanlığı,
 AFAD, İçişleri Bakanlığı ve İPKB/İSMEP kaynaklarına dayanır.
+
+**2. Türkçe Vikipedi:** 296 soru, altı alan. Bulguların başka konularda da geçerli olup olmadığını
+sınamak için kullanılır. [mteb/turkish-rag-eval](https://huggingface.co/datasets/mteb/turkish-rag-eval)
+setinden sabit bir sürümle indirilir (CC BY-SA 4.0):
+
+```bash
+uv run rag-dedektifi wiki
+uv run rag-dedektifi evaluate --engine anlamsal --dataset data/turkce-rag-eval
+```
 
 **Bu proje aramayı ölçer, tıbbi doğruluğu değil. İlk yardım rehberi olarak kullanmayın.
 Acil durumda 112'yi arayın.**

@@ -43,7 +43,8 @@ def _rows(path: Path, fields: tuple[str, ...]):
     """Her dolu satırı (konum, kayıt) olarak verir; metin alanları boş olamaz."""
     if not path.exists():
         raise DatasetError(f"{path}: dosya bulunamadı")
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+    # splitlines() değil: o, metnin içindeki U+2028 gibi karakterlerde de satırı böler.
+    for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), start=1):
         if not line.strip():
             continue
         where = f"{path.name}:{number}"

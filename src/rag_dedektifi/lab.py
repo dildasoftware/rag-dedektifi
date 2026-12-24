@@ -16,6 +16,7 @@ from rag_dedektifi.variations import COMPONENTS, combine, known_words
 
 VERIFY_SEEDS = range(1001, 1006)
 MIN_LOSS = 0.10  # Bundan küçük kayıp, bu kadar küçük bir sette bulgu sayılmaz.
+DEFAULT_EXPERIMENTS = 15  # Bütçe verilmezse bu kadar tam deneye yetecek arama.
 MIN_EFFECT = 0.05  # Bir bozulmanın veya düzeltmenin "etkili" sayılması için gereken fark.
 
 
@@ -35,6 +36,13 @@ class Experiment:
     recovered: tuple[str, ...] = ()  # düzeltmesiz kayıptı, şimdi bulunuyor
     newly_lost: tuple[str, ...] = ()  # düzeltmesiz bulunuyordu, şimdi kayıp
     clean_lost: tuple[str, ...] = ()  # düzgün yazılmış hali bile artık bulunamıyor
+    clean_gained: tuple[str, ...] = ()  # düzgün yazılmış hali kayıptı, şimdi bulunuyor
+
+    @property
+    def net(self) -> int:
+        """Düzeltmenin net etkisi: kazanılan eksi kaybedilen sorular."""
+        gained = len(self.recovered) + len(self.clean_gained)
+        return gained - len(self.newly_lost) - len(self.clean_lost)
 
 
 @dataclass(frozen=True)
@@ -45,18 +53,37 @@ class Finding:
 
 
 @dataclass(frozen=True)
+class FixEffect:
+    """Bir düzeltmenin bozuk ve düzgün yazımdaki etkisi, soru ortalaması olarak."""
+
+    recovered: float
+    newly_lost: float
+    clean_gained: float
+    clean_lost: float
+
+    @property
+    def net(self) -> float:
+        """Bozuk ve düzgün yazımdaki kazanç ve zarar eşit ağırlıkla toplanır."""
+        return self.recovered - self.newly_lost + self.clean_gained - self.clean_lost
+
+
+@dataclass(frozen=True)
 class Verdict:
     """Bir bulgunun, ajanın görmediği seed'lerle bağımsız sınanması. Sayılar soru ortalaması."""
 
     total: int
     loss: float
     contributions: dict[str, float] = field(default_factory=dict)
-    recovered: float | None = None
-    harmed: float | None = None
+    fix: "FixEffect | None" = None
 
     @property
     def is_real(self) -> bool:
         return self.loss >= MIN_LOSS * self.total
+
+    @property
+    def is_confirmed(self) -> bool:
+        """Kayıp gerçek, her bozulma gerekli ve önerildiyse düzeltme işe yarıyor."""
+        return self.is_real and not self.unnecessary and self.fix_works is not False
 
     @property
     def unnecessary(self) -> list[str]:
@@ -64,9 +91,7 @@ class Verdict:
 
     @property
     def fix_works(self) -> bool | None:
-        if self.recovered is None or self.harmed is None:
-            return None
-        return self.recovered - self.harmed >= MIN_EFFECT * self.total
+        return None if self.fix is None else self.fix.net >= MIN_EFFECT * self.total
 
 
 class Lab:
@@ -75,8 +100,8 @@ class Lab:
         dataset: Dataset,
         build_system: Callable[[Collection[str]], Retriever],
         split: str,
-        budget: int,
         seed: int,
+        budget: int | None = None,
         allowed_fixes: Collection[str] = tuple(FIXES),
     ) -> None:
         self._dataset = dataset
@@ -84,24 +109,20 @@ class Lab:
         self._systems: dict[tuple[str, ...], Retriever] = {}
         self._ranks: dict[tuple[tuple[str, ...], str, str], int | None] = {}
         self._vocabulary = known_words(dataset)
-        self._seed = seed
+        self.seed = seed
         self.allowed_fixes = tuple(name for name in FIXES if name in allowed_fixes)
-        self.budget = budget
         self.spent = 0
         self.experiments: list[Experiment] = []
-        self.query_count = sum(
-            q.split == split and q.status != "reddedildi" for q in dataset.queries.values()
-        )
-        # Temiz ölçüm her yöntem için ortaktır; bütçeden düşmez.
-        self.found = [
-            q
-            for q in dataset.queries.values()
-            if q.split == split
-            and q.status != "reddedildi"
-            and self._is_found(self._rank((), q.id, q.text))
+        queries = [
+            q for q in dataset.queries.values() if q.split == split and q.status != "reddedildi"
         ]
+        self.query_count = len(queries)
+        # Temiz ölçüm her yöntem için ortaktır; bütçeden düşmez.
+        self.found = [q for q in queries if self._is_found(self._rank((), q.id, q.text))]
+        self._missed = [q for q in queries if q not in self.found]
         if not self.found:
             raise LabError("temiz yazımda bulunan soru yok; araştırılacak bir şey kalmıyor")
+        self.budget = DEFAULT_EXPERIMENTS * len(self.found) if budget is None else budget
 
     @property
     def remaining(self) -> int:
@@ -135,10 +156,11 @@ class Lab:
         except ValueError as error:
             raise LabError(str(error)) from error
         clean = {q.id: q.text for q in self.found}
+        missed = {q.id: q.text for q in self._missed}
         searches = [((), i, text) for i, text in texts.items()]
         if fixes:
             searches += [(fixes, i, text) for i, text in texts.items()]
-            searches += [(fixes, i, text) for i, text in clean.items()]
+            searches += [(fixes, i, text) for i, text in (clean | missed).items()]
         if charge:
             self._charge(searches)
 
@@ -149,6 +171,7 @@ class Lab:
 
         before = lost((), texts)
         after = lost(fixes, texts) if fixes else before
+        still_missed = lost(fixes, missed) if fixes else ()
         return Experiment(
             number=len(self.experiments) + 1,
             components=components,
@@ -159,7 +182,19 @@ class Lab:
             recovered=tuple(i for i in before if i not in after),
             newly_lost=tuple(i for i in after if i not in before),
             clean_lost=lost(fixes, clean) if fixes else (),
+            clean_gained=tuple(i for i in missed if i not in still_missed) if fixes else (),
         )
+
+    @property
+    def untried_fixes(self) -> list[str]:
+        tried = {name for e in self.experiments for name in e.fixes}
+        return [name for name in self.allowed_fixes if name not in tried]
+
+    @property
+    def untried(self) -> list[str]:
+        """Hiçbir deneyde kullanılmamış bozulmalar."""
+        tried = {name for e in self.experiments for name in e.components}
+        return [name for name in COMPONENTS if name not in tried]
 
     def _names(
         self, components: Collection[str], fixes: Collection[str]
@@ -180,23 +215,26 @@ class Lab:
         wanted = self._names(components, fixes)
         return next((e for e in self.experiments if (e.components, e.fixes) == wanted), None)
 
+    def get(self, number: int) -> Experiment:
+        if not 1 <= number <= len(self.experiments):
+            raise LabError(f"deney bulunamadı: {number}")
+        return self.experiments[number - 1]
+
     def run(self, components: Collection[str], fixes: Collection[str] = ()) -> Experiment:
         """Yeni deneyi yapar; aynısı yapıldıysa onu bedelsiz döndürür."""
         if existing := self.find(components, fixes):
             return existing
-        experiment = self._measure(*self._names(components, fixes), self._seed, charge=True)
+        experiment = self._measure(*self._names(components, fixes), self.seed, charge=True)
         self.experiments.append(experiment)
         return experiment
 
     def examples(self, number: int, limit: int = 8) -> list[tuple[str, str, int | None]]:
         """Bir deneyde kaybedilen soruların (kimlik, bozuk metin, sıra) örnekleri."""
-        if not 1 <= number <= len(self.experiments):
-            raise LabError(f"deney bulunamadı: {number}")
-        experiment = self.experiments[number - 1]
+        experiment = self.get(number)
         rows = []
         for query in self.found:
             if query.id in experiment.lost:
-                text = combine(query, experiment.components, self._vocabulary, self._seed)
+                text = combine(query, experiment.components, self._vocabulary, self.seed)
                 rows.append((query.id, text, self._rank(experiment.fixes, query.id, text)))
         return rows[:limit]
 
@@ -225,10 +263,10 @@ class Lab:
         if not fixes:
             return Verdict(len(self.found), full, contributions)
         runs = [self._measure(components, fixes, s, charge=False) for s in seeds]
-        return Verdict(
-            len(self.found),
-            full,
-            contributions,
+        effect = FixEffect(
             recovered=mean(len(run.recovered) for run in runs),
-            harmed=mean(len(run.newly_lost) + len(run.clean_lost) for run in runs),
+            newly_lost=mean(len(run.newly_lost) for run in runs),
+            clean_gained=mean(len(run.clean_gained) for run in runs),
+            clean_lost=mean(len(run.clean_lost) for run in runs),
         )
+        return Verdict(len(self.found), full, contributions, effect)
