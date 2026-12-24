@@ -1,0 +1,49 @@
+# RAG Dedektifi
+
+Türkçe arama sistemlerinin hangi sorularda başarısız olduğunu araştıran bir ajan (geliştiriliyor).
+
+Kullanıcılar "Kanama nasıl durdurulur?" yerine "kanamayı durduramıyom" yazabilir. RAG Dedektifi,
+aynı anlama gelen böyle yazımlarda doğru bilgiyi kaçıran sistemi bulmayı, nedenini deneylerle
+araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığını ölçmeyi hedefler.
+
+## Durum
+
+| Adım | İçerik | Durum |
+|---|---|---|
+| 0 | Veri seti ve hata tanımı | Soruların onayı bekleniyor |
+| 1 | BM25, metrikler, testler | Sırada |
+| 2 | Türkçe varyasyon üretici | |
+| 3 | Anlamsal ve hibrit arama | |
+| 4 | Ajan | |
+| 5 | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | |
+| 6 | Panel ve sonuçlar | |
+
+Henüz bir ajan ya da yayımlanmış ölçüm sonucu yok.
+
+## Çalıştırma
+
+[uv](https://docs.astral.sh/uv/) ve git gerekir.
+
+```bash
+uv sync
+uv run rag-dedektifi corpus     # belgeleri indirir, 277 parçaya böler
+uv run rag-dedektifi validate   # veri setini doğrular
+uv run rag-dedektifi review     # results/onay-listesi.md dosyasını yazar
+uv run pytest
+```
+
+## Veri
+
+Sorular bu proje için yazıldı. Belgeler
+[Afet Anı Çevrimdışı İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim)
+deposundan sabit bir commit ile indirilir ve burada yeniden dağıtılmaz. Metinler Sağlık Bakanlığı,
+AFAD, İçişleri Bakanlığı ve İPKB/İSMEP kaynaklarına dayanır.
+
+**Bu proje aramayı ölçer, tıbbi doğruluğu değil. İlk yardım rehberi olarak kullanmayın.
+Acil durumda 112'yi arayın.**
+
+Hata tanımı ve ölçüm kuralları: [docs/yontem.md](docs/yontem.md)
+
+## Lisans
+
+Kod ve sorular [MIT](LICENSE). Kaynak belgeler bu lisansın kapsamında değildir.

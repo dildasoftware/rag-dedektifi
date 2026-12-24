@@ -1,0 +1,28 @@
+[project]
+name = "rag-dedektifi"
+version = "0.0.1"
+description = "Türkçe arama sistemlerinin başarısız olduğu sorguları araştıran ajan"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Dilara Bilişik" }]
+dependencies = []
+
+[project.scripts]
+rag-dedektifi = "rag_dedektifi.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
