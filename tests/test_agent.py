@@ -6,7 +6,7 @@ import pytest
 
 from rag_dedektifi.agent import investigate, reply_schema, system_message
 from rag_dedektifi.cli import main
-from rag_dedektifi.llm import LLMError, Ollama, Reply
+from rag_dedektifi.llm import CONTEXT_TOKENS, LLMError, Ollama, Reply
 from rag_dedektifi.report import to_json, to_markdown
 
 
@@ -24,6 +24,8 @@ class Script:
     def __call__(self, system, state, schema):
         self.states.append(state)
         reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
         return reply if isinstance(reply, Reply) else Reply(json.dumps(reply))
 
 
@@ -45,16 +47,16 @@ def test_agent_sees_results_and_verified_findings_are_reported(make_lab):
     run = investigate(lab, script)
     assert run.stop_reason == "ajan bitirdi" and len(run.steps) == 6
     assert "#1 ascii → 4 sorudan" in script.states[1]
-    assert "düzgün yazılmışken bozulan 0" in script.states[3]
+    assert "düzgün yazımda kazanılan 0, bozulan 0" in script.states[3]
     assert run.free_texts == [("s1", "yanık soğutma", 1)]
 
     verdicts = [lab.verify(f) for f in run.findings]
-    details = {"arama": "deneme", "llm": {"model": "sahte"}, "seed": 1}
+    details = {"veri_seti": "v", "arama": "deneme", "llm": {"model": "sahte"}, "seed": 1}
     report = to_markdown(lab, run, verdicts, details)
     assert "Ajanın yorumu (denetlenmedi): Kayıp %99 azaldı" in report
     assert "## İnsan onayı bekleyen sorgular" in report
     saved = json.loads(to_json(lab, run, verdicts, details))
-    assert saved["harcanan_arama"] == lab.spent == 13
+    assert saved["harcanan_arama"] == lab.spent == 14
     assert saved["bulgular"][0]["sonuc"] in report
 
 
@@ -92,6 +94,26 @@ def test_step_limit_and_repeat_notice(make_lab):
     assert "Az tur kaldı" in script.states[0]
 
 
+def test_work_is_kept_when_the_model_crashes(make_lab):
+    lab = make_lab()
+    finding = act("bulgu_yaz", bozulmalar=["ascii"], duzeltmeler=[], aciklama="a")
+    script = Script(act("bozulma_dene", bozulmalar=["ascii"]), finding, LLMError("bellek yetmedi"))
+    run = investigate(lab, script)
+    assert run.failed and run.stop_reason == "model hatası: bellek yetmedi"
+    assert len(run.steps) == 2 and len(run.findings) == 1
+
+
+def test_agent_that_goes_in_circles_is_stopped(make_lab):
+    lab = make_lab()
+    first = act("bozulma_dene", bozulmalar=["ascii", "buyuk_harf"])
+    again = act("bozulma_dene", bozulmalar=["buyuk_harf", "ascii"])  # aynı deney, başka sıra
+    look = act("hatalara_bak", deney_no=1)
+    impossible = act("hatalara_bak", deney_no=9)
+    run = investigate(lab, Script(first, look, again, look, impossible, again, look))
+    assert run.stop_reason == "5 tur boyunca yeni bir şey denemedi"
+    assert len(run.steps) == 7
+
+
 def test_prompt_and_schema_offer_only_allowed_fixes(make_lab):
     lab = make_lab(allowed_fixes=["yazim_duzeltme"])
     assert "hibrit" not in system_message(lab)
@@ -120,7 +142,8 @@ def fake_ollama():
                 self.respond(500, {"error": "bellek yetmedi"})
                 return
             content = json.dumps(replies.pop(0), ensure_ascii=False)
-            self.respond(200, {"message": {"content": content}, "done_reason": "stop"})
+            answer = {"message": {"content": content}, "done_reason": "stop"}
+            self.respond(200, answer | {"prompt_eval_count": len(body)})
 
         def log_message(self, *args):
             pass
@@ -140,6 +163,14 @@ def test_ollama_errors_are_clear(fake_ollama):
         Ollama("sahte:1b", 1, url)("s", "d", {})
     with pytest.raises(LLMError, match="ulaşılamadı"):
         Ollama("sahte:1b", 1, "http://127.0.0.1:1").describe()
+
+
+def test_prompt_that_does_not_fit_is_an_error(fake_ollama):
+    url, replies, _ = fake_ollama
+    replies += [{}, {}]
+    assert Ollama("sahte:1b", 1, url)("s", "d", {}).prompt_tokens > 0
+    with pytest.raises(LLMError, match="bağlamına sığmıyor"):
+        Ollama("sahte:1b", 1, url)("s", "d" * CONTEXT_TOKENS, {})
 
 
 def test_agent_command_end_to_end(fake_ollama, dataset, tmp_path, monkeypatch, capsys):
@@ -172,11 +203,12 @@ def test_agent_command_end_to_end(fake_ollama, dataset, tmp_path, monkeypatch, c
     assert main([*command, "--dataset", "veri"]) == 0
 
     # Dosya adında Windows'un kabul etmediği ":" yok.
-    report = tmp_path / "results" / "ajan-bm25-ilk5-sahte-1b-seed1.md"
+    report = tmp_path / "results" / "ajan-veri-bm25-ilk5-sahte-1b-seed1.md"
     assert "ş ğ ı" in report.read_text(encoding="utf-8")
     saved = json.loads(report.with_suffix(".json").read_text(encoding="utf-8"))
     assert saved["llm"] == {"model": "sahte:1b", "digest": "abc", "ollama": "1.2.3"}
     assert requests[0]["think"] is False and requests[0]["options"]["temperature"] == 0
     assert "t1" not in json.dumps(requests)  # test bölümü ajana hiç gösterilmez
-    assert main([*command, "--dataset", "veri"]) == 1
-    assert "bellek yetmedi" in capsys.readouterr().err
+    assert main([*command, "--dataset", "veri", "--seed", "2"]) == 1
+    assert "model hatası" in capsys.readouterr().out
+    assert report.with_name(report.name.replace("seed1", "seed2")).exists()

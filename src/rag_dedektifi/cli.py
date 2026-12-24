@@ -1,4 +1,4 @@
-"""Komut satırı: corpus, validate, review, evaluate, stress, agent."""
+"""Komut satırı: corpus, wiki, validate, review, evaluate, stress, agent."""
 
 import argparse
 import json
@@ -21,8 +21,10 @@ from rag_dedektifi.llm import LLMError, Ollama
 from rag_dedektifi.report import to_json, to_markdown, verdict_text
 from rag_dedektifi.stress import stress_repeated
 from rag_dedektifi.text import ANALYZERS
+from rag_dedektifi.wiki_eval import write_wiki_dataset
 
 DEFAULT_DATASET = Path("data/ilk-yardim")
+WIKI_DATASET = Path("data/turkce-rag-eval")
 ENGINES = ("bm25", "anlamsal", "hibrit")
 MODEL_NAMES = ("minilm", "e5-small")
 
@@ -68,8 +70,8 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         dataset,
         lambda fixes: with_fixes(dataset.corpus, build, fixes),
         split="kesif",
-        budget=args.budget,
         seed=args.seed,
+        budget=args.budget,
         allowed_fixes=allowed,
     )
     print(f"{name}: temiz {lab.query_count} sorunun {len(lab.found)} tanesi ilk 5'te")
@@ -79,16 +81,17 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         print(f"\nTur {step.number} ({step.reply.seconds:.0f} sn): {step.hypothesis}")
         print(f"  İşlem: {action}\n  Sonuç: {step.result}", flush=True)
 
-    try:
-        run = investigate(lab, llm, args.steps, on_step=show)
-    except LLMError as error:
-        print(f"HATA {error}", file=sys.stderr)
-        return 1
+    run = investigate(lab, llm, args.steps, on_step=show)
     print(f"\nDurdu: {run.stop_reason}. Bulgular yeni denemelerle sınanıyor...", flush=True)
     verdicts = [lab.verify(finding) for finding in run.findings]
-    details = {"arama": name, "llm": llm_details, "seed": args.seed}
+    details = {
+        "veri_seti": args.dataset.name,
+        "arama": name,
+        "llm": llm_details,
+        "seed": args.seed,
+    }
     safe_model = re.sub(r"[^\w.-]+", "-", args.llm)  # Windows dosya adında ":" olamaz.
-    output = Path("results") / f"ajan-{name}-{safe_model}-seed{args.seed}"
+    output = Path("results") / f"ajan-{args.dataset.name}-{name}-{safe_model}-seed{args.seed}"
     output.parent.mkdir(exist_ok=True)
     for suffix, text in (
         (".json", to_json(lab, run, verdicts, details)),
@@ -98,7 +101,7 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
     for finding, verdict in zip(run.findings, verdicts, strict=True):
         print(f"- {' + '.join(finding.components)}: {verdict_text(finding, verdict)}")
     print(f"Rapor: {output}.md")
-    return 0
+    return int(run.failed)
 
 
 def review_page(dataset: Dataset) -> str:
@@ -121,6 +124,8 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     corpus = commands.add_parser("corpus", help="ilk yardım belgelerinden corpus.jsonl üretir")
     corpus.add_argument("--source", type=Path, help="belgelerin yerel kopyası (yoksa indirilir)")
+    wiki = commands.add_parser("wiki", help="Vikipedi tabanlı ikinci veri setini indirir")
+    wiki.add_argument("--dataset", type=Path, default=WIKI_DATASET)
     validate = commands.add_parser("validate", help="veri setini doğrular")
     review = commands.add_parser("review", help="onay listesini yazar")
     review.add_argument("--output", type=Path, default=Path("results/onay-listesi.md"))
@@ -131,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
     detective = commands.add_parser("agent", help="ajanı çalıştırır (Ollama gerekir)")
     detective.add_argument("--llm", required=True, help="Ollama modeli, örneğin gemma4:e4b")
     detective.add_argument("--ollama-url", default="http://127.0.0.1:11434")
-    detective.add_argument("--budget", type=int, default=600, help="en çok arama sayısı")
+    detective.add_argument("--budget", type=int, help="en çok arama (varsayılan: 15 tam deney)")
     detective.add_argument("--steps", type=int, default=25, help="en çok tur sayısı")
     detective.add_argument("--seed", type=int, default=1)
     for command, engine in ((measure, "bm25"), (strain, "bm25"), (detective, "anlamsal")):
@@ -155,6 +160,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{count} parça yazıldı: {output}")
         return 0
 
+    if args.command == "wiki":
+        write_wiki_dataset(args.dataset)
+
     try:
         dataset = load_dataset(args.dataset)
     except DatasetError as error:
@@ -175,12 +183,12 @@ def main(argv: list[str] | None = None) -> int:
         else:
             seeds = range(args.seed, args.seed + args.repeats)
             report = stress_repeated(dataset, engine, args.split, seeds)
-        output = Path("results") / f"{args.command}-{name}-{args.split}.json"
+        output = Path("results") / f"{args.command}-{args.dataset.name}-{name}-{args.split}.json"
         output.parent.mkdir(exist_ok=True)
-        content = {"arama": name, **report}
+        content = {"veri_seti": args.dataset.name, "arama": name, **report}
         output.write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
         note = " (geçici: insan onayı olmayan sorular var)" if report["gecici"] else ""
-        print(f"{name} / {args.split}: {report['soru_sayisi']} soru{note}")
+        print(f"{args.dataset.name} / {name} / {args.split}: {report['soru_sayisi']} soru{note}")
         if args.command == "evaluate":
             for metric, value in report["metrikler"].items():
                 print(f"  {metric:10} {value:.3f}")

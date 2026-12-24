@@ -34,10 +34,10 @@ def dataset():
 def make_lab(dataset):
     """Türkçe harfleri tanımayan, bu yüzden "ascii" ile bozulan basit bir arama kurar."""
 
-    def make(budget=1000, **options):
+    def make(**options):
         def build(fixes):
             return with_fixes(dataset.corpus, lambda c: BM25(c, tokens_plain), fixes)
 
-        return Lab(dataset, build, "kesif", budget, seed=1, **options)
+        return Lab(dataset, build, "kesif", seed=1, **options)
 
     return make

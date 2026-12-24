@@ -1,13 +1,13 @@
 import pytest
 
-from rag_dedektifi.lab import Finding, LabError, Verdict
+from rag_dedektifi.lab import Finding, FixEffect, Lab, LabError, Verdict
 
 
 def test_only_clean_hits_of_the_exploration_split_are_studied(make_lab):
     lab = make_lab()
     assert [q.id for q in lab.found] == ["s1", "s2", "s3", "s4"]
     assert lab.query_count == 5
-    assert lab.spent == 0
+    assert lab.spent == 0 and lab.budget == 15 * 4
 
 
 def test_experiment_counts_losses_and_repeats_are_free(make_lab):
@@ -27,7 +27,31 @@ def test_fix_experiment_reports_gains_and_harm(make_lab):
     fixed = lab.run(["ascii"], ["yazim_duzeltme"])
     assert set(fixed.recovered) == set(broken.lost) - set(fixed.lost)
     assert fixed.newly_lost == () and fixed.clean_lost == ()
-    assert lab.spent == 4 + 4 + 4  # bozuk, düzeltmeyle bozuk, düzeltmeyle temiz
+    # Bozuk, düzeltmeyle bozuk, düzeltmeyle temiz ve temizde zaten kayıp olan soru.
+    assert lab.spent == 4 + 4 + 4 + 1
+
+
+def test_fix_that_rescues_a_clean_miss_gets_credit(dataset):
+    """Temizde kayıp soruyu kurtaran düzeltme, bunu puanında görmeli."""
+
+    class Engine:
+        def __init__(self, answers):
+            self.answers = answers
+
+        def search(self, query, limit=10):
+            return [(self.answers.get(query, "yok"), 1.0)]
+
+    base = {q.text: next(iter(dataset.qrels[q.id])) for q in dataset.queries.values()}
+    base.pop("deprem çantası")
+
+    def build(fixes):
+        return Engine({**base, "deprem çantası": "sok"} if fixes else base)
+
+    lab = Lab(dataset, build, "kesif", seed=1)
+    assert lab.run(["buyuk_harf"], ["yazim_duzeltme"]).clean_gained == ("s5",)
+    verdict = lab.verify(Finding(("buyuk_harf",), ("yazim_duzeltme",), ""), seeds=[5])
+    assert verdict.fix == FixEffect(recovered=0, newly_lost=0, clean_gained=1, clean_lost=0)
+    assert verdict.fix_works
 
 
 def test_budget_is_checked_before_the_experiment_starts(make_lab):
@@ -87,9 +111,9 @@ def test_verification_is_free_and_leaves_no_experiment_behind(make_lab):
 
 
 def test_verdict_thresholds():
-    verdict = Verdict(40, 4, {"ascii": 3, "gundelik": 1}, recovered=5, harmed=3)
+    verdict = Verdict(40, 4, {"ascii": 3, "gundelik": 1}, FixEffect(5, 2, 0, 1))
     assert verdict.is_real and verdict.unnecessary == ["gundelik"] and verdict.fix_works
     assert not Verdict(40, 3.9).is_real
     assert Verdict(40, 9).fix_works is None
     # Çok soru düzelten ama bir o kadarını bozan düzeltme işe yaramıyor sayılır.
-    assert Verdict(40, 9, {}, recovered=8, harmed=8).fix_works is False
+    assert Verdict(40, 9, {}, FixEffect(8, 3, 0, 5)).fix_works is False

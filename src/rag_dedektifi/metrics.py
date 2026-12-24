@@ -6,6 +6,16 @@ from collections.abc import Collection, Sequence
 from rag_dedektifi.failure import first_relevant_rank
 
 
+def wilson_interval(count: float, total: int) -> tuple[float, float]:
+    """Bir oranın %95 güven aralığı (Wilson). Az soruyla ölçülen oranın belirsizliğini gösterir."""
+    z = 1.96
+    rate = count / total
+    centre = rate + z**2 / (2 * total)
+    margin = z * math.sqrt(rate * (1 - rate) / total + z**2 / (4 * total**2))
+    scale = 1 + z**2 / total
+    return max(0.0, (centre - margin) / scale), min(1.0, (centre + margin) / scale)
+
+
 def hit_at(ranking: Sequence[str], relevant: Collection[str], k: int) -> float:
     return float(first_relevant_rank(ranking[:k], relevant) is not None)
 

@@ -7,4 +7,6 @@ dist/
 *.db
 # Kaynak kurumların metinleri: yeniden dağıtmıyoruz, `corpus` komutu üretir.
 data/*/corpus.jsonl
+# İkinci veri seti: `wiki` komutu indirir (CC BY-SA 4.0).
+data/turkce-rag-eval/
 results/

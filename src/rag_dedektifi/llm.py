@@ -11,6 +11,10 @@ class LLMError(RuntimeError):
     """Modele ulaşılamadı veya model isteği reddetti."""
 
 
+CONTEXT_TOKENS = 8192
+REPLY_TOKENS = 700
+
+
 @dataclass(frozen=True)
 class Reply:
     text: str
@@ -68,11 +72,14 @@ class Ollama:
                 "options": {
                     "temperature": 0,
                     "seed": self._seed,
-                    "num_ctx": 8192,
-                    "num_predict": 700,
+                    "num_ctx": CONTEXT_TOKENS,
+                    "num_predict": REPLY_TOKENS,
                 },
             },
         )
+        # Ollama sığmayan metnin başını sessizce atar; o zaman model kuralları görmez.
+        if answer.get("prompt_eval_count", 0) + REPLY_TOKENS > CONTEXT_TOKENS:
+            raise LLMError("durum metni modelin bağlamına sığmıyor")
         return Reply(
             text=answer["message"]["content"],
             truncated=answer.get("done_reason") == "length",

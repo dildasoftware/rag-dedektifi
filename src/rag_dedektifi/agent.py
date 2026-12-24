@@ -4,15 +4,17 @@ Model yalnızca karar verir. Deneyleri `Lab` yapar, bütün sayıları o hesapla
 """
 
 import json
+import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from rag_dedektifi.fixes import FIXES
-from rag_dedektifi.lab import Experiment, Finding, Lab, LabError
-from rag_dedektifi.llm import Ask, Reply
+from rag_dedektifi.lab import MIN_EFFECT, Experiment, Finding, Lab, LabError
+from rag_dedektifi.llm import Ask, LLMError, Reply
 from rag_dedektifi.variations import COMPONENTS
 
-MAX_INVALID = 3
+MAX_INVALID = 3  # üst üste bu kadar geçersiz cevapta durulur
+MAX_IDLE = 5  # üst üste bu kadar tur yeni bir şey denenmezse durulur
 
 _TOOLS = {
     "bozulma_dene": "seçtiğin bozulmaları bütün sorulara birlikte uygular, kayıpları sayar",
@@ -42,6 +44,7 @@ class Run:
     findings: list[Finding] = field(default_factory=list)
     free_texts: list[tuple[str, str, int | None]] = field(default_factory=list)
     stop_reason: str = ""
+    failed: bool = False  # modele ulaşılamadığı için yarıda kaldı
 
 
 class InvalidReply(ValueError):
@@ -53,6 +56,7 @@ def system_message(lab: Lab) -> str:
         return "\n".join(f"- {name}: {text}" for name, text in items.items())
 
     fixes = {name: FIXES[name] for name in lab.allowed_fixes}
+    noise = math.ceil(MIN_EFFECT * len(lab.found))
     return f"""Sen RAG Dedektifi'sin: Türkçe bir arama sisteminin hatalarını deney yaparak \
 araştıran bir ajansın.
 
@@ -66,6 +70,7 @@ KURALLAR
 aynı anda birkaçını yapar. Birlikte kayıp yaratan bozulmalarda, birini çıkarıp yeniden deneyerek \
 asıl nedeni ayır.
 - Bir düzeltmeyi yalnızca düzelttiği sorularla değil, bozduğu sorularla birlikte değerlendir.
+- Soru sayısı az: iki deney arasında {noise} sorudan küçük fark rastlantı olabilir.
 - Yalnızca deney sonuçlarına dayan. Yapmadığın deneyin sonucunu varsayma, sayı uydurma.
 - Aynı deneyi tekrarlama. Arama bütçen ve tur sayın sınırlı.
 - Bulgularını en geç son turlarda bulgu_yaz ile kaydet, sonra bitir.
@@ -129,8 +134,10 @@ def _describe(experiment: Experiment) -> str:
         text += f" (yalnızca {experiment.changed} sorunun metni değişti)"
     if experiment.fixes:
         text += (
-            f"; düzelen {len(experiment.recovered)}, yeni kayıp {len(experiment.newly_lost)}, "
-            f"düzgün yazılmışken bozulan {len(experiment.clean_lost)}"
+            f"; bozuk yazımda düzelen {len(experiment.recovered)}, "
+            f"yeni kayıp {len(experiment.newly_lost)}; "
+            f"düzgün yazımda kazanılan {len(experiment.clean_gained)}, "
+            f"bozulan {len(experiment.clean_lost)}"
         )
     return text
 
@@ -153,7 +160,7 @@ def _state(lab: Lab, run: Run, max_steps: int) -> str:
     last = run.steps[-1].result if run.steps else "(henüz işlem yapmadın)"
     warning = "\nAz tur kaldı: bulgularını yaz ve bitir." if left <= 4 else ""
     return f"""KALAN: {left} tur, {lab.remaining} arama. Yeni bir bozulma deneyi en çok {size}, \
-düzeltme deneyi en çok {3 * size} arama harcar.{warning}
+düzeltme deneyi en çok {2 * size + lab.query_count} arama harcar.{warning}
 
 SİSTEM: Düzgün yazılmış {lab.query_count} sorunun {size} tanesinde doğru cevap ilk 5'te. \
 Deneyler bu {size} soruyla yapılır.
@@ -228,18 +235,29 @@ def investigate(
 ) -> Run:
     run = Run()
     system, schema = system_message(lab), reply_schema(lab)
-    invalid_in_a_row = 0
+    invalid_in_a_row = idle_in_a_row = 0
     warned_empty = False
     while len(run.steps) < max_steps:
-        reply = ask(system, _state(lab, run, max_steps), schema)
-        hypothesis, reason, action, valid = "", "", {}, True
+        try:
+            reply = ask(system, _state(lab, run, max_steps), schema)
+        except LLMError as error:
+            # Buraya kadarki deneyler kaybolmasın: rapor yine yazılır.
+            run.stop_reason, run.failed = f"model hatası: {error}", True
+            return run
+        hypothesis, reason, action, valid, idle = "", "", {}, True, False
         try:
             hypothesis, reason, action = _parse(reply)
             if action["arac"] == "bitir" and not run.findings and not warned_empty:
                 warned_empty = True
                 raise LabError("henüz bulgu yazmadın; yazacak bulgun yoksa yeniden bitir")
+            experiments = len(lab.experiments)
             result = _execute(lab, run, action)
+            is_experiment = action["arac"] in ("bozulma_dene", "duzeltme_dene")
+            idle = any(action == earlier.action for earlier in run.steps) or (
+                is_experiment and len(lab.experiments) == experiments
+            )
         except LabError as error:
+            idle = True
             result = f"İşlem yapılamadı: {error}"
         except (InvalidReply, KeyError, TypeError, AttributeError) as error:
             valid = False
@@ -249,8 +267,12 @@ def investigate(
         run.steps.append(step)
         on_step(step)
         invalid_in_a_row = 0 if valid else invalid_in_a_row + 1
+        idle_in_a_row = idle_in_a_row + 1 if idle or not valid else 0
         if invalid_in_a_row == MAX_INVALID:
             run.stop_reason = f"üst üste {MAX_INVALID} geçersiz cevap"
+            return run
+        if idle_in_a_row == MAX_IDLE:
+            run.stop_reason = f"{MAX_IDLE} tur boyunca yeni bir şey denemedi"
             return run
         if valid and result == "Araştırma bitti.":
             run.stop_reason = "ajan bitirdi"

@@ -47,6 +47,12 @@ def test_invalid_data_names_file_and_line(tmp_path, changes, message):
         load_dataset(write(tmp_path, **changes))
 
 
+def test_unusual_line_separators_inside_text_do_not_split_a_row(tmp_path):
+    text = "ilk\u2028ikinci\x85üçüncü"
+    dataset = load_dataset(write(tmp_path, corpus=[{**PASSAGES[0], "text": text}]))
+    assert dataset.corpus["d#1"].text == text
+
+
 def test_invalid_json_and_missing_file(tmp_path):
     folder = write(tmp_path)
     (folder / "corpus.jsonl").write_text("{bozuk", encoding="utf-8")
