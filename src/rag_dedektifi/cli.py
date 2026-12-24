@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     strain.add_argument("--repeats", type=int, default=10, help="kaç farklı seed denensin")
     for command in (measure, strain):
         command.add_argument("--engine", choices=ENGINES, default="bm25")
-        command.add_argument("--model", choices=MODEL_NAMES, default="minilm")
+        command.add_argument("--model", choices=MODEL_NAMES, default="e5-small")
         command.add_argument("--analyzer", choices=ANALYZERS, default="ilk5")
         command.add_argument("--split", choices=SPLITS, default="kesif")
     for command in (corpus, validate, review, measure, strain):

@@ -13,7 +13,7 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 0 | Veri seti ve hata tanımı | Model kontrol etti, insan onayı bekleniyor |
 | 1 | BM25, metrikler, testler | Tamam |
 | 2 | Türkçe varyasyon üretici | Tamam |
-| 3 | Anlamsal ve hibrit arama | Bir modelle ölçüldü, ikincisi (`e5-small`) bekliyor |
+| 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Sırada |
 | 5 | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | |
 | 6 | Panel ve sonuçlar | |
@@ -39,7 +39,7 @@ Anlamsal ve hibrit arama ek paket ister; model ilk çalıştırmada indirilir (y
 ```bash
 uv sync --extra anlamsal
 uv run rag-dedektifi evaluate --engine anlamsal
-uv run rag-dedektifi stress --engine hibrit --model minilm
+uv run rag-dedektifi stress --engine hibrit
 ```
 
 ## Veri

@@ -67,7 +67,8 @@ bir arama sağladığı gösterilmiştir:
   Metin modele olduğu gibi verilir; küçük harfe çevrilmez, katlanmaz.
 - `hibrit`: İkisinin ilk 50 sonucunu Reciprocal Rank Fusion (k=60) ile birleştirir.
 
-Modeller sabit sürümle yüklenir. `minilm` ölçüldü; `e5-small` tanımlı ama henüz çalıştırılmadı.
+Modeller sabit sürümle yüklenir. Varsayılan `e5-small`; `minilm` karşılaştırma için duruyor.
+`e5-small` ölçümü iki ayrı makinede çalıştırıldı ve aynı değerleri verdi.
 
 ## Yazım varyasyonları
 
