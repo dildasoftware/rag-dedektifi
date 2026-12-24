@@ -6,11 +6,13 @@
 {"query-id": "s006", "corpus-id": "02_kirik_cikik_burkulma#10", "score": 1}
 {"query-id": "s007", "corpus-id": "02_kirik_cikik_burkulma#9", "score": 1}
 {"query-id": "s008", "corpus-id": "02_kirik_cikik_burkulma#6", "score": 1}
+{"query-id": "s008", "corpus-id": "02_kirik_cikik_burkulma#11", "score": 1}
 {"query-id": "s009", "corpus-id": "02_kirik_cikik_burkulma#3", "score": 1}
 {"query-id": "s010", "corpus-id": "03_cpr_temel_yasam_destegi#17", "score": 1}
 {"query-id": "s011", "corpus-id": "03_cpr_temel_yasam_destegi#22", "score": 1}
 {"query-id": "s012", "corpus-id": "03_cpr_temel_yasam_destegi#2", "score": 1}
 {"query-id": "s013", "corpus-id": "03_cpr_temel_yasam_destegi#13", "score": 1}
+{"query-id": "s013", "corpus-id": "03_cpr_temel_yasam_destegi#14", "score": 1}
 {"query-id": "s014", "corpus-id": "03_cpr_temel_yasam_destegi#12", "score": 1}
 {"query-id": "s015", "corpus-id": "03b_cpr_cocuk#14", "score": 1}
 {"query-id": "s016", "corpus-id": "03b_cpr_cocuk#18", "score": 1}
@@ -59,6 +61,7 @@
 {"query-id": "s053", "corpus-id": "13_afet_cantasi_ozel_malzemeler#2", "score": 1}
 {"query-id": "s054", "corpus-id": "14a_psikolojik_ilkyardim_sureci#5", "score": 1}
 {"query-id": "s054", "corpus-id": "14b_psikolojik_ilkyardim_yapin_yapmayin#9", "score": 1}
+{"query-id": "s054", "corpus-id": "14b_psikolojik_ilkyardim_yapin_yapmayin#10", "score": 1}
 {"query-id": "s055", "corpus-id": "14a_psikolojik_ilkyardim_sureci#12", "score": 1}
 {"query-id": "s055", "corpus-id": "14b_psikolojik_ilkyardim_yapin_yapmayin#8", "score": 1}
 {"query-id": "s056", "corpus-id": "14a_psikolojik_ilkyardim_sureci#10", "score": 1}

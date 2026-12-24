@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 SPLITS = ("kesif", "test")
-STATUSES = ("taslak", "onayli", "reddedildi")
+STATUSES = ("taslak", "kontrol_edildi", "onayli", "reddedildi")
 
 
 class DatasetError(ValueError):

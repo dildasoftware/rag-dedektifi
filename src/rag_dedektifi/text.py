@@ -1,0 +1,30 @@
+"""Metni arama terimlerine çevirir."""
+
+import re
+import unicodedata
+
+_TURKISH_LOWER = str.maketrans({"I": "ı", "İ": "i"})
+_ASCII = str.maketrans("çğıöşüâîû", "cgiosuaiu")
+_WORD = re.compile(r"\w+")
+
+
+def lower_tr(text: str) -> str:
+    """Türkçe küçük harf. Python'un lower() işlevi I'yı i, İ'yi iki karakter yapar."""
+    return unicodedata.normalize("NFC", text).translate(_TURKISH_LOWER).lower()
+
+
+def tokens_plain(text: str) -> list[str]:
+    """Python'un kendi lower() işlevi. Yalnızca karşılaştırma için."""
+    return _WORD.findall(text.lower())
+
+
+def tokens_turkish(text: str) -> list[str]:
+    return _WORD.findall(lower_tr(text))
+
+
+def tokens_folded(text: str) -> list[str]:
+    """Türkçe küçük harf ve ASCII katlama: 'KIRIĞI', 'kırığı' ve 'kirigi' aynı terim olur."""
+    return _WORD.findall(lower_tr(text).translate(_ASCII))
+
+
+ANALYZERS = {"basit": tokens_plain, "turkce": tokens_turkish, "katlama": tokens_folded}

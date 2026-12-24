@@ -1,62 +1,62 @@
-{"_id": "s001", "text": "Kanama bastırmama rağmen durmuyor, ilk bezi çıkarmalı mıyım?", "split": "kesif", "status": "taslak"}
-{"_id": "s002", "text": "Turnike hangi durumlarda uygulanır?", "split": "kesif", "status": "taslak"}
-{"_id": "s003", "text": "Kanayan yere ilk olarak ne yapmalıyım?", "split": "test", "status": "taslak"}
-{"_id": "s004", "text": "Kanamada hangi basınç noktalarına baskı uygulanır?", "split": "kesif", "status": "taslak"}
-{"_id": "s005", "text": "Kırık kemiği sabitlemek için hangi malzemeler kullanılabilir?", "split": "kesif", "status": "taslak"}
-{"_id": "s006", "text": "Çıkan eklemi yerine oturtmayı denemeli miyim?", "split": "test", "status": "taslak"}
-{"_id": "s007", "text": "Bileğim burkuldu, ne yapmalıyım?", "split": "kesif", "status": "taslak"}
-{"_id": "s008", "text": "Kemik dışarı çıkmışsa yaraya ne yapılır?", "split": "kesif", "status": "taslak"}
-{"_id": "s009", "text": "Kolu kırılan birinin yüzüğü neden çıkarılır?", "split": "test", "status": "taslak"}
-{"_id": "s010", "text": "Yetişkinde kalp masajı kaç santim derinliğe yapılır?", "split": "kesif", "status": "taslak"}
-{"_id": "s011", "text": "Yetişkinde kaç kalp masajından sonra kaç nefes verilir?", "split": "kesif", "status": "taslak"}
-{"_id": "s012", "text": "Bayılan yetişkinin bilincinin yerinde olup olmadığını nasıl anlarım?", "split": "test", "status": "taslak"}
-{"_id": "s013", "text": "Yetişkinde kalp masajı yaparken ellerimi nereye koymalıyım?", "split": "kesif", "status": "taslak"}
-{"_id": "s014", "text": "Yanımda kimse yoksa kalbi duran yetişkin için ambulansı ne zaman ararım?", "split": "kesif", "status": "taslak"}
-{"_id": "s015", "text": "Çocuğa kalp masajı tek elle mi yapılır?", "split": "test", "status": "taslak"}
-{"_id": "s016", "text": "Çocuğa kalp masajı yaparken yalnızsam 112'yi ne zaman ararım?", "split": "kesif", "status": "taslak"}
-{"_id": "s017", "text": "Bebeğin bilinci nasıl kontrol edilir?", "split": "kesif", "status": "taslak"}
-{"_id": "s018", "text": "Bebeğe kalp masajı hangi parmaklarla yapılır?", "split": "test", "status": "taslak"}
-{"_id": "s019", "text": "Bebeğe suni solunum verirken ağzımı nasıl yerleştiririm?", "split": "kesif", "status": "taslak"}
-{"_id": "s020", "text": "Bebekte göğüs kemiği kaç santim bastırılır?", "split": "kesif", "status": "taslak"}
-{"_id": "s021", "text": "Boğazına bir şey kaçan kişi öksürebiliyorsa ne yapmalıyım?", "split": "test", "status": "taslak"}
-{"_id": "s022", "text": "Nefes borusu tamamen tıkanan kişi nasıl anlaşılır?", "split": "kesif", "status": "taslak"}
-{"_id": "s023", "text": "Heimlich manevrasında yumruğumu nereye koyarım?", "split": "kesif", "status": "taslak"}
-{"_id": "s024", "text": "Boğulan kişinin sırtına kaç kez vurulur?", "split": "test", "status": "taslak"}
-{"_id": "s025", "text": "Yanık suyun altında ne kadar tutulur?", "split": "kesif", "status": "taslak"}
-{"_id": "s026", "text": "Yanığa krem sürülür mü?", "split": "kesif", "status": "taslak"}
-{"_id": "s027", "text": "Yanıkta oluşan su kabarcıkları patlatılır mı?", "split": "test", "status": "taslak"}
-{"_id": "s028", "text": "Üstü başı alev alan birine ne yapılır?", "split": "kesif", "status": "taslak"}
-{"_id": "s029", "text": "Elektrik çarpması sonucu yanan birine su dökülür mü?", "split": "kesif", "status": "taslak"}
-{"_id": "s030", "text": "Şok pozisyonu nasıl verilir?", "split": "test", "status": "taslak"}
-{"_id": "s031", "text": "Birinin şokta olduğunu nasıl anlarım?", "split": "kesif", "status": "taslak"}
-{"_id": "s032", "text": "Donan parmaklar ovularak ısıtılır mı?", "split": "kesif", "status": "taslak"}
-{"_id": "s033", "text": "Donmak üzere olan birine içecek verilir mi?", "split": "test", "status": "taslak"}
-{"_id": "s034", "text": "Evdeki dolapların depremde devrilmesini nasıl önlerim?", "split": "kesif", "status": "taslak"}
-{"_id": "s035", "text": "Kimlik ve tapu gibi belgeleri afete karşı nasıl saklamalıyım?", "split": "kesif", "status": "taslak"}
-{"_id": "s036", "text": "Depremden önce ailemle hangi iletişim planını yapmalıyım?", "split": "test", "status": "taslak"}
-{"_id": "s037", "text": "Deprem olurken merdivenlerden inip dışarı kaçayım mı?", "split": "kesif", "status": "taslak"}
-{"_id": "s038", "text": "Araba kullanırken deprem olursa ne yapmalıyım?", "split": "kesif", "status": "taslak"}
-{"_id": "s039", "text": "Metrodayken deprem olursa trenden inmeli miyim?", "split": "test", "status": "taslak"}
-{"_id": "s040", "text": "Sarsıntı sırasında asansöre binilir mi?", "split": "kesif", "status": "taslak"}
-{"_id": "s041", "text": "Depremden sonra gaz kokusu alırsam ne yapmalıyım?", "split": "kesif", "status": "taslak"}
-{"_id": "s042", "text": "Enkaz altında kalırsam sesimi nasıl duyururum?", "split": "test", "status": "taslak"}
-{"_id": "s043", "text": "Hasarlı eve eşya almak için girebilir miyim?", "split": "kesif", "status": "taslak"}
-{"_id": "s044", "text": "Tekerlekli sandalyedeyken depremde nasıl korunurum?", "split": "kesif", "status": "taslak"}
-{"_id": "s045", "text": "Görme engelliler vanaları nasıl işaretlemeli?", "split": "test", "status": "taslak"}
-{"_id": "s046", "text": "Rehber köpeğim için afete nasıl hazırlanmalıyım?", "split": "kesif", "status": "taslak"}
-{"_id": "s047", "text": "İşitme engelliler için nasıl bir duman alarmı gerekir?", "split": "kesif", "status": "taslak"}
-{"_id": "s048", "text": "Konuşma engelli biri kurtarma ekibinden nasıl yardım ister?", "split": "test", "status": "taslak"}
-{"_id": "s049", "text": "Otizmli bireylerle deprem tatbikatı ne sıklıkla yapılmalı?", "split": "kesif", "status": "taslak"}
-{"_id": "s050", "text": "Afet sağlık kartına hangi bilgiler yazılır?", "split": "kesif", "status": "taslak"}
-{"_id": "s051", "text": "Afet çantasına kişi başı ne kadar su koymalıyım?", "split": "test", "status": "taslak"}
-{"_id": "s052", "text": "Afet çantasında bebek için neler olmalı?", "split": "kesif", "status": "taslak"}
-{"_id": "s053", "text": "Afet çantasına hangi yiyecekler konur?", "split": "kesif", "status": "taslak"}
-{"_id": "s054", "text": "Depremzede konuşmak istemezse ne yapmalıyım?", "split": "test", "status": "taslak"}
-{"_id": "s055", "text": "Afetzede ne zaman bir ruh sağlığı uzmanına yönlendirilmeli?", "split": "kesif", "status": "taslak"}
-{"_id": "s056", "text": "Afet yaşamış birine hangi teselli cümleleri söylenmemeli?", "split": "kesif", "status": "taslak"}
-{"_id": "s057", "text": "Çocuğum deprem benim yüzümden oldu diyor, ne yapmalıyım?", "split": "test", "status": "taslak"}
-{"_id": "s058", "text": "Çocuğun depremle ilgili sorularına nasıl cevap vermeliyim?", "split": "kesif", "status": "taslak"}
-{"_id": "s059", "text": "Orman yangınını hangi numaraya bildiririm?", "split": "kesif", "status": "taslak"}
-{"_id": "s060", "text": "112'yi aradığımda hangi bilgileri vermeliyim?", "split": "test", "status": "taslak"}
-{"_id": "s061", "text": "Binamın hasarlı olup olmadığını nereden öğrenirim?", "split": "kesif", "status": "taslak"}
-{"_id": "s062", "text": "Şehirden kendi imkanımla ayrıldıysam barınma için nereye başvururum?", "split": "kesif", "status": "taslak"}
+{"_id": "s001", "text": "Kanama bastırmama rağmen durmuyor, ilk bezi çıkarmalı mıyım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s002", "text": "Turnike hangi durumlarda uygulanır?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s003", "text": "Kanayan yere ilk olarak ne yapmalıyım?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s004", "text": "Kanamada hangi basınç noktalarına baskı uygulanır?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s005", "text": "Kırık kemiği sabitlemek için hangi malzemeler kullanılabilir?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s006", "text": "Çıkan eklemi yerine oturtmayı denemeli miyim?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s007", "text": "Bileğim burkuldu, ne yapmalıyım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s008", "text": "Kemik dışarı çıkmışsa yaraya ne yapılır?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s009", "text": "Kolu kırılan birinin yüzüğü neden çıkarılır?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s010", "text": "Yetişkinde kalp masajı kaç santim derinliğe yapılır?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s011", "text": "Yetişkinde kaç kalp masajından sonra kaç nefes verilir?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s012", "text": "Bayılan yetişkinin bilincinin yerinde olup olmadığını nasıl anlarım?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s013", "text": "Yetişkinde kalp masajı yaparken ellerimi nereye koymalıyım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s014", "text": "Yanımda kimse yoksa kalbi duran yetişkin için ambulansı ne zaman ararım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s015", "text": "Çocuğa kalp masajı tek elle mi yapılır?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s016", "text": "Çocuğa kalp masajı yaparken yalnızsam 112'yi ne zaman ararım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s017", "text": "Bebeğin bilinci nasıl kontrol edilir?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s018", "text": "Bebeğe kalp masajı hangi parmaklarla yapılır?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s019", "text": "Bebeğe suni solunum verirken ağzımı nasıl yerleştiririm?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s020", "text": "Bebekte göğüs kemiği kaç santim bastırılır?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s021", "text": "Boğazına bir şey kaçan kişi öksürebiliyorsa ne yapmalıyım?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s022", "text": "Nefes borusu tamamen tıkanan kişi nasıl anlaşılır?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s023", "text": "Heimlich manevrasında yumruğumu nereye koyarım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s024", "text": "Boğulan kişinin sırtına kaç kez vurulur?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s025", "text": "Yanık suyun altında ne kadar tutulur?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s026", "text": "Yanığa krem sürülür mü?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s027", "text": "Yanıkta oluşan su kabarcıkları patlatılır mı?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s028", "text": "Üstü başı alev alan birine ne yapılır?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s029", "text": "Elektrik çarpması sonucu yanan birine su dökülür mü?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s030", "text": "Şok pozisyonu nasıl verilir?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s031", "text": "Birinin şokta olduğunu nasıl anlarım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s032", "text": "Donan parmaklar ovularak ısıtılır mı?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s033", "text": "Donmak üzere olan birine içecek verilir mi?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s034", "text": "Evdeki dolapların depremde devrilmesini nasıl önlerim?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s035", "text": "Kimlik ve tapu gibi belgeleri afete karşı nasıl saklamalıyım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s036", "text": "Depremden önce ailemle hangi iletişim planını yapmalıyım?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s037", "text": "Deprem olurken merdivenlerden inip dışarı kaçayım mı?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s038", "text": "Araba kullanırken deprem olursa ne yapmalıyım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s039", "text": "Metrodayken deprem olursa trenden inmeli miyim?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s040", "text": "Sarsıntı sırasında asansöre binilir mi?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s041", "text": "Depremden sonra gaz kokusu alırsam ne yapmalıyım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s042", "text": "Enkaz altında kalırsam sesimi nasıl duyururum?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s043", "text": "Hasarlı eve eşya almak için girebilir miyim?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s044", "text": "Tekerlekli sandalyedeyken depremde nasıl korunurum?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s045", "text": "Görme engelliler vanaları nasıl işaretlemeli?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s046", "text": "Rehber köpeğim için afete nasıl hazırlanmalıyım?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s047", "text": "İşitme engelliler için nasıl bir duman alarmı gerekir?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s048", "text": "Konuşma engelli biri kurtarma ekibinden nasıl yardım ister?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s049", "text": "Otizmli bireylerle deprem tatbikatı ne sıklıkla yapılmalı?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s050", "text": "Afet sağlık kartına hangi bilgiler yazılır?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s051", "text": "Afet çantasına kişi başı ne kadar su koymalıyım?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s052", "text": "Afet çantasında bebek için neler olmalı?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s053", "text": "Afet çantasına hangi yiyecekler konur?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s054", "text": "Depremzede konuşmak istemezse ne yapmalıyım?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s055", "text": "Afetzede ne zaman bir ruh sağlığı uzmanına yönlendirilmeli?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s056", "text": "Afet yaşamış birine hangi teselli cümleleri söylenmemeli?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s057", "text": "Çocuğum deprem benim yüzümden oldu diyor, ne yapmalıyım?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s058", "text": "Çocuğun depremle ilgili sorularına nasıl cevap vermeliyim?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s059", "text": "Orman yangınını hangi numaraya bildiririm?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s060", "text": "112'yi aradığımda hangi bilgileri vermeliyim?", "split": "test", "status": "kontrol_edildi"}
+{"_id": "s061", "text": "Binamın hasarlı olup olmadığını nereden öğrenirim?", "split": "kesif", "status": "kontrol_edildi"}
+{"_id": "s062", "text": "Şehirden kendi imkanımla ayrıldıysam barınma için nereye başvururum?", "split": "kesif", "status": "kontrol_edildi"}

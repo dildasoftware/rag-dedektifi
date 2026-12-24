@@ -10,9 +10,9 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 
 | Adım | İçerik | Durum |
 |---|---|---|
-| 0 | Veri seti ve hata tanımı | Soruların onayı bekleniyor |
-| 1 | BM25, metrikler, testler | Sırada |
-| 2 | Türkçe varyasyon üretici | |
+| 0 | Veri seti ve hata tanımı | Model kontrol etti, insan onayı bekleniyor |
+| 1 | BM25, metrikler, testler | Tamam |
+| 2 | Türkçe varyasyon üretici | Sırada |
 | 3 | Anlamsal ve hibrit arama | |
 | 4 | Ajan | |
 | 5 | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | |
@@ -29,6 +29,7 @@ uv sync
 uv run rag-dedektifi corpus     # belgeleri indirir, 277 parçaya böler
 uv run rag-dedektifi validate   # veri setini doğrular
 uv run rag-dedektifi review     # results/onay-listesi.md dosyasını yazar
+uv run rag-dedektifi evaluate   # BM25 sonuçlarını ölçer ve results/ içine yazar
 uv run pytest
 ```
 
