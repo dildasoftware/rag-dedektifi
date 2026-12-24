@@ -1,0 +1,113 @@
+"""Ajanın deneyebileceği düzeltmeler. Hiçbiri modeli eğitmez; arama öncesini değiştirir."""
+
+import os
+import re
+from collections import Counter
+from collections.abc import Callable, Collection, Mapping
+from dataclasses import replace
+
+from rag_dedektifi.bm25 import BM25
+from rag_dedektifi.dataset import Passage
+from rag_dedektifi.evaluation import Retriever
+from rag_dedektifi.hybrid import HybridSearch
+from rag_dedektifi.text import fold, lower_tr, tokens_prefix
+
+FIXES = {
+    "kucuk_harfe_cevir": "sorgu ve dokümanlar aramadan önce küçük harfe çevrilir",
+    "ascii_katlama": "sorguda ve dokümanlarda ş→s, ı→i gibi dönüşüm yapılır",
+    "yazim_duzeltme": "sorgudaki tanınmayan kelimeler dokümanlardaki en yakın yazıma çevrilir",
+    "hibrit": "anlamsal aramaya kelime araması (BM25) eklenir",
+}
+
+_WORD = re.compile(r"[^\W\d_]+")
+_LETTERS = "abcdefghijklmnopqrstuvwxyz"
+
+
+class SpellingRepair:
+    """Dokümanlarda geçmeyen kelimeyi, geçen en yakın yazımla değiştirir.
+
+    Önce yalnızca Türkçe harfleri eksik olanı arar (yanik → yanık), sonra tek harf hatasını
+    (ynık → yanık). Sözlük yalnızca dokümanlardan kurulur; sorulara bakmaz.
+    """
+
+    def __init__(self, texts: Collection[str]) -> None:
+        counts = Counter(word for text in texts for word in _WORD.findall(lower_tr(text)))
+        self._known = set(counts)
+        self._spelling: dict[str, str] = {}
+        self._frequency = Counter()
+        for word, count in sorted(counts.items(), key=lambda item: (-item[1], item[0])):
+            self._spelling.setdefault(fold(word), word)
+            self._frequency[fold(word)] += count
+
+    def _repair_word(self, match: re.Match[str]) -> str:
+        word = match.group()
+        if lower_tr(word) in self._known:
+            return word
+        plain = fold(word)
+        if plain in self._spelling:
+            return self._spelling[plain]
+        if len(plain) < 4:
+            return word
+        near = _one_edit_away(plain) & self._spelling.keys()
+        if not near:
+            return word
+
+        def order(candidate: str) -> tuple[int, int, str]:
+            # Türkçede ekler sonda: ortak başlangıcı uzun olan, aynı kökten gelme olasılığı
+            # yüksek olandır (yaniga için "yanına" değil "yanığı").
+            shared = len(os.path.commonprefix([candidate, plain]))
+            return (-shared, -self._frequency[candidate], candidate)
+
+        return self._spelling[min(near, key=order)]
+
+    def __call__(self, text: str) -> str:
+        return _WORD.sub(self._repair_word, text)
+
+
+def _one_edit_away(word: str) -> set[str]:
+    splits = [(word[:i], word[i:]) for i in range(len(word) + 1)]
+    deletes = {a + b[1:] for a, b in splits if b}
+    swaps = {a + b[1] + b[0] + b[2:] for a, b in splits if len(b) > 1}
+    replaces = {a + c + b[1:] for a, b in splits if b for c in _LETTERS}
+    inserts = {a + c + b for a, b in splits for c in _LETTERS}
+    return deletes | swaps | replaces | inserts
+
+
+class _Prepared:
+    """Sorguyu bir dizi adımdan geçirip asıl aramaya verir."""
+
+    def __init__(self, engine: Retriever, steps: list[Callable[[str], str]]) -> None:
+        self._engine = engine
+        self._steps = steps
+
+    def search(self, query: str, limit: int = 10) -> list[tuple[str, float]]:
+        for step in self._steps:
+            query = step(query)
+        return self._engine.search(query, limit)
+
+
+def with_fixes(
+    corpus: Mapping[str, Passage],
+    build: Callable[[Mapping[str, Passage]], Retriever],
+    fixes: Collection[str],
+) -> Retriever:
+    """`build` ile kurulan aramanın, seçilen düzeltmeler uygulanmış halini verir."""
+    if unknown := set(fixes) - FIXES.keys():
+        raise ValueError(f"bilinmeyen düzeltme: {', '.join(sorted(unknown))}")
+    both_sides: list[Callable[[str], str]] = []
+    if "kucuk_harfe_cevir" in fixes:
+        both_sides.append(lower_tr)
+    if "ascii_katlama" in fixes:
+        both_sides.append(lambda text: fold(text, keep_case=True))
+    prepared = dict(corpus)
+    for step in both_sides:
+        prepared = {
+            i: replace(p, title=step(p.title), text=step(p.text)) for i, p in prepared.items()
+        }
+    engine: Retriever = _Prepared(build(prepared), both_sides)
+    if "hibrit" in fixes:
+        engine = HybridSearch(engine, BM25(corpus, tokens_prefix))
+    if "yazim_duzeltme" in fixes:
+        repair = SpellingRepair([f"{p.title} {p.text}" for p in corpus.values()])
+        engine = _Prepared(engine, [repair])
+    return engine

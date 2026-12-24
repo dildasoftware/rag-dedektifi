@@ -10,15 +10,23 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 
 | Adım | İçerik | Durum |
 |---|---|---|
-| 0 | Veri seti ve hata tanımı | Model kontrol etti, insan onayı bekleniyor |
+| 0 | Veri seti ve hata tanımı | Tamam |
 | 1 | BM25, metrikler, testler | Tamam |
 | 2 | Türkçe varyasyon üretici | Tamam |
 | 3 | Anlamsal ve hibrit arama | Tamam |
-| 4 | Ajan | Sırada |
+| 4 | Ajan | Yazıldı ve test edildi; gerçek dil modeliyle henüz ölçülmedi |
 | 5 | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | |
 | 6 | Panel ve sonuçlar | |
 
-Henüz bir ajan ya da yayımlanmış ölçüm sonucu yok.
+## Ajan nasıl çalışır?
+
+Ajan her turda bir hipotez kurar ve onu sınayacak tek bir işlem seçer: bozulmaları birleştirip
+dener, kaybedilen soruları inceler, bir düzeltmeyi sınar ya da bulgu yazar. Sınırlı bir arama
+bütçesi vardır.
+
+- **Kararı dil modeli verir, sayıları kod hesaplar.** Deneyi yapılmamış bulgu kabul edilmez.
+- **Her bulgu bağımsız sınanır.** Kod, bulguyu ajanın görmediği yeni bozulmalarla yeniden ölçer.
+- **Test soruları ajana hiç gösterilmez.**
 
 ## Çalıştırma
 
@@ -40,6 +48,12 @@ Anlamsal ve hibrit arama ek paket ister; model ilk çalıştırmada indirilir (y
 uv sync --extra anlamsal
 uv run rag-dedektifi evaluate --engine anlamsal
 uv run rag-dedektifi stress --engine hibrit
+```
+
+Ajan için [Ollama](https://ollama.com) ve yüklü bir model gerekir. Raporu `results/` içine yazar:
+
+```bash
+uv run rag-dedektifi agent --llm gemma4:e4b
 ```
 
 ## Veri

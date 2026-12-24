@@ -8,8 +8,7 @@ from statistics import mean
 from rag_dedektifi.dataset import Dataset
 from rag_dedektifi.evaluation import Retriever
 from rag_dedektifi.failure import DEFAULT_K, first_relevant_rank, is_failure
-from rag_dedektifi.text import tokens_folded
-from rag_dedektifi.variations import CATEGORIES, make_variations
+from rag_dedektifi.variations import CATEGORIES, known_words, make_variations
 
 
 def stress(
@@ -28,9 +27,7 @@ def stress(
         raise ValueError(f"'{split}' bölümünde ölçülecek soru yok")
     clean = {query.id: rank(query.id, query.text) for query in queries}
     found = {i for i, position in clean.items() if (position or DEFAULT_K + 1) <= DEFAULT_K}
-    texts = [f"{p.title} {p.text}" for p in dataset.corpus.values()]
-    texts += [query.text for query in dataset.queries.values()]
-    vocabulary = {word for text in texts for word in tokens_folded(text)}
+    vocabulary = known_words(dataset)
 
     tried: dict[str, set[str]] = defaultdict(set)
     failed: dict[str, set[str]] = defaultdict(set)

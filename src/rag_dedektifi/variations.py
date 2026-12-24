@@ -10,7 +10,7 @@ from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
-from rag_dedektifi.dataset import Query
+from rag_dedektifi.dataset import Dataset, Query
 from rag_dedektifi.text import lower_tr
 
 _PROTECTED = re.compile(
@@ -117,6 +117,10 @@ def upper(text: str, rng: random.Random) -> str:
     return _outside_protected(text, lambda part: part.translate(_UPPER).upper())
 
 
+def lower(text: str, rng: random.Random) -> str:
+    return _outside_protected(text, lower_tr)
+
+
 def deletion(text: str, rng: random.Random) -> str:
     def edit(word: str) -> str:
         i = rng.randrange(1, len(word))
@@ -189,6 +193,24 @@ CATEGORIES: dict[str, tuple[Transform, bool, bool]] = {
 }
 
 
+# Kontrollü deneylerde birleştirilebilen bozulmalar, uygulanma sırasıyla. Harf hataları önce
+# gelir: aynı seed'de "komsu_tus" tek başına da "ascii" ile birlikte de aynı harfi bozar,
+# böylece iki deney arasındaki fark yalnızca eklenen bozulmadan kaynaklanır.
+COMPONENTS: dict[str, tuple[Transform, str]] = {
+    "harf_eksik": (deletion, "bir kelimede bir harf unutulur"),
+    "harf_yer_degistirme": (transposition, "bir kelimede yan yana iki harf yer değiştirir"),
+    "komsu_tus": (neighbour_key, "bir harf yerine klavyedeki komşusuna basılır"),
+    "bosluk_eksik": (missing_space, "iki kelime bitişik yazılır"),
+    "gundelik": (colloquial, "napılır, yapıyom, sürülürmü gibi gündelik yazım"),
+    "noktalamasiz": (no_punctuation, "noktalama işaretleri yazılmaz"),
+    "buyuk_harf": (upper, "bütün harfler BÜYÜK yazılır"),
+    "kucuk_harf": (lower, "bütün harfler küçük yazılır"),
+    "kismi_ascii": (ascii_partial, "Türkçe harflerin yaklaşık yarısı ASCII yazılır"),
+    "ascii": (ascii_full, "Türkçe harfler hiç kullanılmaz: ş→s, ı→i, ğ→g"),
+}
+_CONFLICTS = ({"buyuk_harf", "kucuk_harf"}, {"ascii", "kismi_ascii"})
+
+
 def _changes(old: str, new: str) -> tuple[tuple[int, str, str], ...]:
     codes = SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
     return tuple((i, old[i:j], new[a:b]) for tag, i, j, a, b in codes if tag != "equal")
@@ -196,6 +218,41 @@ def _changes(old: str, new: str) -> tuple[tuple[int, str, str], ...]:
 
 def _plain_words(text: str) -> set[str]:
     return set(_WORD.findall(lower_tr(text).translate(_ASCII)))
+
+
+def known_words(dataset: Dataset) -> set[str]:
+    """Doküman ve sorularda geçen kelimeler, ASCII'ye katlanmış olarak."""
+    texts = [f"{p.title} {p.text}" for p in dataset.corpus.values()]
+    texts += [query.text for query in dataset.queries.values()]
+    return set().union(*(_plain_words(text) for text in texts))
+
+
+def combine(
+    query: Query, components: Collection[str], vocabulary: Collection[str], seed: int
+) -> str:
+    """Seçilen bozulmaları tek soruda birleştirir.
+
+    Bir harf hatası başka bir bilinen kelime oluşturursa yeni bir hata çekilir; 20 denemede
+    güvenli hata bulunamazsa o bozulma atlanır.
+    """
+    if unknown := set(components) - COMPONENTS.keys():
+        raise ValueError(f"bilinmeyen bozulma: {', '.join(sorted(unknown))}")
+    for conflict in _CONFLICTS:
+        if conflict <= set(components):
+            raise ValueError(f"birlikte kullanılamaz: {', '.join(sorted(conflict))}")
+    text = query.text
+    for name, (transform, _) in COMPONENTS.items():
+        if name not in components:
+            continue
+        for attempt in range(20):
+            rng = random.Random(f"{seed}:{query.id}:{name}:{attempt}")
+            changed = transform(text, rng)
+            may_change_word = CATEGORIES.get(name, (None, False, False))[2]
+            new_words = _plain_words(changed) - _plain_words(text)
+            if not may_change_word or new_words.isdisjoint(vocabulary):
+                text = changed
+                break
+    return text
 
 
 def make_variations(

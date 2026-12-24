@@ -1,0 +1,108 @@
+"""Ajanın çalışmasını JSON ve okunabilir Markdown olarak yazar.
+
+Tablolardaki sayılar koddan gelir. Ajanın kendi cümleleri ayrıca işaretlenir.
+"""
+
+import json
+from dataclasses import asdict
+
+from rag_dedektifi.agent import Run
+from rag_dedektifi.lab import VERIFY_SEEDS, Finding, Lab, Verdict
+
+
+def verdict_text(finding: Finding, verdict: Verdict) -> str:
+    """Bağımsız doğrulamanın tek cümlelik sonucu."""
+    rate = f"{verdict.total} sorudan ortalama {verdict.loss:.1f} kayıp"
+    if not verdict.is_real:
+        return f"DOĞRULANMADI: {rate}; bulgu sayılacak kadar büyük değil"
+    text = f"DOĞRULANDI: {rate}"
+    if len(finding.components) > 1 and verdict.unnecessary:
+        text = f"KISMEN: {rate}, ama etkisi görülmeyen bozulma var: "
+        text += ", ".join(verdict.unnecessary)
+    if verdict.fix_works is not None:
+        works = "düzeltme işe yarıyor" if verdict.fix_works else "düzeltme İŞE YARAMIYOR"
+        text += f"; {works} ({verdict.recovered:.1f} düzelen, {verdict.harmed:.1f} bozulan)"
+    return text
+
+
+def to_json(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> str:
+    content = {
+        **details,
+        "durma_nedeni": run.stop_reason,
+        "temiz_soru": lab.query_count,
+        "temizde_bulunan": len(lab.found),
+        "harcanan_arama": lab.spent,
+        "arama_butcesi": lab.budget,
+        "bulgular": [
+            {**asdict(f), "dogrulama": asdict(v), "sonuc": verdict_text(f, v)}
+            for f, v in zip(run.findings, verdicts, strict=True)
+        ],
+        "deneyler": [asdict(e) for e in lab.experiments],
+        "onay_bekleyen_sorgular": run.free_texts,
+        "adimlar": [asdict(s) for s in run.steps],
+    }
+    return json.dumps(content, ensure_ascii=False, indent=2)
+
+
+def to_markdown(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> str:
+    replies = [step.reply for step in run.steps]
+    lines = [
+        f"# RAG Dedektifi raporu: {details['arama']}",
+        "",
+        f"- Ajanın modeli: {details['llm']['model']}",
+        f"- Durma nedeni: {run.stop_reason}",
+        f"- Tur: {len(run.steps)} ({sum(not s.valid for s in run.steps)} geçersiz cevap)",
+        f"- Arama: {lab.spent} / {lab.budget}",
+        f"- Modelin toplam süresi: {sum(r.seconds for r in replies):.0f} saniye",
+        f"- Token: {sum(r.prompt_tokens for r in replies)} girdi, "
+        f"{sum(r.output_tokens for r in replies)} çıktı",
+        f"- Deneylerin paydası: temiz yazımda bulunan {len(lab.found)} / {lab.query_count} soru",
+        "",
+        "## Bulgular",
+        "",
+        f"Her bulgu, ajanın görmediği {len(VERIFY_SEEDS)} yeni rastgele denemeyle kod tarafından "
+        "sınandı. Büyük harf gibi rastgele olmayan bozulmalarda yeni deneme aynı metni üretir; "
+        "onların bağımsız sınavı ayrı test sorularıyla yapılır.",
+        "",
+    ]
+    if not run.findings:
+        lines += ["Ajan bulgu yazmadı.", ""]
+    for finding, verdict in zip(run.findings, verdicts, strict=True):
+        title = " + ".join(finding.components)
+        if finding.fixes:
+            title += f" (düzeltme: {' + '.join(finding.fixes)})"
+        lines += [f"### {title}", "", f"**{verdict_text(finding, verdict)}**", ""]
+        if len(finding.components) > 1:
+            shares = ", ".join(f"{c} {g:+.1f}" for c, g in verdict.contributions.items())
+            lines += [f"Çıkarıldığında azalan kayıp: {shares}", ""]
+        lines += [f"Ajanın yorumu (denetlenmedi): {finding.explanation}", ""]
+    lines += [
+        "## Deneyler",
+        "",
+        "| # | Bozulma | Düzeltme | Kayıp | Düzelen | Yeni kayıp | Temizde bozulan |",
+        "|---:|---|---|---:|---:|---:|---:|",
+    ]
+    for e in lab.experiments:
+        extra = [len(e.recovered), len(e.newly_lost), len(e.clean_lost)] if e.fixes else ["–"] * 3
+        cells = [e.number, " + ".join(e.components), " + ".join(e.fixes) or "–", len(e.lost)]
+        lines.append("| " + " | ".join(str(cell) for cell in [*cells, *extra]) + " |")
+    lines += ["", "## Ajanın adımları", ""]
+    for step in run.steps:
+        action = json.dumps(step.action, ensure_ascii=False)
+        lines += [
+            f"**Tur {step.number}.** {step.hypothesis or '(geçersiz cevap)'}",
+            "",
+            f"- Gerekçe: {step.reason or '–'}",
+            f"- İşlem: `{action}`",
+            "- Sonuç: " + step.result.replace("\n", "; "),
+            "",
+        ]
+    if run.free_texts:
+        lines += ["## İnsan onayı bekleyen sorgular", ""]
+        lines += [
+            "Ajanın serbest yazdığı bu metinlerin anlamı denetlenmedi; hata sayılmadılar.",
+            "",
+        ]
+        lines += [f"- {i} (sıra {rank or '10+'}): {text}" for i, text, rank in run.free_texts]
+        lines.append("")
+    return "\n".join(lines)

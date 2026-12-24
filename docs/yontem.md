@@ -86,13 +86,39 @@ rakam içeren kelimeler korunur. Bir harf hatası veri setinde geçen başka bir
 ("kırık" → "kırk") anlam değişmiş olabilir; varyasyon `inceleme` durumuna alınır ve sayılmaz.
 Rastgele kategorilerin sonucu seed'e bağlıdır, bu yüzden sonuçlar birden çok seed ile verilmelidir.
 
+## Ajanın deneyleri
+
+- **Payda sabittir:** Her deney, temiz yazımda bulunan soruların hepsiyle yapılır.
+- **Kontrollü karşılaştırma:** Aynı seed'de bir harf hatası, tek başına da başka bozulmalarla
+  birlikte de aynı harfi bozar. İki deney arasındaki fark yalnızca eklenen bozulmadan gelir.
+- **Bütçe:** Her yeni arama bütçeden düşer (varsayılan 600). Aynı arama ikinci kez ücretsizdir.
+  Temiz ölçüm ortaktır ve bütçeye yazılmaz. Bütün ikili bileşimleri denemek bütçeyi aşar; neyin
+  deneneceğini seçmek ajanın işidir.
+- **Düzeltmeler:** Düzelttiği sorular kadar bozduğu sorular da sayılır. Yazım düzeltmenin sözlüğü
+  yalnızca dokümanlardan kurulur, sorulara bakmaz.
+- **Serbest sorgular:** Ajanın kendi yazdığı metinlerin anlamı denetlenmediği için hata sayılmaz;
+  raporda insan onayına ayrılır.
+
+## Bulguların doğrulanması
+
+Kod her bulguyu ajanın görmediği 5 seed ile, bütçe dışında yeniden ölçer:
+
+- **Gerçek mi?** Ortalama kayıp, soruların en az %10'u olmalı.
+- **Hangi bozulma gerekli?** Her bozulma sırayla çıkarılır. Kayıp soruların %5'inden az
+  azalıyorsa o bozulmanın etkisi görülmemiştir.
+- **Düzeltme işe yarıyor mu?** Düzelen eksi bozulan, soruların en az %5'i olmalı.
+
+Eşikler bu küçük set için seçilmiş proje kararlarıdır. Büyük harf ve tam ASCII gibi rastgele
+olmayan bozulmalarda yeni seed aynı metni üretir; bu bulguların bağımsız sınavı `test`
+bölümüyle son karşılaştırmada yapılır.
+
 ## Sınırlar
 
 - Gündelik kuralları dar: yalnızca bilinen kalıpları değiştirir, eş anlamlı kelime üretmez.
 - Başka kelimeye dönüşme kontrolü yalnızca veri setindeki kelimeleri tanır.
 - Set küçük: 62 soru. Küçük farklar rastlantı olabilir.
 - Sorular bir dil modeliyle taslak olarak yazıldı, gerçek kullanıcı kayıtlarından gelmiyor.
-- Eşleştirmeler henüz bir insan tarafından onaylanmadı.
+- Eşleştirmeleri tek kişi onayladı; ikinci bir insanla uyum ölçülmedi.
 - `test` bölümündeki sorular, hazırlık sırasında ilk yardım asistanında bir kez denendi.
   Ayrı test verisi bu yüzden tam olarak "hiç görülmemiş" değildir.
 - Tek bir alanı, ilk yardım ve afeti kapsıyor.

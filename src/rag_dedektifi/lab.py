@@ -1,0 +1,234 @@
+"""Deney ortamı: bozulmaları ve düzeltmeleri dener, arama bütçesini tutar, bulguları doğrular.
+
+Ajan da ileride karşılaştıracağımız basit yöntemler de aynı ortamı ve bütçeyi kullanır.
+Bütün sayılar burada hesaplanır; dil modeli hiçbir ölçüme karışmaz.
+"""
+
+from collections.abc import Callable, Collection, Sequence
+from dataclasses import dataclass, field
+from statistics import mean
+
+from rag_dedektifi.dataset import Dataset
+from rag_dedektifi.evaluation import Retriever
+from rag_dedektifi.failure import DEFAULT_K, first_relevant_rank
+from rag_dedektifi.fixes import FIXES
+from rag_dedektifi.variations import COMPONENTS, combine, known_words
+
+VERIFY_SEEDS = range(1001, 1006)
+MIN_LOSS = 0.10  # Bundan küçük kayıp, bu kadar küçük bir sette bulgu sayılmaz.
+MIN_EFFECT = 0.05  # Bir bozulmanın veya düzeltmenin "etkili" sayılması için gereken fark.
+
+
+class LabError(ValueError):
+    """Yapılamayan deney; mesajı ajana gösterilir."""
+
+
+@dataclass(frozen=True)
+class Experiment:
+    number: int
+    components: tuple[str, ...]
+    fixes: tuple[str, ...]
+    total: int  # temiz yazımda bulunan soru sayısı; her deneyde aynı payda
+    changed: int  # bozulmanın metnini gerçekten değiştirdiği soru sayısı
+    lost: tuple[str, ...]
+    # Yalnızca düzeltme deneylerinde dolu:
+    recovered: tuple[str, ...] = ()  # düzeltmesiz kayıptı, şimdi bulunuyor
+    newly_lost: tuple[str, ...] = ()  # düzeltmesiz bulunuyordu, şimdi kayıp
+    clean_lost: tuple[str, ...] = ()  # düzgün yazılmış hali bile artık bulunamıyor
+
+
+@dataclass(frozen=True)
+class Finding:
+    components: tuple[str, ...]
+    fixes: tuple[str, ...]
+    explanation: str
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """Bir bulgunun, ajanın görmediği seed'lerle bağımsız sınanması. Sayılar soru ortalaması."""
+
+    total: int
+    loss: float
+    contributions: dict[str, float] = field(default_factory=dict)
+    recovered: float | None = None
+    harmed: float | None = None
+
+    @property
+    def is_real(self) -> bool:
+        return self.loss >= MIN_LOSS * self.total
+
+    @property
+    def unnecessary(self) -> list[str]:
+        return [c for c, gain in self.contributions.items() if gain < MIN_EFFECT * self.total]
+
+    @property
+    def fix_works(self) -> bool | None:
+        if self.recovered is None or self.harmed is None:
+            return None
+        return self.recovered - self.harmed >= MIN_EFFECT * self.total
+
+
+class Lab:
+    def __init__(
+        self,
+        dataset: Dataset,
+        build_system: Callable[[Collection[str]], Retriever],
+        split: str,
+        budget: int,
+        seed: int,
+        allowed_fixes: Collection[str] = tuple(FIXES),
+    ) -> None:
+        self._dataset = dataset
+        self._build_system = build_system
+        self._systems: dict[tuple[str, ...], Retriever] = {}
+        self._ranks: dict[tuple[tuple[str, ...], str, str], int | None] = {}
+        self._vocabulary = known_words(dataset)
+        self._seed = seed
+        self.allowed_fixes = tuple(name for name in FIXES if name in allowed_fixes)
+        self.budget = budget
+        self.spent = 0
+        self.experiments: list[Experiment] = []
+        self.query_count = sum(
+            q.split == split and q.status != "reddedildi" for q in dataset.queries.values()
+        )
+        # Temiz ölçüm her yöntem için ortaktır; bütçeden düşmez.
+        self.found = [
+            q
+            for q in dataset.queries.values()
+            if q.split == split
+            and q.status != "reddedildi"
+            and self._is_found(self._rank((), q.id, q.text))
+        ]
+        if not self.found:
+            raise LabError("temiz yazımda bulunan soru yok; araştırılacak bir şey kalmıyor")
+
+    @property
+    def remaining(self) -> int:
+        return self.budget - self.spent
+
+    @staticmethod
+    def _is_found(rank: int | None) -> bool:
+        return rank is not None and rank <= DEFAULT_K
+
+    def _rank(self, fixes: tuple[str, ...], query_id: str, text: str) -> int | None:
+        key = (fixes, query_id, text)
+        if key not in self._ranks:
+            if fixes not in self._systems:
+                self._systems[fixes] = self._build_system(fixes)
+            ranking = [i for i, _ in self._systems[fixes].search(text, limit=10)]
+            self._ranks[key] = first_relevant_rank(ranking, self._dataset.qrels[query_id])
+        return self._ranks[key]
+
+    def _charge(self, searches: Collection[tuple[tuple[str, ...], str, str]]) -> None:
+        """Daha önce yapılmamış aramaları bütçeden düşer; bütçe yetmezse hiç başlamaz."""
+        cost = len(set(searches) - self._ranks.keys())
+        if cost > self.remaining:
+            raise LabError(f"bütçe yetmiyor: {cost} arama gerekiyor, {self.remaining} kaldı")
+        self.spent += cost
+
+    def _measure(
+        self, components: tuple[str, ...], fixes: tuple[str, ...], seed: int, charge: bool
+    ) -> Experiment:
+        try:
+            texts = {q.id: combine(q, components, self._vocabulary, seed) for q in self.found}
+        except ValueError as error:
+            raise LabError(str(error)) from error
+        clean = {q.id: q.text for q in self.found}
+        searches = [((), i, text) for i, text in texts.items()]
+        if fixes:
+            searches += [(fixes, i, text) for i, text in texts.items()]
+            searches += [(fixes, i, text) for i, text in clean.items()]
+        if charge:
+            self._charge(searches)
+
+        def lost(system: tuple[str, ...], by_id: dict[str, str]) -> tuple[str, ...]:
+            return tuple(
+                i for i, text in by_id.items() if not self._is_found(self._rank(system, i, text))
+            )
+
+        before = lost((), texts)
+        after = lost(fixes, texts) if fixes else before
+        return Experiment(
+            number=len(self.experiments) + 1,
+            components=components,
+            fixes=fixes,
+            total=len(self.found),
+            changed=sum(texts[i] != clean[i] for i in texts),
+            lost=after,
+            recovered=tuple(i for i in before if i not in after),
+            newly_lost=tuple(i for i in after if i not in before),
+            clean_lost=lost(fixes, clean) if fixes else (),
+        )
+
+    def _names(
+        self, components: Collection[str], fixes: Collection[str]
+    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        """Adları denetler ve sabit sıraya koyar: aynı deney hep aynı adla kaydedilir."""
+        if not components:
+            raise LabError("en az bir bozulma seçilmeli")
+        if unknown := set(components) - COMPONENTS.keys():
+            raise LabError(f"bilinmeyen bozulma: {', '.join(sorted(unknown))}")
+        if unknown := set(fixes) - set(self.allowed_fixes):
+            raise LabError(f"bilinmeyen düzeltme: {', '.join(sorted(unknown))}")
+        return (
+            tuple(name for name in COMPONENTS if name in components),
+            tuple(name for name in self.allowed_fixes if name in fixes),
+        )
+
+    def find(self, components: Collection[str], fixes: Collection[str]) -> Experiment | None:
+        wanted = self._names(components, fixes)
+        return next((e for e in self.experiments if (e.components, e.fixes) == wanted), None)
+
+    def run(self, components: Collection[str], fixes: Collection[str] = ()) -> Experiment:
+        """Yeni deneyi yapar; aynısı yapıldıysa onu bedelsiz döndürür."""
+        if existing := self.find(components, fixes):
+            return existing
+        experiment = self._measure(*self._names(components, fixes), self._seed, charge=True)
+        self.experiments.append(experiment)
+        return experiment
+
+    def examples(self, number: int, limit: int = 8) -> list[tuple[str, str, int | None]]:
+        """Bir deneyde kaybedilen soruların (kimlik, bozuk metin, sıra) örnekleri."""
+        if not 1 <= number <= len(self.experiments):
+            raise LabError(f"deney bulunamadı: {number}")
+        experiment = self.experiments[number - 1]
+        rows = []
+        for query in self.found:
+            if query.id in experiment.lost:
+                text = combine(query, experiment.components, self._vocabulary, self._seed)
+                rows.append((query.id, text, self._rank(experiment.fixes, query.id, text)))
+        return rows[:limit]
+
+    def try_text(self, query_id: str, text: str) -> int | None:
+        """Serbest metinle tek arama. Anlamı denetlenmediği için hata sayılmaz."""
+        if query_id not in {q.id for q in self.found}:
+            raise LabError(f"soru bulunamadı veya temiz hali zaten kayıp: {query_id}")
+        if not text.strip() or len(text) > 200:
+            raise LabError("metin 1-200 karakter olmalı")
+        self._charge([((), query_id, text)])
+        return self._rank((), query_id, text)
+
+    def verify(self, finding: Finding, seeds: Sequence[int] = VERIFY_SEEDS) -> Verdict:
+        """Bulguyu yeni seed'lerle, bütçe dışında ölçer ve her bozulmanın payını ayırır."""
+        components, fixes = self._names(finding.components, finding.fixes)
+
+        def loss(chosen: tuple[str, ...]) -> float:
+            if not chosen:
+                return 0.0
+            return mean(len(self._measure(chosen, (), s, charge=False).lost) for s in seeds)
+
+        full = loss(components)
+        contributions = {
+            c: full - loss(tuple(other for other in components if other != c)) for c in components
+        }
+        if not fixes:
+            return Verdict(len(self.found), full, contributions)
+        runs = [self._measure(components, fixes, s, charge=False) for s in seeds]
+        return Verdict(
+            len(self.found),
+            full,
+            contributions,
+            recovered=mean(len(run.recovered) for run in runs),
+            harmed=mean(len(run.newly_lost) + len(run.clean_lost) for run in runs),
+        )

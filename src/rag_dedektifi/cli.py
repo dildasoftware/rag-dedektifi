@@ -1,17 +1,24 @@
-"""Komut satırı: corpus, validate, review, evaluate, stress."""
+"""Komut satırı: corpus, validate, review, evaluate, stress, agent."""
 
 import argparse
 import json
+import re
 import sys
 import tempfile
 from collections import Counter
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
+from rag_dedektifi.agent import Step, investigate
 from rag_dedektifi.bm25 import BM25
-from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, load_dataset
+from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
 from rag_dedektifi.evaluation import Retriever, evaluate
 from rag_dedektifi.first_aid import fetch_source, write_corpus
+from rag_dedektifi.fixes import FIXES, with_fixes
 from rag_dedektifi.hybrid import HybridSearch
+from rag_dedektifi.lab import Lab
+from rag_dedektifi.llm import LLMError, Ollama
+from rag_dedektifi.report import to_json, to_markdown, verdict_text
 from rag_dedektifi.stress import stress_repeated
 from rag_dedektifi.text import ANALYZERS
 
@@ -20,19 +27,78 @@ ENGINES = ("bm25", "anlamsal", "hibrit")
 MODEL_NAMES = ("minilm", "e5-small")
 
 
-def build_engine(dataset: Dataset, args: argparse.Namespace) -> tuple[str, Retriever]:
-    """Seçilen aramayı, sonuç dosyasında kullanılacak adıyla birlikte kurar."""
-    keyword = BM25(dataset.corpus, ANALYZERS[args.analyzer])
+Builder = Callable[[Mapping[str, Passage]], Retriever]
+
+
+def engine_builder(args: argparse.Namespace) -> tuple[str, Builder]:
+    """Seçilen aramayı kuran işlevi, sonuç dosyasında kullanılacak adıyla birlikte verir."""
+
+    def keyword(corpus: Mapping[str, Passage]) -> Retriever:
+        return BM25(corpus, ANALYZERS[args.analyzer])
+
     if args.engine == "bm25":
         return f"bm25-{args.analyzer}", keyword
     # numpy ve model yalnızca gerekince yüklenir; BM25 ek paket istemez.
     from rag_dedektifi.dense import MODELS, DenseSearch, load_encoder
 
     spec = MODELS[args.model]
-    semantic = DenseSearch(dataset.corpus, spec, load_encoder(spec))
+    encode = load_encoder(spec)
+
+    def semantic(corpus: Mapping[str, Passage]) -> Retriever:
+        return DenseSearch(corpus, spec, encode)
+
     if args.engine == "anlamsal":
         return f"anlamsal-{args.model}", semantic
-    return f"hibrit-{args.analyzer}-{args.model}", HybridSearch(keyword, semantic)
+    name = f"hibrit-{args.analyzer}-{args.model}"
+    return name, lambda corpus: HybridSearch(keyword(corpus), semantic(corpus))
+
+
+def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
+    """Ajanı çalıştırır, bulgularını doğrular ve raporu yazar. `test` bölümüne dokunmaz."""
+    llm = Ollama(args.llm, args.seed, args.ollama_url)
+    try:
+        llm_details = llm.describe()
+    except LLMError as error:
+        print(f"HATA {error}", file=sys.stderr)
+        return 1
+    name, build = engine_builder(args)
+    # Hibrit düzeltmesi anlamsal aramaya BM25 ekler; diğer aramalarda bir şey değiştirmez.
+    allowed = [fix for fix in FIXES if fix != "hibrit" or args.engine == "anlamsal"]
+    lab = Lab(
+        dataset,
+        lambda fixes: with_fixes(dataset.corpus, build, fixes),
+        split="kesif",
+        budget=args.budget,
+        seed=args.seed,
+        allowed_fixes=allowed,
+    )
+    print(f"{name}: temiz {lab.query_count} sorunun {len(lab.found)} tanesi ilk 5'te")
+
+    def show(step: Step) -> None:
+        action = json.dumps(step.action, ensure_ascii=False)
+        print(f"\nTur {step.number} ({step.reply.seconds:.0f} sn): {step.hypothesis}")
+        print(f"  İşlem: {action}\n  Sonuç: {step.result}", flush=True)
+
+    try:
+        run = investigate(lab, llm, args.steps, on_step=show)
+    except LLMError as error:
+        print(f"HATA {error}", file=sys.stderr)
+        return 1
+    print(f"\nDurdu: {run.stop_reason}. Bulgular yeni denemelerle sınanıyor...", flush=True)
+    verdicts = [lab.verify(finding) for finding in run.findings]
+    details = {"arama": name, "llm": llm_details, "seed": args.seed}
+    safe_model = re.sub(r"[^\w.-]+", "-", args.llm)  # Windows dosya adında ":" olamaz.
+    output = Path("results") / f"ajan-{name}-{safe_model}-seed{args.seed}"
+    output.parent.mkdir(exist_ok=True)
+    for suffix, text in (
+        (".json", to_json(lab, run, verdicts, details)),
+        (".md", to_markdown(lab, run, verdicts, details)),
+    ):
+        output.with_name(output.name + suffix).write_text(text, encoding="utf-8")
+    for finding, verdict in zip(run.findings, verdicts, strict=True):
+        print(f"- {' + '.join(finding.components)}: {verdict_text(finding, verdict)}")
+    print(f"Rapor: {output}.md")
+    return 0
 
 
 def review_page(dataset: Dataset) -> str:
@@ -62,12 +128,19 @@ def main(argv: list[str] | None = None) -> int:
     strain = commands.add_parser("stress", help="yazım bozulmalarına dayanıklılığı ölçer")
     strain.add_argument("--seed", type=int, default=1, help="ilk seed")
     strain.add_argument("--repeats", type=int, default=10, help="kaç farklı seed denensin")
-    for command in (measure, strain):
-        command.add_argument("--engine", choices=ENGINES, default="bm25")
+    detective = commands.add_parser("agent", help="ajanı çalıştırır (Ollama gerekir)")
+    detective.add_argument("--llm", required=True, help="Ollama modeli, örneğin gemma4:e4b")
+    detective.add_argument("--ollama-url", default="http://127.0.0.1:11434")
+    detective.add_argument("--budget", type=int, default=600, help="en çok arama sayısı")
+    detective.add_argument("--steps", type=int, default=25, help="en çok tur sayısı")
+    detective.add_argument("--seed", type=int, default=1)
+    for command, engine in ((measure, "bm25"), (strain, "bm25"), (detective, "anlamsal")):
+        command.add_argument("--engine", choices=ENGINES, default=engine)
         command.add_argument("--model", choices=MODEL_NAMES, default="e5-small")
         command.add_argument("--analyzer", choices=ANALYZERS, default="ilk5")
+    for command in (measure, strain):
         command.add_argument("--split", choices=SPLITS, default="kesif")
-    for command in (corpus, validate, review, measure, strain):
+    for command in (corpus, validate, review, measure, strain, detective):
         command.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     args = parser.parse_args(argv)
 
@@ -92,8 +165,11 @@ def main(argv: list[str] | None = None) -> int:
         args.output.write_text(review_page(dataset), encoding="utf-8")
         print(f"Onay listesi: {args.output}")
         return 0
+    if args.command == "agent":
+        return run_agent(dataset, args)
     if args.command in ("evaluate", "stress"):
-        name, engine = build_engine(dataset, args)
+        name, build = engine_builder(args)
+        engine = build(dataset.corpus)
         if args.command == "evaluate":
             report = evaluate(dataset, engine, args.split)
         else:
