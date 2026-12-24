@@ -1,4 +1,4 @@
-"""Komut satırı: corpus, validate, review, evaluate."""
+"""Komut satırı: corpus, validate, review, evaluate, stress."""
 
 import argparse
 import json
@@ -11,6 +11,7 @@ from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, load_dataset
 from rag_dedektifi.evaluation import evaluate
 from rag_dedektifi.first_aid import fetch_source, write_corpus
+from rag_dedektifi.stress import stress
 from rag_dedektifi.text import ANALYZERS
 
 DEFAULT_DATASET = Path("data/ilk-yardim")
@@ -40,9 +41,12 @@ def main(argv: list[str] | None = None) -> int:
     review = commands.add_parser("review", help="onay listesini yazar")
     review.add_argument("--output", type=Path, default=Path("results/onay-listesi.md"))
     measure = commands.add_parser("evaluate", help="BM25 aramasını ölçer")
-    measure.add_argument("--analyzer", choices=ANALYZERS, default="katlama")
-    measure.add_argument("--split", choices=SPLITS, default="kesif")
-    for command in (corpus, validate, review, measure):
+    strain = commands.add_parser("stress", help="yazım bozulmalarına dayanıklılığı ölçer")
+    strain.add_argument("--seed", type=int, default=42)
+    for command in (measure, strain):
+        command.add_argument("--analyzer", choices=ANALYZERS, default="ilk5")
+        command.add_argument("--split", choices=SPLITS, default="kesif")
+    for command in (corpus, validate, review, measure, strain):
         command.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     args = parser.parse_args(argv)
 
@@ -67,16 +71,27 @@ def main(argv: list[str] | None = None) -> int:
         args.output.write_text(review_page(dataset), encoding="utf-8")
         print(f"Onay listesi: {args.output}")
         return 0
-    if args.command == "evaluate":
-        report = evaluate(dataset, BM25(dataset.corpus, ANALYZERS[args.analyzer]), args.split)
-        output = Path("results") / f"bm25-{args.analyzer}-{args.split}.json"
+    if args.command in ("evaluate", "stress"):
+        engine = BM25(dataset.corpus, ANALYZERS[args.analyzer])
+        if args.command == "evaluate":
+            report = evaluate(dataset, engine, args.split)
+        else:
+            report = stress(dataset, engine, args.split, args.seed)
+        output = Path("results") / f"{args.command}-bm25-{args.analyzer}-{args.split}.json"
         output.parent.mkdir(exist_ok=True)
         content = {"arama": "bm25", "metin_isleme": args.analyzer, **report}
         output.write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
         note = " (geçici: insan onayı olmayan sorular var)" if report["gecici"] else ""
         print(f"BM25 / {args.analyzer} / {args.split}: {report['soru_sayisi']} soru{note}")
-        for name, value in report["metrikler"].items():
-            print(f"  {name:10} {value:.3f}")
+        if args.command == "evaluate":
+            for name, value in report["metrikler"].items():
+                print(f"  {name:10} {value:.3f}")
+        else:
+            print(f"  Temizde bulunan soru: {report['temizde_bulunan']}")
+            for name, row in report["kategoriler"].items():
+                print(f"  {name:20} {row['hatali_soru']:2} / {row['denenen_soru']} soru hatalı")
+            print(f"  Farklı hata: {report['farkli_hata']}")
+            print(f"  İnceleme bekleyen varyasyon: {report['inceleme_bekleyen']}")
         print(f"Ayrıntı: {output}")
         return 0
     queries = dataset.queries.values()

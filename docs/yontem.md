@@ -46,8 +46,34 @@ Hepsi `onayli` olmayan bir soru setiyle alınan sonuçlar geçicidir ve öyle et
 BM25 sıfır puanlı parçaları döndürmez. Yoksa hiçbir kelimesi eşleşmeyen bir parça şans eseri
 ilk 5'e girip başarı sayılabilirdi. Eşit puanlarda sıra parça kimliğine göredir.
 
+## Metin işleme
+
+`ilk5`, varsayılan yöntemdir: Türkçe küçük harf, ASCII katlama ve her kelimenin ilk 5 harfi.
+Türkçede ekler sona geldiği için "yanık" ve "yanıklar" aynı terime düşer; "yanığa" ise ünsüz
+yumuşaması yüzünden düşmez (`yanig` / `yanik`). Büyük bir Türkçe derlemde ilk 5 harfin etkili
+bir arama sağladığı gösterilmiştir:
+[Can ve ark., 2006](https://repository.bilkent.edu.tr/items/4ed9cb10-6abb-4530-8b35-cbec3bd72cc3).
+
+## Yazım varyasyonları
+
+| Kategori | Örnek |
+|---|---|
+| `ascii`, `kismi_ascii` | yanığa → yaniga, yanığa → yanıga |
+| `buyuk_harf` | ilk → İLK |
+| `harf_eksik`, `harf_yer_degistirme`, `komsu_tus` | yanık → ynık, turnike → turnkie, rehber → rehbsr |
+| `noktalamasiz`, `bosluk_eksik` | 112'yi → 112yi, kırık kol → kırıkkol |
+| `gundelik` | ne yapılır → napılır, yapıyorum → yapıyom |
+| `mobil` | gündelik, tek harf hatası, ASCII, noktalamasız ve küçük harf birlikte |
+
+Harf hataları bir kelimenin ilk harfini bozmaz. Komut, adres, dosya yolu, sürüm numarası ve
+rakam içeren kelimeler korunur. Bir harf hatası veri setinde geçen başka bir kelime oluşturursa
+("kırık" → "kırk") anlam değişmiş olabilir; varyasyon `inceleme` durumuna alınır ve sayılmaz.
+Rastgele kategorilerin sonucu seed'e bağlıdır, bu yüzden sonuçlar birden çok seed ile verilmelidir.
+
 ## Sınırlar
 
+- Gündelik kuralları dar: yalnızca bilinen kalıpları değiştirir, eş anlamlı kelime üretmez.
+- Başka kelimeye dönüşme kontrolü yalnızca veri setindeki kelimeleri tanır.
 - Set küçük: 62 soru. Küçük farklar rastlantı olabilir.
 - Sorular bir dil modeliyle taslak olarak yazıldı, gerçek kullanıcı kayıtlarından gelmiyor.
 - Eşleştirmeler henüz bir insan tarafından onaylanmadı.

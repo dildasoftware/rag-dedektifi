@@ -27,4 +27,14 @@ def tokens_folded(text: str) -> list[str]:
     return _WORD.findall(lower_tr(text).translate(_ASCII))
 
 
-ANALYZERS = {"basit": tokens_plain, "turkce": tokens_turkish, "katlama": tokens_folded}
+def tokens_prefix(text: str) -> list[str]:
+    """Katlama ve her kelimenin ilk 5 harfi: ekler sonda olduğu için çoğu ek düşer."""
+    return [token[:5] for token in tokens_folded(text)]
+
+
+ANALYZERS = {
+    "basit": tokens_plain,
+    "turkce": tokens_turkish,
+    "katlama": tokens_folded,
+    "ilk5": tokens_prefix,
+}
