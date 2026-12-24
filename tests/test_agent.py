@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from rag_dedektifi.agent import investigate, reply_schema, system_message
+from rag_dedektifi.agent import Run, investigate, reply_schema, system_message
 from rag_dedektifi.cli import main
 from rag_dedektifi.llm import CONTEXT_TOKENS, LLMError, Ollama, Reply
 from rag_dedektifi.report import to_json, to_markdown
@@ -23,10 +23,14 @@ class Script:
         self.states = []
         self.tools = []
         self.temperatures = []
+        self.finding_choices = []
 
     def __call__(self, system, state, schema, temperature):
         self.states.append(state)
         self.temperatures.append(temperature)
+        finding = [c["properties"] for c in schema["properties"]["islem"]["anyOf"]]
+        numbers = [p["deney_no"]["enum"] for p in finding if p["arac"]["enum"] == ["bulgu_yaz"]]
+        self.finding_choices.append(numbers[0] if numbers else [])
         choices = schema["properties"]["islem"]["anyOf"]
         self.tools.append([choice["properties"]["arac"]["enum"][0] for choice in choices])
         reply = self.replies.pop(0)
@@ -105,17 +109,18 @@ def test_step_limit_and_repeat_notice(make_lab):
     same = act("bozulma_dene", bozulmalar=["ascii"])
     finding = act("bulgu_yaz", deney_no=1, aciklama="a")
     script = Script(same, same, act("bozulma_dene", bozulmalar=["buyuk_harf"]), finding, finding)
-    script.replies += [act("bitir")]
+    script.replies += [act("bulgu_yaz", deney_no=2, aciklama="b"), act("bitir")]
     run = investigate(make_lab(), script, max_steps=3)
     assert run.stop_reason == "tur sınırı doldu; sonuç aşaması: ajan bitirdi"
+    assert script.finding_choices[4] == [2]  # yazılmış bulgu bir daha sunulmaz
     assert run.steps[1].result.startswith("Bu deney daha önce yapıldı")
     # Takılan modele aynı cevabı vermesin diye bir sonraki turda farklı sıcaklık verilir.
-    assert script.temperatures == [0, 0, 0.8, 0, 0, 0.8]
+    assert script.temperatures == [0, 0, 0.8, 0, 0, 0.8, 0]
     # Sonuç aşamasında deney yapılamaz; araştırma tur sınırına takılsa da bulgu yazılabilir.
     assert script.tools[3] == ["bulgu_yaz", "bitir"]
     assert "ARAŞTIRMA AŞAMASI BİTTİ" in script.states[3]
     assert "bu bulguyu zaten yazdın" in run.steps[4].result
-    assert len(run.findings) == 1
+    assert len(run.findings) == 2
 
 
 def test_untried_corruptions_are_listed_and_order_depends_on_the_seed(make_lab, dataset):
@@ -166,7 +171,7 @@ def test_agent_that_goes_in_circles_is_stopped(make_lab):
 def test_prompt_and_schema_offer_only_allowed_fixes(make_lab):
     lab = make_lab(allowed_fixes=["yazim_duzeltme"])
     assert "hibrit" not in system_message(lab)
-    assert "hibrit" not in json.dumps(reply_schema(lab))
+    assert "hibrit" not in json.dumps(reply_schema(lab, Run()))
 
 
 @pytest.fixture

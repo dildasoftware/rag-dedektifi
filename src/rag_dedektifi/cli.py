@@ -1,15 +1,17 @@
-"""Komut satırı: corpus, wiki, validate, review, evaluate, stress, agent."""
+"""Komut satırı: corpus, wiki, validate, review, evaluate, stress, agent, baseline."""
 
 import argparse
 import json
+import random
 import re
 import sys
 import tempfile
 from collections import Counter
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
 
 from rag_dedektifi.agent import Step, investigate
+from rag_dedektifi.baselines import POLICIES, rule_findings
 from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
 from rag_dedektifi.evaluation import Retriever, evaluate
@@ -18,7 +20,7 @@ from rag_dedektifi.fixes import FIXES, with_fixes
 from rag_dedektifi.hybrid import HybridSearch
 from rag_dedektifi.lab import Lab
 from rag_dedektifi.llm import LLMError, Ollama
-from rag_dedektifi.report import to_json, to_markdown, verdict_text
+from rag_dedektifi.report import score, to_json, to_markdown, verdict_name, verdict_text
 from rag_dedektifi.stress import stress_repeated
 from rag_dedektifi.text import ANALYZERS
 from rag_dedektifi.wiki_eval import write_wiki_dataset
@@ -55,6 +57,46 @@ def engine_builder(args: argparse.Namespace) -> tuple[str, Builder]:
     return name, lambda corpus: HybridSearch(keyword(corpus), semantic(corpus))
 
 
+def make_lab(dataset: Dataset, args: argparse.Namespace, build: Builder, seed: int) -> Lab:
+    """Ajan ve basit yöntemler için aynı deney ortamı. `test` bölümüne dokunmaz."""
+    # Hibrit düzeltmesi anlamsal aramaya BM25 ekler; diğer aramalarda bir şey değiştirmez.
+    allowed = [fix for fix in FIXES if fix != "hibrit" or args.engine == "anlamsal"]
+    systems: dict[tuple[str, ...], Retriever] = args.__dict__.setdefault("systems", {})
+
+    def system(fixes: Collection[str]) -> Retriever:
+        # Dizini kurmak uzun sürer; aynı çalıştırmadaki ortamlar paylaşır.
+        key = tuple(fixes)
+        if key not in systems:
+            systems[key] = with_fixes(dataset.corpus, build, fixes)
+        return systems[key]
+
+    return Lab(dataset, system, "kesif", seed, args.budget, allowed)
+
+
+def run_baselines(dataset: Dataset, args: argparse.Namespace) -> int:
+    """Basit yöntemleri birkaç seed ile çalıştırır ve doğrulanan bulgularını sayar."""
+    name, build = engine_builder(args)
+    rows = []
+    for policy, explore in POLICIES.items():
+        for seed in range(args.seed, args.seed + args.repeats):
+            lab = make_lab(dataset, args, build, seed)
+            explore(lab, random.Random(seed))
+            findings = rule_findings(lab)
+            verdicts = [lab.verify(finding) for finding in findings]
+            row = {"yontem": policy, "seed": seed, **score(verdicts), "arama": lab.spent}
+            row["bulgular"] = [
+                verdict_name(f) + ": " + verdict_text(f, v)
+                for f, v in zip(findings, verdicts, strict=True)
+            ]
+            rows.append(row)
+            print(json.dumps({k: v for k, v in row.items() if k != "bulgular"}), flush=True)
+    output = Path("results") / f"basit-{args.dataset.name}-{name}.json"
+    output.parent.mkdir(exist_ok=True)
+    output.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Ayrıntı: {output}")
+    return 0
+
+
 def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
     """Ajanı çalıştırır, bulgularını doğrular ve raporu yazar. `test` bölümüne dokunmaz."""
     llm = Ollama(args.llm, args.seed, args.ollama_url, args.think)
@@ -64,16 +106,7 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         print(f"HATA {error}", file=sys.stderr)
         return 1
     name, build = engine_builder(args)
-    # Hibrit düzeltmesi anlamsal aramaya BM25 ekler; diğer aramalarda bir şey değiştirmez.
-    allowed = [fix for fix in FIXES if fix != "hibrit" or args.engine == "anlamsal"]
-    lab = Lab(
-        dataset,
-        lambda fixes: with_fixes(dataset.corpus, build, fixes),
-        split="kesif",
-        seed=args.seed,
-        budget=args.budget,
-        allowed_fixes=allowed,
-    )
+    lab = make_lab(dataset, args, build, args.seed)
     print(f"{name}: temiz {lab.query_count} sorunun {len(lab.found)} tanesi ilk 5'te")
 
     def show(step: Step) -> None:
@@ -104,6 +137,7 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         output.with_name(output.name + suffix).write_text(text, encoding="utf-8")
     for finding, verdict in zip(run.findings, verdicts, strict=True):
         print(f"- {' + '.join(finding.components)}: {verdict_text(finding, verdict)}")
+    print(f"Puan: {json.dumps(score(verdicts))}")
     print(f"Rapor: {output}.md")
     return int(run.failed)
 
@@ -141,16 +175,24 @@ def main(argv: list[str] | None = None) -> int:
     detective.add_argument("--llm", required=True, help="Ollama modeli, örneğin gemma4:e4b")
     detective.add_argument("--think", action="store_true", help="modelin düşünme modunu açar")
     detective.add_argument("--ollama-url", default="http://127.0.0.1:11434")
-    detective.add_argument("--budget", type=int, help="en çok arama (varsayılan: 15 tam deney)")
     detective.add_argument("--steps", type=int, default=25, help="en çok tur sayısı")
-    detective.add_argument("--seed", type=int, default=1)
-    for command, engine in ((measure, "bm25"), (strain, "bm25"), (detective, "anlamsal")):
+    simple = commands.add_parser("baseline", help="rastgele, sabit ve UCB yöntemlerini çalıştırır")
+    simple.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")
+    for command in (detective, simple):
+        command.add_argument("--seed", type=int, default=1)
+        command.add_argument("--budget", type=int, help="en çok arama (varsayılan: 15 tam deney)")
+    for command, engine in (
+        (measure, "bm25"),
+        (strain, "bm25"),
+        (detective, "anlamsal"),
+        (simple, "anlamsal"),
+    ):
         command.add_argument("--engine", choices=ENGINES, default=engine)
         command.add_argument("--model", choices=MODEL_NAMES, default="e5-small")
         command.add_argument("--analyzer", choices=ANALYZERS, default="ilk5")
     for command in (measure, strain):
         command.add_argument("--split", choices=SPLITS, default="kesif")
-    for command in (corpus, validate, review, measure, strain, detective):
+    for command in (corpus, validate, review, measure, strain, detective, simple):
         command.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     args = parser.parse_args(argv)
 
@@ -180,6 +222,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "agent":
         return run_agent(dataset, args)
+    if args.command == "baseline":
+        return run_baselines(dataset, args)
     if args.command in ("evaluate", "stress"):
         name, build = engine_builder(args)
         engine = build(dataset.corpus)

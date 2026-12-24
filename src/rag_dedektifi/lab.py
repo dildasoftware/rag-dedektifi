@@ -38,6 +38,12 @@ class Experiment:
     clean_lost: tuple[str, ...] = ()  # düzgün yazılmış hali bile artık bulunamıyor
     clean_gained: tuple[str, ...] = ()  # düzgün yazılmış hali kayıptı, şimdi bulunuyor
 
+    @property
+    def net(self) -> int:
+        """Düzeltmenin net etkisi: kazanılan eksi kaybedilen sorular."""
+        gained = len(self.recovered) + len(self.clean_gained)
+        return gained - len(self.newly_lost) - len(self.clean_lost)
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -73,6 +79,11 @@ class Verdict:
     @property
     def is_real(self) -> bool:
         return self.loss >= MIN_LOSS * self.total
+
+    @property
+    def is_confirmed(self) -> bool:
+        """Kayıp gerçek, her bozulma gerekli ve önerildiyse düzeltme işe yarıyor."""
+        return self.is_real and not self.unnecessary and self.fix_works is not False
 
     @property
     def unnecessary(self) -> list[str]:
@@ -173,6 +184,11 @@ class Lab:
             clean_lost=lost(fixes, clean) if fixes else (),
             clean_gained=tuple(i for i in missed if i not in still_missed) if fixes else (),
         )
+
+    @property
+    def untried_fixes(self) -> list[str]:
+        tried = {name for e in self.experiments for name in e.fixes}
+        return [name for name in self.allowed_fixes if name not in tried]
 
     @property
     def untried(self) -> list[str]:

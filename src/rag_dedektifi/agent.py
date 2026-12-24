@@ -106,7 +106,7 @@ DÜZELTMELER
 {lines(_TOOLS)}"""
 
 
-def reply_schema(lab: Lab, closing: bool = False) -> dict:
+def reply_schema(lab: Lab, run: Run, closing: bool = False) -> dict:
     """Cevabın şeması. O an yapılamayacak işlemler hiç sunulmaz; model onlarda takılmaz."""
     components = {
         "type": "array",
@@ -121,13 +121,15 @@ def reply_schema(lab: Lab, closing: bool = False) -> dict:
         "maxItems": 3,
     }
     text = {"type": "string"}
+    written = {(f.components, f.fixes) for f in run.findings}
+    unwritten = [e.number for e in lab.experiments if (e.components, e.fixes) not in written]
     number = {"type": "integer", "enum": [e.number for e in lab.experiments]}
     parameters = {
         "bozulma_dene": {"bozulmalar": components},
         "duzeltme_dene": {"bozulmalar": components, "duzeltmeler": fixes},
         "hatalara_bak": {"deney_no": number},
         "ara": {"soru_id": text, "metin": text},
-        "bulgu_yaz": {"deney_no": number, "aciklama": text},
+        "bulgu_yaz": {"deney_no": {**number, "enum": unwritten}, "aciklama": text},
         "bitir": {},
     }
     if closing:
@@ -136,6 +138,8 @@ def reply_schema(lab: Lab, closing: bool = False) -> dict:
         parameters = {name: parameters[name] for name in ("bozulma_dene", "duzeltme_dene")}
     elif lab.remaining == 0:
         parameters = {name: parameters[name] for name in ("hatalara_bak", "bulgu_yaz", "bitir")}
+    if not unwritten:
+        parameters.pop("bulgu_yaz", None)
     actions = [
         {
             "type": "object",
@@ -186,6 +190,7 @@ def _state(lab: Lab, run: Run, left: int, closing: bool) -> str:
     )
     last = run.steps[-1].result if run.steps else "(henüz işlem yapmadın)"
     untried = [name for name in _shuffled(lab, COMPONENTS) if name in lab.untried]
+    untried_fixes = [name for name in _shuffled(lab, FIXES) if name in lab.untried_fixes]
     if closing:
         header = f"""ARAŞTIRMA AŞAMASI BİTTİ. Artık deney yapamazsın. Deneylerin gösterdiği en \
 önemli sonuçları bulgu_yaz ile kaydet: her turda bir bulgu, en çok {left} tur. Sonra bitir."""
@@ -204,6 +209,9 @@ DENEYLER
 
 HİÇ DENENMEYEN BOZULMALAR
 {", ".join(untried) or "(kalmadı)"}
+
+HİÇ DENENMEYEN DÜZELTMELER
+{", ".join(untried_fixes) or "(kalmadı)"}
 
 YAZDIĞIN BULGULAR
 {findings}
@@ -305,7 +313,7 @@ def investigate(
         invalid = idle = 0
         asked_to_quit = False
         for turn in range(limit):
-            schema = reply_schema(lab, closing)
+            schema = reply_schema(lab, run, closing)
             allowed = [
                 choice["properties"]["arac"]["enum"][0]
                 for choice in schema["properties"]["islem"]["anyOf"]

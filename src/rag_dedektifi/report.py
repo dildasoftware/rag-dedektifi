@@ -11,12 +11,28 @@ from rag_dedektifi.lab import VERIFY_SEEDS, Finding, Lab, Verdict
 from rag_dedektifi.metrics import wilson_interval
 
 
+def verdict_name(finding: Finding) -> str:
+    name = " + ".join(finding.components)
+    return f"{name} (düzeltme: {' + '.join(finding.fixes)})" if finding.fixes else name
+
+
+def score(verdicts: list[Verdict]) -> dict[str, float]:
+    """Yöntemleri karşılaştırmak için puan; yalnızca bağımsız doğrulamaya dayanır."""
+    confirmed = [v for v in verdicts if v.is_confirmed]
+    return {
+        "bulgu": len(verdicts),
+        "dogrulanan": len(confirmed),
+        "en_buyuk_kayip": max((v.loss for v in confirmed), default=0),
+        "en_iyi_duzeltme_net": max((v.fix.net for v in confirmed if v.fix), default=0),
+    }
+
+
 def verdict_text(finding: Finding, verdict: Verdict) -> str:
     """Bağımsız doğrulamanın tek cümlelik sonucu."""
     low, high = wilson_interval(verdict.loss, verdict.total)
     rate = (
         f"{verdict.total} sorudan ortalama {verdict.loss:.1f} kayıp "
-        f"(%{100 * verdict.loss / verdict.total:.0f}, güven aralığı "
+        f"(%{100 * verdict.loss / verdict.total:.1f}, güven aralığı "
         f"%{100 * low:.0f}–%{100 * high:.0f})"
     )
     if not verdict.is_real:
@@ -38,6 +54,7 @@ def to_json(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> str:
     content = {
         **details,
         "durma_nedeni": run.stop_reason,
+        "puan": score(verdicts),
         "temiz_soru": lab.query_count,
         "temizde_bulunan": len(lab.found),
         "harcanan_arama": lab.spent,
@@ -78,10 +95,7 @@ def to_markdown(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> s
     if not run.findings:
         lines += ["Ajan bulgu yazmadı.", ""]
     for finding, verdict in zip(run.findings, verdicts, strict=True):
-        title = " + ".join(finding.components)
-        if finding.fixes:
-            title += f" (düzeltme: {' + '.join(finding.fixes)})"
-        lines += [f"### {title}", "", f"**{verdict_text(finding, verdict)}**", ""]
+        lines += [f"### {verdict_name(finding)}", "", f"**{verdict_text(finding, verdict)}**", ""]
         if len(finding.components) > 1:
             shares = ", ".join(f"{c} {g:+.1f}" for c, g in verdict.contributions.items())
             lines += [f"Çıkarıldığında azalan kayıp: {shares}", ""]

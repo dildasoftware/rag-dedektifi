@@ -5,21 +5,24 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gecici-ajan
+  group: gecici-yaris
   cancel-in-progress: true
 jobs:
   ajan:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 340
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {llm: "gemma3:4b", args: "--seed 1"}
-          - {llm: "gemma4:e4b", args: "--seed 1"}
-          - {llm: "gemma4:e4b", args: "--seed 2"}
-          - {llm: "gemma4:e4b", args: "--seed 1 --think --steps 15"}
-          - {llm: "qwen3:4b-instruct", args: "--seed 1"}
+          - {llm: "gemma4:e4b", args: "--seed 11"}
+          - {llm: "gemma4:e4b", args: "--seed 12"}
+          - {llm: "gemma4:e4b", args: "--seed 13"}
+          - {llm: "gemma4:e4b", args: "--seed 14"}
+          - {llm: "gemma4:e4b", args: "--seed 15"}
+          - {llm: "gemma4:e4b", args: "--dataset data/turkce-rag-eval --seed 11"}
+          - {llm: "gemma4:e4b", args: "--dataset data/turkce-rag-eval --seed 12"}
+          - {llm: "gemma4:e4b", args: "--dataset data/turkce-rag-eval --seed 13"}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -28,7 +31,20 @@ jobs:
           (OLLAMA_HOST=127.0.0.1:11434 nohup ollama serve > /tmp/serve.log 2>&1 &)
           for i in $(seq 30); do curl -s localhost:11434/api/version && break; sleep 2; done
           ollama pull ${{ matrix.llm }} 2>/dev/null
-      - run: uv sync --extra anlamsal && uv run rag-dedektifi corpus
+      - run: uv sync --extra anlamsal && uv run rag-dedektifi corpus && uv run rag-dedektifi wiki
       - run: uv run rag-dedektifi agent --llm ${{ matrix.llm }} ${{ matrix.args }}
       - if: always()
         run: cat results/ajan-*.md; free -m; ollama ps
+  basit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [ilk-yardim, turkce-rag-eval]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --extra anlamsal && uv run rag-dedektifi corpus && uv run rag-dedektifi wiki
+      - run: uv run rag-dedektifi baseline --dataset data/${{ matrix.set }} --seed 11 --repeats 5
+      - run: cat results/basit-*.json
