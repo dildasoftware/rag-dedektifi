@@ -8,11 +8,14 @@ license = "MIT"
 authors = [{ name = "Dilara Bilişik" }]
 dependencies = []
 
+[project.optional-dependencies]
+anlamsal = ["numpy>=1.26", "sentence-transformers>=3"]
+
 [project.scripts]
 rag-dedektifi = "rag_dedektifi.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8"]
+dev = ["numpy>=1.26", "pytest>=8", "ruff>=0.8"]
 
 [build-system]
 requires = ["hatchling"]

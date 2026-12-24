@@ -4,7 +4,7 @@ import pytest
 
 from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.dataset import Dataset, Passage, Query
-from rag_dedektifi.stress import stress
+from rag_dedektifi.stress import stress, stress_repeated
 from rag_dedektifi.text import tokens_folded, tokens_prefix
 from rag_dedektifi.variations import (
     CATEGORIES,
@@ -116,9 +116,15 @@ def test_stress_counts_one_failure_per_query_and_category():
     data = Dataset(corpus, queries, {"s1": frozenset("a"), "s2": frozenset("b")})
     report = stress(data, BM25(corpus, tokens_folded), "kesif", seed=1)
     assert report["temizde_bulunan"] == 1
-    assert report["kategoriler"]["ascii"] == {"denenen_soru": 1, "hatali_soru": 0}
-    assert report["kategoriler"]["harf_eksik"] == {"denenen_soru": 1, "hatali_soru": 1}
+    # "bulma" iki soruyu da kapsar: "yanık" bulunur, "deprem" hiç bulunmaz.
+    ascii_row = {"denenen_soru": 1, "hatali_soru": 0, "bozuk_bulma": 1}
+    assert report["kategoriler"]["ascii"] == ascii_row
+    typo = report["kategoriler"]["harf_eksik"]
+    assert (typo["denenen_soru"], typo["hatali_soru"], typo["bozuk_bulma"]) == (1, 1, 0)
     assert len(report["hatalar"]) > report["farkli_hata"]
+    repeated = stress_repeated(data, BM25(corpus, tokens_folded), "kesif", seeds=[1, 1])
+    assert repeated["farkli_hata"] == report["farkli_hata"]
+    assert repeated["bozuk_bulma"] == pytest.approx(report["bozuk_bulma"])
 
 
 def test_prefix_tokens():
