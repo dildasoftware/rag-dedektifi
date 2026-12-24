@@ -8,6 +8,7 @@ from rag_dedektifi.agent import investigate, reply_schema, system_message
 from rag_dedektifi.cli import main
 from rag_dedektifi.llm import CONTEXT_TOKENS, LLMError, Ollama, Reply
 from rag_dedektifi.report import to_json, to_markdown
+from rag_dedektifi.variations import COMPONENTS
 
 
 def act(tool, **fields):
@@ -21,9 +22,11 @@ class Script:
         self.replies = list(replies)
         self.states = []
         self.tools = []
+        self.temperatures = []
 
-    def __call__(self, system, state, schema):
+    def __call__(self, system, state, schema, temperature):
         self.states.append(state)
+        self.temperatures.append(temperature)
         choices = schema["properties"]["islem"]["anyOf"]
         self.tools.append([choice["properties"]["arac"]["enum"][0] for choice in choices])
         reply = self.replies.pop(0)
@@ -39,12 +42,7 @@ def test_agent_sees_results_and_verified_findings_are_reported(make_lab):
         act("hatalara_bak", deney_no=1),
         act("duzeltme_dene", bozulmalar=["ascii"], duzeltmeler=["yazim_duzeltme"]),
         act("ara", soru_id="s1", metin="yanık soğutma"),
-        act(
-            "bulgu_yaz",
-            bozulmalar=["ascii"],
-            duzeltmeler=["yazim_duzeltme"],
-            aciklama="Kayıp %99 azaldı",
-        ),
+        act("bulgu_yaz", deney_no=2, aciklama="Kayıp %99 azaldı"),
         act("bitir"),
     )
     run = investigate(lab, script)
@@ -64,11 +62,15 @@ def test_agent_sees_results_and_verified_findings_are_reported(make_lab):
 
 
 def test_finding_without_an_experiment_is_refused(make_lab):
-    finding = act("bulgu_yaz", bozulmalar=["ascii"], duzeltmeler=[], aciklama="uydurma")
-    run = investigate(make_lab(), Script(finding, act("bitir"), act("bitir")))
+    finding = act("bulgu_yaz", deney_no=1, aciklama="uydurma")
+    experiment = act("bozulma_dene", bozulmalar=["ascii"])
+    invented = act("bulgu_yaz", deney_no=7, aciklama="uydurma")
+    script = Script(finding, experiment, invented, act("bitir"), act("bitir"))
+    run = investigate(make_lab(), script)
     assert run.findings == []
-    assert "bu bulgu için deney yok" in run.steps[0].result
-    assert "henüz bulgu yazmadın" in run.steps[1].result
+    assert "bu aşamada yapılamaz: bulgu_yaz" in run.steps[0].result
+    assert "deney bulunamadı: 7" in run.steps[2].result
+    assert "henüz bulgu yazmadın" in run.steps[3].result
     assert run.stop_reason == "ajan bitirdi"
 
 
@@ -80,27 +82,59 @@ def test_invalid_replies_are_explained_and_eventually_stop_the_run(make_lab):
         Reply("{}", truncated=True),
         act("roket_firlat"),
         Reply("[]"),
+        act("bitir"),  # sonuç aşaması
+        act("bitir"),
     )
     run = investigate(make_lab(), script)
-    assert [step.valid for step in run.steps] == [False, False, True, False, False, False]
+    assert [step.valid for step in run.steps] == [
+        False,
+        False,
+        True,
+        False,
+        False,
+        False,
+        True,
+        True,
+    ]
     assert "JSON biçiminde değil" in script.states[1]
     assert "yarıda kesildi" in script.states[4]
-    assert run.stop_reason == "üst üste 3 geçersiz cevap"
+    assert run.stop_reason == "üst üste 3 geçersiz cevap; sonuç aşaması: ajan bitirdi"
 
 
 def test_step_limit_and_repeat_notice(make_lab):
     same = act("bozulma_dene", bozulmalar=["ascii"])
-    script = Script(same, same, same)
+    finding = act("bulgu_yaz", deney_no=1, aciklama="a")
+    script = Script(same, same, act("bozulma_dene", bozulmalar=["buyuk_harf"]), finding, finding)
+    script.replies += [act("bitir")]
     run = investigate(make_lab(), script, max_steps=3)
-    assert run.stop_reason == "tur sınırı doldu"
-    assert run.steps[1].result.startswith("Bu deney zaten yapılmıştı")
-    assert "Az tur kaldı" in script.states[0]
+    assert run.stop_reason == "tur sınırı doldu; sonuç aşaması: ajan bitirdi"
+    assert run.steps[1].result.startswith("Bu deney daha önce yapıldı")
+    # Takılan modele aynı cevabı vermesin diye bir sonraki turda farklı sıcaklık verilir.
+    assert script.temperatures == [0, 0, 0.8, 0, 0, 0.8]
+    # Sonuç aşamasında deney yapılamaz; araştırma tur sınırına takılsa da bulgu yazılabilir.
+    assert script.tools[3] == ["bulgu_yaz", "bitir"]
+    assert "ARAŞTIRMA AŞAMASI BİTTİ" in script.states[3]
+    assert "bu bulguyu zaten yazdın" in run.steps[4].result
+    assert len(run.findings) == 1
+
+
+def test_untried_corruptions_are_listed_and_order_depends_on_the_seed(make_lab, dataset):
+    script = Script(act("bozulma_dene", bozulmalar=["ascii"]), act("bitir"), act("bitir"))
+    lab = make_lab()
+    investigate(lab, script)
+    before, after = (
+        s.split("HİÇ DENENMEYEN BOZULMALAR\n")[1].split("\n")[0].split(", ")
+        for s in script.states[:2]
+    )
+    assert set(before) == set(COMPONENTS) and set(before) - set(after) == {"ascii"}
+    lab.seed = 2
+    assert system_message(lab) != system_message(make_lab())
 
 
 def test_only_possible_actions_are_offered(make_lab):
     script = Script(
         act("bozulma_dene", bozulmalar=["ascii"]),
-        act("bulgu_yaz", bozulmalar=["ascii"], duzeltmeler=[], aciklama="a"),
+        act("bulgu_yaz", deney_no=1, aciklama="a"),
         act("bitir"),
     )
     investigate(make_lab(budget=4), script)  # bütçe tek deneye yeter
@@ -110,7 +144,7 @@ def test_only_possible_actions_are_offered(make_lab):
 
 def test_work_is_kept_when_the_model_crashes(make_lab):
     lab = make_lab()
-    finding = act("bulgu_yaz", bozulmalar=["ascii"], duzeltmeler=[], aciklama="a")
+    finding = act("bulgu_yaz", deney_no=1, aciklama="a")
     script = Script(act("bozulma_dene", bozulmalar=["ascii"]), finding, LLMError("bellek yetmedi"))
     run = investigate(lab, script)
     assert run.failed and run.stop_reason == "model hatası: bellek yetmedi"
@@ -123,9 +157,10 @@ def test_agent_that_goes_in_circles_is_stopped(make_lab):
     again = act("bozulma_dene", bozulmalar=["buyuk_harf", "ascii"])  # aynı deney, başka sıra
     look = act("hatalara_bak", deney_no=1)
     impossible = act("hatalara_bak", deney_no=9)
-    run = investigate(lab, Script(first, look, again, look, impossible, again, look))
-    assert run.stop_reason == "5 tur boyunca yeni bir şey denemedi"
-    assert len(run.steps) == 7
+    stop = act("bitir")
+    run = investigate(lab, Script(first, look, again, look, impossible, again, look, stop, stop))
+    assert run.stop_reason.startswith("5 tur boyunca yeni bir şey denemedi; sonuç aşaması")
+    assert len(run.steps) == 9
 
 
 def test_prompt_and_schema_offer_only_allowed_fixes(make_lab):
@@ -174,7 +209,7 @@ def test_ollama_errors_are_clear(fake_ollama):
     with pytest.raises(LLMError, match="'yok:1b' yüklü değil. Yüklü olanlar: sahte:1b"):
         Ollama("yok:1b", 1, url).describe()
     with pytest.raises(LLMError, match="500.*bellek yetmedi"):
-        Ollama("sahte:1b", 1, url)("s", "d", {})
+        Ollama("sahte:1b", 1, url)("s", "d", {}, 0)
     with pytest.raises(LLMError, match="ulaşılamadı"):
         Ollama("sahte:1b", 1, "http://127.0.0.1:1").describe()
 
@@ -182,16 +217,16 @@ def test_ollama_errors_are_clear(fake_ollama):
 def test_prompt_that_does_not_fit_is_an_error(fake_ollama):
     url, replies, _ = fake_ollama
     replies += [{}, {}]
-    assert Ollama("sahte:1b", 1, url)("s", "d", {}).prompt_tokens > 0
+    assert Ollama("sahte:1b", 1, url)("s", "d", {}, 0).prompt_tokens > 0
     with pytest.raises(LLMError, match="bağlamına sığmıyor"):
-        Ollama("sahte:1b", 1, url)("s", "d" * CONTEXT_TOKENS, {})
+        Ollama("sahte:1b", 1, url)("s", "d" * CONTEXT_TOKENS, {}, 0)
 
 
 def test_agent_command_end_to_end(fake_ollama, dataset, tmp_path, monkeypatch, capsys):
     url, replies, requests = fake_ollama
     replies += [
         act("bozulma_dene", bozulmalar=["harf_eksik"]),
-        act("bulgu_yaz", bozulmalar=["harf_eksik"], duzeltmeler=[], aciklama="ş ğ ı"),
+        act("bulgu_yaz", deney_no=1, aciklama="ş ğ ı"),
         act("bitir"),
     ]
     rows = {

@@ -57,7 +57,7 @@ def engine_builder(args: argparse.Namespace) -> tuple[str, Builder]:
 
 def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
     """Ajanı çalıştırır, bulgularını doğrular ve raporu yazar. `test` bölümüne dokunmaz."""
-    llm = Ollama(args.llm, args.seed, args.ollama_url)
+    llm = Ollama(args.llm, args.seed, args.ollama_url, args.think)
     try:
         llm_details = llm.describe()
     except LLMError as error:
@@ -89,9 +89,13 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         "arama": name,
         "llm": llm_details,
         "seed": args.seed,
+        "dusunme": args.think,
     }
     safe_model = re.sub(r"[^\w.-]+", "-", args.llm)  # Windows dosya adında ":" olamaz.
-    output = Path("results") / f"ajan-{args.dataset.name}-{name}-{safe_model}-seed{args.seed}"
+    output = (
+        Path("results")
+        / f"ajan-{args.dataset.name}-{name}-{safe_model}{'-think' * args.think}-seed{args.seed}"
+    )
     output.parent.mkdir(exist_ok=True)
     for suffix, text in (
         (".json", to_json(lab, run, verdicts, details)),
@@ -135,6 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     strain.add_argument("--repeats", type=int, default=10, help="kaç farklı seed denensin")
     detective = commands.add_parser("agent", help="ajanı çalıştırır (Ollama gerekir)")
     detective.add_argument("--llm", required=True, help="Ollama modeli, örneğin gemma4:e4b")
+    detective.add_argument("--think", action="store_true", help="modelin düşünme modunu açar")
     detective.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     detective.add_argument("--budget", type=int, help="en çok arama (varsayılan: 15 tam deney)")
     detective.add_argument("--steps", type=int, default=25, help="en çok tur sayısı")

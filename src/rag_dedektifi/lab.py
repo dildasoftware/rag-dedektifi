@@ -98,7 +98,7 @@ class Lab:
         self._systems: dict[tuple[str, ...], Retriever] = {}
         self._ranks: dict[tuple[tuple[str, ...], str, str], int | None] = {}
         self._vocabulary = known_words(dataset)
-        self._seed = seed
+        self.seed = seed
         self.allowed_fixes = tuple(name for name in FIXES if name in allowed_fixes)
         self.spent = 0
         self.experiments: list[Experiment] = []
@@ -174,6 +174,12 @@ class Lab:
             clean_gained=tuple(i for i in missed if i not in still_missed) if fixes else (),
         )
 
+    @property
+    def untried(self) -> list[str]:
+        """Hiçbir deneyde kullanılmamış bozulmalar."""
+        tried = {name for e in self.experiments for name in e.components}
+        return [name for name in COMPONENTS if name not in tried]
+
     def _names(
         self, components: Collection[str], fixes: Collection[str]
     ) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -193,23 +199,26 @@ class Lab:
         wanted = self._names(components, fixes)
         return next((e for e in self.experiments if (e.components, e.fixes) == wanted), None)
 
+    def get(self, number: int) -> Experiment:
+        if not 1 <= number <= len(self.experiments):
+            raise LabError(f"deney bulunamadı: {number}")
+        return self.experiments[number - 1]
+
     def run(self, components: Collection[str], fixes: Collection[str] = ()) -> Experiment:
         """Yeni deneyi yapar; aynısı yapıldıysa onu bedelsiz döndürür."""
         if existing := self.find(components, fixes):
             return existing
-        experiment = self._measure(*self._names(components, fixes), self._seed, charge=True)
+        experiment = self._measure(*self._names(components, fixes), self.seed, charge=True)
         self.experiments.append(experiment)
         return experiment
 
     def examples(self, number: int, limit: int = 8) -> list[tuple[str, str, int | None]]:
         """Bir deneyde kaybedilen soruların (kimlik, bozuk metin, sıra) örnekleri."""
-        if not 1 <= number <= len(self.experiments):
-            raise LabError(f"deney bulunamadı: {number}")
-        experiment = self.experiments[number - 1]
+        experiment = self.get(number)
         rows = []
         for query in self.found:
             if query.id in experiment.lost:
-                text = combine(query, experiment.components, self._vocabulary, self._seed)
+                text = combine(query, experiment.components, self._vocabulary, self.seed)
                 rows.append((query.id, text, self._rank(experiment.fixes, query.id, text)))
         return rows[:limit]
 

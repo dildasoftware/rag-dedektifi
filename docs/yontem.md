@@ -42,6 +42,13 @@ Aynı cevabı veren her parça doğru kabul edilir. Soruların durumu:
 
 Hepsi `onayli` olmayan bir soru setiyle alınan sonuçlar geçicidir ve öyle etiketlenir.
 
+## İkinci veri seti
+
+Türkçe Vikipedi seti hazır soru ve etiketlerle gelir. Bölümler makaleye göre ayrılır: aynı
+makalenin soruları hem `kesif` hem `test` bölümüne düşmez. İnsan sorularını hazırlayan kişi kendisi
+etiketlediği için bunlar `onayli`, model taslakları `kontrol_edildi` sayılır. Her soruda tek doğru
+parça işaretlidir; aynı bilgiyi veren başka parçalar yanlış sayılabilir.
+
 ## Metrikler
 
 - **Bulma@5:** Doğru parçalardan en az biri ilk 5'te olan soruların oranı. Hata tanımı buna dayanır.
@@ -91,7 +98,8 @@ Rastgele kategorilerin sonucu seed'e bağlıdır, bu yüzden sonuçlar birden ç
 - **Payda sabittir:** Her deney, temiz yazımda bulunan soruların hepsiyle yapılır.
 - **Kontrollü karşılaştırma:** Aynı seed'de bir harf hatası, tek başına da başka bozulmalarla
   birlikte de aynı harfi bozar. İki deney arasındaki fark yalnızca eklenen bozulmadan gelir.
-- **Bütçe:** Her yeni arama bütçeden düşer (varsayılan 600). Aynı arama ikinci kez ücretsizdir.
+- **Bütçe:** Her yeni arama bütçeden düşer. Varsayılan bütçe 15 tam deneye yeter (41 soruda 615
+  arama). Aynı arama ikinci kez ücretsizdir.
   Temiz ölçüm ortaktır ve bütçeye yazılmaz. Bütün ikili bileşimleri denemek bütçeyi aşar; neyin
   deneneceğini seçmek ajanın işidir.
 - **Düzeltmeler:** Düzelttiği sorular kadar bozduğu sorular da sayılır. Yazım düzeltmenin sözlüğü
@@ -106,7 +114,11 @@ Kod her bulguyu ajanın görmediği 5 seed ile, bütçe dışında yeniden ölç
 - **Gerçek mi?** Ortalama kayıp, soruların en az %10'u olmalı.
 - **Hangi bozulma gerekli?** Her bozulma sırayla çıkarılır. Kayıp soruların %5'inden az
   azalıyorsa o bozulmanın etkisi görülmemiştir.
-- **Düzeltme işe yarıyor mu?** Düzelen eksi bozulan, soruların en az %5'i olmalı.
+- **Düzeltme işe yarıyor mu?** Net etki, soruların en az %5'i olmalı. Net etki: bozuk yazımda
+  düzelen eksi yeni kaybedilen, artı düzgün yazımda kazanılan eksi bozulan. Bozuk ve düzgün yazım
+  eşit ağırlıktadır; gerçek kullanıcılardaki oran bilinmediği için bu bir varsayımdır.
+- **Ne kadar kesin?** Kayıp oranı %95 güven aralığıyla verilir (Wilson). Sorular aynı alandan
+  geldiği için aralık yalnızca örneklem belirsizliğini gösterir.
 
 Eşikler bu küçük set için seçilmiş proje kararlarıdır. Büyük harf ve tam ASCII gibi rastgele
 olmayan bozulmalarda yeni seed aynı metni üretir; bu bulguların bağımsız sınavı `test`

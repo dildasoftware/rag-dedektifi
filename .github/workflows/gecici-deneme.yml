@@ -14,7 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        llm: ["gemma3:4b", "gemma4:e4b", "qwen3:4b-instruct"]
+        include:
+          - {llm: "gemma3:4b", args: "--seed 1"}
+          - {llm: "gemma4:e4b", args: "--seed 1"}
+          - {llm: "gemma4:e4b", args: "--seed 2"}
+          - {llm: "gemma4:e4b", args: "--seed 1 --think --steps 15"}
+          - {llm: "qwen3:4b-instruct", args: "--seed 1"}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -24,6 +29,6 @@ jobs:
           for i in $(seq 30); do curl -s localhost:11434/api/version && break; sleep 2; done
           ollama pull ${{ matrix.llm }} 2>/dev/null
       - run: uv sync --extra anlamsal && uv run rag-dedektifi corpus
-      - run: uv run rag-dedektifi agent --llm ${{ matrix.llm }}
+      - run: uv run rag-dedektifi agent --llm ${{ matrix.llm }} ${{ matrix.args }}
       - if: always()
         run: cat results/ajan-*.md; free -m; ollama ps

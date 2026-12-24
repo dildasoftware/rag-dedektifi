@@ -13,6 +13,7 @@ class LLMError(RuntimeError):
 
 CONTEXT_TOKENS = 8192
 REPLY_TOKENS = 700
+THINKING_TOKENS = 4000  # Düşünme açıksa cevaptan önce harcanabilecek ek pay.
 
 
 @dataclass(frozen=True)
@@ -24,12 +25,16 @@ class Reply:
     seconds: float = 0.0
 
 
-Ask = Callable[[str, str, dict], Reply]  # (sistem mesajı, durum, JSON şeması)
+# (sistem mesajı, durum, JSON şeması, sıcaklık): sıcaklık 0 ise model hep en olası cevabı verir.
+Ask = Callable[[str, str, dict, float], Reply]
 
 
 class Ollama:
-    def __init__(self, model: str, seed: int, url: str = "http://127.0.0.1:11434") -> None:
+    def __init__(
+        self, model: str, seed: int, url: str = "http://127.0.0.1:11434", think: bool = False
+    ) -> None:
         self.model = model
+        self._think = think
         self._seed = seed
         self._url = url.rstrip("/")
         # Yerel adrese giderken sistemdeki vekil sunucu (proxy) ayarları kullanılmaz.
@@ -57,7 +62,8 @@ class Ollama:
         version = self._request("/api/version")["version"]
         return {"model": self.model, "digest": models[self.model], "ollama": version}
 
-    def __call__(self, system: str, state: str, schema: dict) -> Reply:
+    def __call__(self, system: str, state: str, schema: dict, temperature: float) -> Reply:
+        limit = REPLY_TOKENS + (THINKING_TOKENS if self._think else 0)
         answer = self._request(
             "/api/chat",
             {
@@ -68,17 +74,17 @@ class Ollama:
                 ],
                 "format": schema,
                 "stream": False,
-                "think": False,
+                "think": self._think,
                 "options": {
-                    "temperature": 0,
+                    "temperature": temperature,
                     "seed": self._seed,
                     "num_ctx": CONTEXT_TOKENS,
-                    "num_predict": REPLY_TOKENS,
+                    "num_predict": limit,
                 },
             },
         )
         # Ollama sığmayan metnin başını sessizce atar; o zaman model kuralları görmez.
-        if answer.get("prompt_eval_count", 0) + REPLY_TOKENS > CONTEXT_TOKENS:
+        if answer.get("prompt_eval_count", 0) + limit > CONTEXT_TOKENS:
             raise LLMError("durum metni modelin bağlamına sığmıyor")
         return Reply(
             text=answer["message"]["content"],
