@@ -13,8 +13,8 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 0 | Veri seti ve hata tanımı | Model kontrol etti, insan onayı bekleniyor |
 | 1 | BM25, metrikler, testler | Tamam |
 | 2 | Türkçe varyasyon üretici | Tamam |
-| 3 | Anlamsal ve hibrit arama | Sırada |
-| 4 | Ajan | |
+| 3 | Anlamsal ve hibrit arama | Bir modelle ölçüldü, ikincisi (`e5-small`) bekliyor |
+| 4 | Ajan | Sırada |
 | 5 | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | |
 | 6 | Panel ve sonuçlar | |
 
@@ -32,6 +32,14 @@ uv run rag-dedektifi review     # results/onay-listesi.md dosyasını yazar
 uv run rag-dedektifi evaluate   # BM25 sonuçlarını ölçer ve results/ içine yazar
 uv run rag-dedektifi stress     # aynı aramayı bozuk yazımlarla dener
 uv run pytest
+```
+
+Anlamsal ve hibrit arama ek paket ister; model ilk çalıştırmada indirilir (yaklaşık 0,5 GB):
+
+```bash
+uv sync --extra anlamsal
+uv run rag-dedektifi evaluate --engine anlamsal
+uv run rag-dedektifi stress --engine hibrit --model minilm
 ```
 
 ## Veri

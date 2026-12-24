@@ -17,6 +17,12 @@ değişikliklerde insan onayına dayanır.
 Aynı sorunun aynı kategorideki bütün varyasyonları tek hata sayılır. Yoksa bir yöntem, tek bir
 zayıflığı küçük harf oyunlarıyla çoğaltarak başarılı görünebilir.
 
+## Sistemleri karşılaştırmak
+
+Hata sayısı tek başına adil değildir: temizde daha çok soru bulan sistemin kaybedecek daha çok
+sorusu vardır. Bu yüzden **bozuk yazımda bulma** da verilir: temizde bulunup bulunmadığına
+bakmadan, bütün sorulardan üretilen aynı varyasyonların ne kadarında doğru parça ilk 5'te?
+
 ## Veri bölümleri
 
 - `kesif`: Ajan burada deney yapar ve düzeltme arar.
@@ -53,6 +59,15 @@ Türkçede ekler sona geldiği için "yanık" ve "yanıklar" aynı terime düşe
 yumuşaması yüzünden düşmez (`yanig` / `yanik`). Büyük bir Türkçe derlemde ilk 5 harfin etkili
 bir arama sağladığı gösterilmiştir:
 [Can ve ark., 2006](https://repository.bilkent.edu.tr/items/4ed9cb10-6abb-4530-8b35-cbec3bd72cc3).
+
+## Arama yöntemleri
+
+- `bm25`: Ortak kelimelere bakar.
+- `anlamsal`: Metni bir yapay zekâ modeliyle vektöre çevirir, yönü en yakın parçayı bulur.
+  Metin modele olduğu gibi verilir; küçük harfe çevrilmez, katlanmaz.
+- `hibrit`: İkisinin ilk 50 sonucunu Reciprocal Rank Fusion (k=60) ile birleştirir.
+
+Modeller sabit sürümle yüklenir. `minilm` ölçüldü; `e5-small` tanımlı ama henüz çalıştırılmadı.
 
 ## Yazım varyasyonları
 
