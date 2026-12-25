@@ -199,6 +199,12 @@ eklenmez.
 - **Ek kontrol, `liste-rastgele`:** Aynı listeden rastgele seçer. Ajan onu geçemezse, başarının
   kaynağı modelin seçimi değil listedir.
 
+**Sonuç ve ikinci sınav.** Kural karşılanmadı: listeli ajan 15 deneyde `ucb-hafiza`'yı geçti,
+5 deneyde geride kaldı. "Yalnızca bol bütçede dil modeli seçsin" fikri bu sonuca bakılarak doğdu,
+bu yüzden aynı koşularla kanıtlanamaz. Yeni seed'lerle (81-92, üç proje, 36 koşu, yalnızca 15
+deney) ayrıca sınanır. Koşudan önce yazılan ölçüt: en güçlü dil modelsiz yöntem olan **UCB** ile
+farkın %95 aralığı 0'ın üstündeyse 15 deneyde seçimi dil modeli yapar, değilse kod yapar.
+
 Aynı seed'lerin ilk altısında (61-66) eski ajan da hafızalı ve hafızasız koşulur. Hafıza artık üç
 başka sistemden geldiği için "Deneyim hafızası" bölümündeki ölçüt yeniden uygulanır; karşılanmazsa
 hafıza eski ajanda varsayılan olmaktan çıkar.
