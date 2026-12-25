@@ -1,0 +1,50 @@
+# Elle başlatılır: yapay zekâlı ajanı bağlı projelerin gerçek aramasında çalıştırır.
+name: Ajan yarışı
+on:
+  workflow_dispatch:
+    inputs:
+      llm:
+        description: Ollama modeli
+        required: true
+        default: gemma4:e4b
+      projeler:
+        description: projeler/ altındaki klasör adları (JSON listesi)
+        required: true
+        default: '["turkish-regulation-rag", "bogazici-regulation-assistant", "ilk-yardim-asistani"]'
+      seedler:
+        description: Seed listesi (JSON)
+        required: true
+        default: "[11, 12, 13]"
+permissions:
+  contents: read
+jobs:
+  ajan:
+    strategy:
+      fail-fast: false
+      matrix:
+        proje: ${{ fromJSON(inputs.projeler) }}
+        seed: ${{ fromJSON(inputs.seedler) }}
+        dusunme: ["", "--think"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      LLM: ${{ inputs.llm }}
+      PROJE: projeler/${{ matrix.proje }}
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # dış projenin kodu depo anahtarını göremesin
+      - uses: astral-sh/setup-uv@v5
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: |
+          curl -s --retry 30 --retry-delay 2 --retry-connrefused localhost:11434/api/version
+          ollama pull "$LLM" 2>/dev/null
+      - run: uv sync --locked
+      - run: uv run rag-dedektifi connect "$PROJE"
+      - run: uv run rag-dedektifi agent --llm "$LLM" --project "$PROJE" --seed "$SEED" ${{ matrix.dusunme }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ajan-${{ strategy.job-index }}
+          path: results/
