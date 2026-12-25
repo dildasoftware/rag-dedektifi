@@ -18,7 +18,15 @@ on:
       dusunme:
         description: Düşünme kapalı ve açık (JSON)
         required: true
-        default: '["", "--think"]'
+        default: '[""]'
+      hafiza:
+        description: Deneyim hafızası kapalı ve açık (JSON)
+        required: true
+        default: '["", "--memory deneyim"]'
+      deneyler:
+        description: Bütçe, kaç tam deneye yetecek arama (JSON)
+        required: true
+        default: "[5, 15]"
 permissions:
   contents: read
 jobs:
@@ -29,6 +37,8 @@ jobs:
         proje: ${{ fromJSON(inputs.projeler) }}
         seed: ${{ fromJSON(inputs.seedler) }}
         dusunme: ${{ fromJSON(inputs.dusunme) }}
+        hafiza: ${{ fromJSON(inputs.hafiza) }}
+        deneyler: ${{ fromJSON(inputs.deneyler) }}
     runs-on: ubuntu-latest
     timeout-minutes: 200
     env:
@@ -49,7 +59,16 @@ jobs:
           ollama pull "$LLM" 2>/dev/null
       - run: uv sync --locked
       - run: uv run rag-dedektifi connect "$PROJE"
-      - run: uv run rag-dedektifi agent --llm "$LLM" --project "$PROJE" --seed "$SEED" ${{ matrix.dusunme }}
+      # Hedefin kendi deneyimi de ölçülür ama yüklenirken elenir (Memory.load).
+      - if: matrix.hafiza != ''
+        run: |
+          for p in projeler/*/; do
+            uv run rag-dedektifi connect "$p"
+            uv run rag-dedektifi learn --project "$p" --search bm25
+          done
+      - run: >-
+          uv run rag-dedektifi agent --llm "$LLM" --project "$PROJE" --seed "$SEED"
+          --experiments ${{ matrix.deneyler }} ${{ matrix.hafiza }} ${{ matrix.dusunme }}
       - run: cat results/ajan-*.md
       - uses: actions/upload-artifact@v4
         if: always()

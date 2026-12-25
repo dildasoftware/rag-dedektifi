@@ -6,3 +6,6 @@ veri = "data/ilk-yardim"
 [aramalar]
 # Asistanın kelime araması. Anlamsal kısmı Foundry Local ister ve henüz bağlanmadı.
 bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "python", "{proje}/arama.py"]
+
+[turler]
+bm25 = "kelime"

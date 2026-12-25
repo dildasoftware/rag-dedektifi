@@ -77,6 +77,7 @@ def to_markdown(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> s
         "",
         f"- Veri seti: {details['veri_seti']}",
         f"- Ajanın modeli: {details['llm']['model']}",
+        f"- Deneyim hafızası: {', '.join(details.get('hafiza', [])) or 'yok'}",
         f"- Durma nedeni: {run.stop_reason}",
         f"- Tur: {len(run.steps)} ({sum(not s.valid for s in run.steps)} geçersiz cevap)",
         f"- Arama: {lab.spent} / {lab.budget}",

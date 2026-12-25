@@ -1,4 +1,4 @@
-"""Komut satırı: corpus, wiki, connect, validate, review, evaluate, stress, agent, baseline."""
+"""Komut satırı. Komutların listesi: `rag-dedektifi --help`."""
 
 import argparse
 import json
@@ -10,13 +10,15 @@ import tempfile
 from collections import Counter
 from collections.abc import Callable, Collection, Mapping
 from contextlib import ExitStack
+from functools import partial
 from pathlib import Path
 
 from rag_dedektifi.agent import Step, investigate
-from rag_dedektifi.baselines import POLICIES, rule_findings
+from rag_dedektifi.baselines import POLICIES, rule_findings, stepwise_policy
 from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
 from rag_dedektifi.evaluation import Retriever, evaluate
+from rag_dedektifi.experience import Memory, learn, save
 from rag_dedektifi.external import ExternalError
 from rag_dedektifi.first_aid import fetch_source, write_corpus
 from rag_dedektifi.fixes import FIXES, QUERY_FIXES, with_fixes, with_query_fixes
@@ -73,7 +75,9 @@ def engine_builder(args: argparse.Namespace) -> tuple[str, Builder]:
 
 def make_lab(dataset: Dataset, args: argparse.Namespace, build: Builder, seed: int) -> Lab:
     """Ajan ve basit yöntemler için aynı deney ortamı. `test` bölümüne dokunmaz."""
-    if args.project:
+    # Hafızadaki düzeltmeler hep sorgu tarafında ölçülür; hafızayla çalışan da öyle ölçmeli.
+    query_only = args.project or args.memory
+    if query_only:
         allowed = QUERY_FIXES
     else:
         # Hibrit düzeltmesi anlamsal aramaya BM25 ekler; diğer aramalarda bir şey değiştirmez.
@@ -84,20 +88,52 @@ def make_lab(dataset: Dataset, args: argparse.Namespace, build: Builder, seed: i
         # Dizini kurmak uzun sürer; aynı çalıştırmadaki ortamlar paylaşır.
         key = tuple(fixes)
         if key not in systems:
-            if args.project:
+            if query_only:
                 systems[key] = with_query_fixes(dataset.corpus, build(dataset.corpus), fixes)
             else:
                 systems[key] = with_fixes(dataset.corpus, build, fixes)
         return systems[key]
 
-    return Lab(dataset, system, "kesif", seed, args.budget, allowed)
+    return Lab(dataset, system, "kesif", seed, experiments=args.experiments, fixes=allowed)
+
+
+def search_kind(args: argparse.Namespace) -> str:
+    if args.project:
+        return args.project.kinds[args.search]
+    return "kelime" if args.engine == "bm25" else args.engine
+
+
+def load_memory(dataset_name: str, args: argparse.Namespace) -> Memory | None:
+    if not args.memory:
+        return None
+    memory = Memory.load(args.memory, dataset_name, search_kind(args))
+    names = [f"{e.dataset}/{e.search}" for e in memory.experiences]
+    print(f"Hafıza: {len(names)} sistem ({', '.join(names) or 'kullanılabilir deneyim yok'})")
+    return memory
+
+
+def run_learn(dataset: Dataset, args: argparse.Namespace) -> int:
+    """Bir sistemi baştan sona ölçüp deneyim hafızasına ekler."""
+    name, build = engine_builder(args)
+    lab = make_lab(dataset, args, build, seed=0)
+    experience = learn(lab, args.dataset.name, name, search_kind(args))
+    for component, loss in sorted(experience.losses.items(), key=lambda item: -item[1]):
+        fixes = ", ".join(
+            f"{f} %{100 * n:+.0f}" for f, n in experience.fixes.get(component, {}).items()
+        )
+        print(f"  {component:20} kayıp %{100 * loss:4.1f}   {fixes}")
+    print(f"Deneyim: {save(experience, args.memory)}")
+    return 0
 
 
 def run_baselines(dataset: Dataset, args: argparse.Namespace) -> int:
     """Basit yöntemleri birkaç seed ile çalıştırır ve doğrulanan bulgularını sayar."""
     name, build = engine_builder(args)
     rows = []
-    for policy, explore in POLICIES.items():
+    policies = dict(POLICIES)
+    if memory := load_memory(args.dataset.name, args):
+        policies["adimli-hafiza"] = partial(stepwise_policy, memory=memory)
+    for policy, explore in policies.items():
         for seed in range(args.seed, args.seed + args.repeats):
             lab = make_lab(dataset, args, build, seed)
             explore(lab, random.Random(seed))
@@ -134,7 +170,8 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         print(f"\nTur {step.number} ({step.reply.seconds:.0f} sn): {step.hypothesis}")
         print(f"  İşlem: {action}\n  Sonuç: {step.result}", flush=True)
 
-    run = investigate(lab, llm, args.steps, on_step=show)
+    memory = load_memory(args.dataset.name, args)
+    run = investigate(lab, llm, args.steps, on_step=show, memory=memory)
     print(f"\nDurdu: {run.stop_reason}. Bulgular yeni denemelerle sınanıyor...", flush=True)
     verdicts = [lab.verify(finding) for finding in run.findings]
     details = {
@@ -143,11 +180,12 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         "llm": llm_details,
         "seed": args.seed,
         "dusunme": args.think,
+        "hafiza": [f"{e.dataset}/{e.search}" for e in memory.experiences] if memory else [],
     }
     safe_model = re.sub(r"[^\w.-]+", "-", args.llm)  # Windows dosya adında ":" olamaz.
     output = (
-        Path("results")
-        / f"ajan-{args.dataset.name}-{name}-{safe_model}{'-think' * args.think}-seed{args.seed}"
+        Path("results") / f"ajan-{args.dataset.name}-{name}-{safe_model}{'-think' * args.think}"
+        f"{'-hafiza' * bool(args.memory)}-seed{args.seed}"
     )
     output.parent.mkdir(exist_ok=True)
     for suffix, text in (
@@ -200,12 +238,19 @@ def main(argv: list[str] | None = None) -> int:
     simple.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")
     for command in (detective, simple):
         command.add_argument("--seed", type=int, default=1)
-        command.add_argument("--budget", type=int, help="en çok arama (varsayılan: 15 tam deney)")
+        command.add_argument("--memory", type=Path, help="deneyim hafızası klasörü (önce: learn)")
+        command.add_argument(
+            "--experiments", type=int, default=15, help="bütçe: kaç tam deneye yetecek arama"
+        )
+    study = commands.add_parser("learn", help="bir sistemi ölçüp deneyim hafızasına ekler")
+    study.add_argument("--memory", type=Path, default=Path("deneyim"))
+    study.set_defaults(experiments=0)  # öğrenme bütçe harcamaz
     for command, engine in (
         (measure, "bm25"),
         (strain, "bm25"),
         (detective, "anlamsal"),
         (simple, "anlamsal"),
+        (study, "bm25"),
     ):
         command.add_argument("--engine", choices=ENGINES, default=engine)
         command.add_argument("--model", choices=MODEL_NAMES, default="e5-small")
@@ -216,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
     link.add_argument("project", type=Path, help="örneğin projeler/turkish-regulation-rag")
     for command in (measure, strain):
         command.add_argument("--split", choices=SPLITS, default="kesif")
-    for command in (corpus, validate, review, measure, strain, detective, simple):
+    for command in (corpus, validate, review, measure, strain, detective, simple, study):
         command.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     args = parser.parse_args(argv)
     with ExitStack() as args.resources:
@@ -262,6 +307,8 @@ def run(args: argparse.Namespace) -> int:
         return 0
     if args.command == "agent":
         return run_agent(dataset, args)
+    if args.command == "learn":
+        return run_learn(dataset, args)
     if args.command == "baseline":
         return run_baselines(dataset, args)
     if args.command in ("evaluate", "stress"):

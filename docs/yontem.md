@@ -66,6 +66,21 @@ program olarak çalışır. Ona yalnızca soru gönderilir, sıralı parça kiml
   geçicidir. Bölümler projenin kendi geliştirme / kilitli ayrımını izler;
   projede bölüm yoksa her üçüncü soru `test` olur.
 
+## Deneyim hafızası
+
+`learn` komutu bir sistemi araştırma bütçesi dışında, baştan sona ölçer: her bozulmanın tek başına
+yol açtığı kayıp ve kayıp varsa her düzeltmenin net etkisi. Saklananlar yalnızca oranlardır.
+
+- **Soru, belge ve dil modeli yorumu saklanmaz.** Belgelerin lisansı ve gizliliği korunur; ajan da
+  soruları ezberleyemez.
+- **Kayıp çıkmayan bozulmalar da saklanır.** Yoksa hafıza yalnızca kötü haberleri hatırlardı.
+- **Hedefin kendi veri setinden gelen deneyim yüklenmez.** Kontrol kodda ve testlerdedir.
+- **Seed'ler ayrıdır:** öğrenme 2001-2005, doğrulama 1001-1005.
+- **Hafıza kanıt değildir.** Ajan ipucunu kendi deneyiyle sınamak zorundadır; bulgular yine
+  bağımsız doğrulanır.
+- **Aynı hafıza basit yönteme de verilir** (`adimli` ve `adimli-hafiza`). Aralarındaki tek fark
+  deneme sırasıdır; böylece hafızanın katkısı ajanınkinden ayrılır.
+
 ## Metrikler
 
 - **Bulma@5:** Doğru parçalardan en az biri ilk 5'te olan soruların oranı. Hata tanımı buna dayanır.
@@ -138,7 +153,10 @@ Aynı ortam, bütçe ve doğrulama kullanılır; dil modeli yoktur (`baseline` k
 - `sabit`: Bütün bozulmaları tek tek, sonra en kayıplı olanda düzeltmeleri sırayla dener.
 - `ucb`: İyi sonuç veren seçeneğe ağırlık verir, az denenene de şans tanır.
 
-Bunlar bulguyu sabit bir kuralla yazar: eşiği geçen en güçlü 6 deney. **Doğrulanan bulgu**, kaybı
+- `adimli`: Bozulmaları rastgele sırayla dener; kayıp görünce hemen düzeltme arar.
+
+Bunlar bulguyu sabit bir kuralla yazar: eşiği geçen en güçlü 6 deney. Aynı eşik ajan için de
+geçerlidir: kendi ölçtüğü kaybı önemsiz olan bir deneyi bulgu diye yazamaz. **Doğrulanan bulgu**, kaybı
 gerçek olan, gereksiz bozulma içermeyen ve düzeltme öneriyorsa düzeltmesi işe yarayan bulgudur.
 Bir bozulmanın kendisi ve düzeltmesi iki ayrı bulgu sayılır.
 

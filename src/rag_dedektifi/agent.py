@@ -9,6 +9,7 @@ import random
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
+from rag_dedektifi.experience import Memory
 from rag_dedektifi.lab import MIN_EFFECT, Experiment, Finding, Lab, LabError
 from rag_dedektifi.llm import Ask, LLMError, Reply
 from rag_dedektifi.variations import COMPONENTS
@@ -66,13 +67,22 @@ def _shuffled(lab: Lab, names: Iterable[str]) -> list[str]:
     return names
 
 
-def system_message(lab: Lab) -> str:
+def system_message(lab: Lab, memory: Memory | None = None) -> str:
     def lines(items: dict[str, str]) -> str:
         return "\n".join(f"- {name}: {text}" for name, text in items.items())
 
     components = {name: COMPONENTS[name][1] for name in _shuffled(lab, COMPONENTS)}
     fixes = {name: lab.fixes[name] for name in _shuffled(lab, lab.allowed_fixes)}
     noise = math.ceil(MIN_EFFECT * len(lab.found))
+    experience = ""
+    if memory and memory.experiences:
+        experience = f"""
+
+ÖNCEKİ DENEYİM
+Daha önce {len(memory.experiences)} başka sistemde ölçülenler, en çok kayıp verenden başlayarak:
+{memory.describe()}
+Bunlar başka sistemlerden gelir, bu sistemde kanıt değildir: umut verenleri önce sına. Orada sorun \
+çıkmayan bir bozulma burada sorun çıkarabilir; onları da atlama."""
     return f"""Sen RAG Dedektifi'sin: Türkçe bir arama sisteminin hatalarını deney yaparak \
 araştıran bir ajansın.
 
@@ -102,7 +112,7 @@ DÜZELTMELER
 {lines(fixes)}
 
 İŞLEMLER
-{lines(_TOOLS)}"""
+{lines(_TOOLS)}{experience}"""
 
 
 def reply_schema(lab: Lab, run: Run, closing: bool = False) -> dict:
@@ -121,7 +131,9 @@ def reply_schema(lab: Lab, run: Run, closing: bool = False) -> dict:
     }
     text = {"type": "string"}
     written = {(f.components, f.fixes) for f in run.findings}
-    unwritten = [e.number for e in lab.experiments if (e.components, e.fixes) not in written]
+    unwritten = [
+        e.number for e in lab.experiments if e.is_notable and (e.components, e.fixes) not in written
+    ]
     number = {"type": "integer", "enum": [e.number for e in lab.experiments]}
     parameters = {
         "bozulma_dene": {"bozulmalar": components},
@@ -266,6 +278,8 @@ def _execute(lab: Lab, run: Run, action: dict) -> str:
         return f"{action['soru_id']}: doğru cevap {rank or '10+'}. sırada"
     if tool == "bulgu_yaz":
         experiment = lab.get(action["deney_no"])
+        if not experiment.is_notable:
+            raise LabError("bu deneyde bulgu sayılacak kadar büyük bir kayıp ya da kazanç yok")
         finding = Finding(experiment.components, experiment.fixes, action["aciklama"].strip())
         known = {(f.components, f.fixes) for f in run.findings}
         if (finding.components, finding.fixes) in known:
@@ -303,11 +317,15 @@ def _take_step(
 
 
 def investigate(
-    lab: Lab, ask: Ask, max_steps: int = 25, on_step: Callable[[Step], None] = lambda step: None
+    lab: Lab,
+    ask: Ask,
+    max_steps: int = 25,
+    on_step: Callable[[Step], None] = lambda step: None,
+    memory: Memory | None = None,
 ) -> Run:
     """Önce araştırma, sonra yalnızca bulgu yazılan kısa bir sonuç aşaması yürütür."""
     run = Run()
-    system = system_message(lab)
+    system = system_message(lab, memory)
 
     def phase(limit: int, closing: bool) -> str:
         invalid = idle = 0

@@ -8,7 +8,8 @@ import math
 import random
 from collections.abc import Callable
 
-from rag_dedektifi.lab import MIN_EFFECT, MIN_LOSS, Experiment, Finding, Lab, LabError
+from rag_dedektifi.experience import Memory
+from rag_dedektifi.lab import Experiment, Finding, Lab, LabError
 from rag_dedektifi.variations import COMPONENTS
 
 MAX_FINDINGS = 6  # ajanın sonuç aşamasındaki tur sınırıyla aynı
@@ -76,6 +77,25 @@ def ucb_policy(lab: Lab, rng: random.Random) -> None:
             rewards[arm].append(max(0.0, experiment.net / experiment.total))
 
 
+def stepwise_policy(lab: Lab, rng: random.Random, memory: Memory | None = None) -> None:
+    """Bozulmaları sırayla dener; kayıp görünce, işe yarayan düzeltmeyi bulana dek düzeltme arar.
+
+    Sıra rastgeledir. Hafıza verilirse tek fark, sıranın önceki deneyime göre dizilmesidir.
+    """
+    components = rng.sample(list(COMPONENTS), len(COMPONENTS))
+    for name in memory.order_components(components) if memory else components:
+        fixes = rng.sample(lab.allowed_fixes, len(lab.allowed_fixes))
+        try:
+            experiment = lab.run([name])
+            if not experiment.is_notable:
+                continue
+            for fix in memory.order_fixes(name, fixes) if memory else fixes:
+                if lab.run([name], [fix]).is_notable:
+                    break
+        except LabError:  # bütçe bu deneye yetmiyor; daha ucuz bir deney hâlâ sığabilir
+            continue
+
+
 def _pull(lab: Lab, arm: str, rewards: dict[str, list[float]]) -> Experiment | None:
     if arm not in COMPONENTS:
         target = _worst_without(lab, arm)
@@ -101,6 +121,7 @@ POLICIES: dict[str, Callable[[Lab, random.Random], None]] = {
     "rastgele": random_policy,
     "sabit": fixed_policy,
     "ucb": ucb_policy,
+    "adimli": stepwise_policy,
 }
 
 
@@ -108,8 +129,6 @@ def rule_findings(lab: Lab) -> list[Finding]:
     def effect(experiment: Experiment) -> float:
         return experiment.net if experiment.fixes else len(experiment.lost)
 
-    chosen = [
-        e for e in lab.experiments if effect(e) >= (MIN_EFFECT if e.fixes else MIN_LOSS) * e.total
-    ]
+    chosen = [e for e in lab.experiments if e.is_notable]
     chosen.sort(key=lambda e: (-effect(e), len(e.components), e.number))
     return [Finding(e.components, e.fixes, "kuralla yazıldı") for e in chosen[:MAX_FINDINGS]]

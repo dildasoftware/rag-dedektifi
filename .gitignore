@@ -12,5 +12,7 @@ data/turkce-rag-eval/
 results/
 # Bağlanan dış projeler ve onların verisi: `connect` komutu indirir.
 dis/
+# Deneyim hafızası: `learn` komutu ölçer.
+deneyim/
 data/turkish-regulation-rag/
 data/bogazici-regulation-assistant/

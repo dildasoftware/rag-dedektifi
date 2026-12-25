@@ -7,3 +7,8 @@ veri = "data/turkish-regulation-rag"
 bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "numpy==2.5.5", "--with", "snowballstemmer==3.2.1", "python", "{proje}/arama.py", "bm25"]
 anlamsal = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with-requirements", "requirements.txt", "python", "{proje}/arama.py", "dense"]
 son = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with-requirements", "requirements.txt", "python", "{proje}/arama.py", "dense+rerank"]
+
+[turler]
+bm25 = "kelime"
+anlamsal = "anlamsal"
+son = "anlamsal"

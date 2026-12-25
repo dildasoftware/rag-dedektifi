@@ -47,11 +47,12 @@ Sayılar koşu başına ortalama. İlk yardımda 5, Vikipedi'de 3 seed. Ajanın 
 
 ## Dış projelerin gerçek araması
 
-Üç projenin **kelime araması** (BM25) ölçüldü. `turkish-regulation-rag` için bu, projenin
+Üç projenin **kelime araması** (BM25) ölçüldü. Başkalarına ait projelerin adı, sahiplerine haber
+verilmeden sonuçlarla birlikte yazılmaz. Proje A için bu, projenin
 karşılaştırma amaçlı temel aramasıdır; asıl önerdiği modelli arama değildir. İlk yardım
 asistanında da anlamsal kısım henüz bağlanmadı. Sonuçlar bu yüzden projelerin bütününü anlatmaz.
 
-| Bozulma | turkish-regulation-rag | bogazici-regulation-assistant | İlk yardım asistanı |
+| Bozulma | Proje A (mevzuat) | Proje B (mevzuat) | İlk yardım asistanı |
 |---|---:|---:|---:|
 | Düzgün yazımda bulunan | 36 / 46 | 25 / 26 | 33 / 42 |
 | Türkçe harfsiz yazım (`ascii`): kayıp | **11** | **4** | 3 |
@@ -62,7 +63,7 @@ asistanında da anlamsal kısım henüz bağlanmadı. Sonuçlar bu yüzden proje
   eksikliğine dayanıksız.
 - **İki açığın da sorgu tarafında çalışan düzeltmesi var:** Mevzuat aramasında yazım düzeltme 11
   kaybın hepsini geri getirdi (1 başka soruyu bozdu; düzgün yazımda 2 kazandırdı, 1 bozdu).
-  Boğaziçi projesinde de aynı düzeltme 4 kaybın 4'ünü, hiçbir soruyu bozmadan geri getirdi. İlk
+  Proje B'de de aynı düzeltme 4 kaybın 4'ünü, hiçbir soruyu bozmadan geri getirdi. İlk
   yardım asistanında sorguyu küçük harfe çevirmek 6 kaybın hepsini geri getirdi, hiçbir soruyu
   bozmadı.
 - **Büyük harf kaybının nedeni `İ` harfi:** Python'un `lower()` işlevi `İ`yi iki karaktere çeviriyor
@@ -73,7 +74,7 @@ Bozulma sayıları 10 tekrarın ortalaması; düzeltmeler 5 yeni seed ile doğru
 
 ### Modelli arama daha dayanıklı
 
-`turkish-regulation-rag` projesinin asıl araması (`bge-m3` + yeniden sıralama) da GitHub Actions'ta
+Proje A'nın asıl araması (`bge-m3` + yeniden sıralama) da GitHub Actions'ta
 ölçüldü. Düzgün yazımda projenin yayımladığı sonucu aynen verdi (Bulma@5 0,913; MRR@10 0,783).
 
 | Aynı 46 soru | Kelime araması | Modelli arama |
@@ -86,6 +87,37 @@ Bozulma sayıları 10 tekrarın ortalaması; düzeltmeler 5 yeni seed ile doğru
 
 Modelli arama 1, kelime araması 10 tekrar ile ölçüldü. Modelli aramada tek başına hiçbir bozulma
 %10 eşiğini geçmedi; UCB yöntemi yalnızca birleşik bir bozulmada doğrulanmış kayıp buldu.
+
+## Ajan gerçek projelerde
+
+Üç projede, proje başına üç koşu (seed 11-13), hafıza yokken ve "önemsiz deney bulgu olamaz" kuralı
+eklenmeden önce:
+
+| Yöntem | Doğrulanan bulgu | İşe yarayan düzeltme bulan |
+|---|---:|---:|
+| UCB | 3,9 | 8 / 9 |
+| Sabit sıra | 3,0 | 5 / 9 |
+| Ajan (`gemma4:e4b`, düşünme kapalı) | 1,4 | 2 / 9 |
+| Rastgele | 1,0 | 1 / 9 |
+
+Ajan burada da basit yöntemleri geçemiyor.
+
+## Deneyim hafızası işe yarıyor mu? İlk sınav
+
+Yapay zekâ kullanmadan, yalnızca deneme sırasını değiştirerek ölçüldü. Her projede hafıza diğer iki
+projeden kuruldu. Hücreler: doğrulanan bulgu ortalaması, 20 tekrar.
+
+| Bütçe | Hafıza | Proje A | Proje B | İlk yardım asistanı | Ortalama |
+|---|---|---:|---:|---:|---:|
+| 5 deney | yok | 1,35 | 0,95 | 0,90 | 1,07 |
+| 5 deney | var | 2,05 | 2,00 | 1,25 | 1,77 |
+| 15 deney | yok | 4,25 | 3,65 | 2,45 | 3,45 |
+| 15 deney | var | 4,50 | 3,90 | 1,70 | 3,37 |
+
+- **Bütçe azken hafıza yardımcı oluyor.** Birbirine benzeyen iki mevzuat projesinde kazanç büyük.
+- **Hafıza yanıltabiliyor.** İlk yardım asistanının asıl sorunu büyük harf; diğer iki projede bu
+  sorun hiç görülmediği için hafıza onu en sona atıyor. Bol bütçede sonuç kötüleşiyor.
+- Yalnızca üç proje var ve ikisi aynı alandan. Bu bir ön sonuçtur.
 
 ## Bu sonuçların sınırları
 

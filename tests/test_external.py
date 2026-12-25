@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-from rag_dedektifi import projects
 from rag_dedektifi.cli import main
 from rag_dedektifi.external import ExternalError, ExternalSearch
 from rag_dedektifi.fixes import with_query_fixes
@@ -156,7 +155,8 @@ def yaz(kaynak, hedef):
     python = Path(sys.executable).as_posix()
     (folder / "proje.toml").write_text(
         f"kaynak = {source.as_posix()!r}\ncommit = {git('rev-parse', 'HEAD')!r}\n"
-        f"veri = 'data/ornek'\n[aramalar]\nkelime = [{python!r}, '{{proje}}/arama.py']\n",
+        f"veri = 'data/ornek'\n[aramalar]\nkelime = [{python!r}, '{{proje}}/arama.py']\n"
+        "[turler]\nkelime = 'kelime'\n",
         encoding="utf-8",
     )
     monkeypatch.chdir(tmp_path)
@@ -171,4 +171,12 @@ def yaz(kaynak, hedef):
     assert main(["baseline", "--project", str(folder), "--repeats", "1"]) == 0
     report = (tmp_path / "results" / "basit-ornek-dis-kelime.json").read_text(encoding="utf-8")
     assert "buyuk_harf (düzeltme: kucuk_harfe_cevir): DOĞRULANDI" in report
-    assert projects.CHECKOUTS == Path("dis")
+    assert main(["learn", "--project", str(folder)]) == 0
+    assert (tmp_path / "deneyim" / "ornek-dis-kelime.json").exists()
+    capsys.readouterr()
+    assert (
+        main(["baseline", "--project", str(folder), "--repeats", "1", "--memory", "deneyim"]) == 0
+    )
+    output = capsys.readouterr().out
+    assert "kullanılabilir deneyim yok" in output  # kendi veri setinin deneyimi sayılmaz
+    assert "adimli-hafiza" in output

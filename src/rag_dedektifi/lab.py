@@ -39,6 +39,13 @@ class Experiment:
     clean_gained: tuple[str, ...] = ()  # düzgün yazılmış hali kayıptı, şimdi bulunuyor
 
     @property
+    def is_notable(self) -> bool:
+        """Bulgu olarak yazılacak kadar büyük mü? Ajan ve basit yöntemler için aynı kural."""
+        if self.fixes:
+            return self.net >= MIN_EFFECT * self.total
+        return len(self.lost) >= MIN_LOSS * self.total
+
+    @property
     def net(self) -> int:
         """Düzeltmenin net etkisi: kazanılan eksi kaybedilen sorular."""
         gained = len(self.recovered) + len(self.clean_gained)
@@ -102,6 +109,7 @@ class Lab:
         split: str,
         seed: int,
         budget: int | None = None,
+        experiments: int = DEFAULT_EXPERIMENTS,
         fixes: Mapping[str, str] = FIXES,
     ) -> None:
         self._dataset = dataset
@@ -123,7 +131,7 @@ class Lab:
         self._missed = [q for q in queries if q not in self.found]
         if not self.found:
             raise LabError("temiz yazımda bulunan soru yok; araştırılacak bir şey kalmıyor")
-        self.budget = DEFAULT_EXPERIMENTS * len(self.found) if budget is None else budget
+        self.budget = experiments * len(self.found) if budget is None else budget
 
     @property
     def remaining(self) -> int:

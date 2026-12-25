@@ -230,7 +230,7 @@ def test_prompt_that_does_not_fit_is_an_error(fake_ollama):
 def test_agent_command_end_to_end(fake_ollama, dataset, tmp_path, monkeypatch, capsys):
     url, replies, requests = fake_ollama
     replies += [
-        act("bozulma_dene", bozulmalar=["harf_eksik"]),
+        act("bozulma_dene", bozulmalar=["ascii"]),
         act("bulgu_yaz", deney_no=1, aciklama="ş ğ ı"),
         act("bitir"),
     ]
@@ -253,11 +253,12 @@ def test_agent_command_end_to_end(fake_ollama, dataset, tmp_path, monkeypatch, c
         text = "\n".join(json.dumps(item, ensure_ascii=False) for item in items)
         (tmp_path / "veri" / f"{name}.jsonl").write_text(text, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    command = ["agent", "--llm", "sahte:1b", "--engine", "bm25", "--ollama-url", url]
+    command = ["agent", "--llm", "sahte:1b", "--engine", "bm25", "--analyzer", "basit"]
+    command += ["--ollama-url", url]
     assert main([*command, "--dataset", "veri"]) == 0
 
     # Dosya adında Windows'un kabul etmediği ":" yok.
-    report = tmp_path / "results" / "ajan-veri-bm25-ilk5-sahte-1b-seed1.md"
+    report = tmp_path / "results" / "ajan-veri-bm25-basit-sahte-1b-seed1.md"
     assert "ş ğ ı" in report.read_text(encoding="utf-8")
     saved = json.loads(report.with_suffix(".json").read_text(encoding="utf-8"))
     assert saved["llm"] == {"model": "sahte:1b", "digest": "abc", "ollama": "1.2.3"}

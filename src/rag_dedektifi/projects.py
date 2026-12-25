@@ -7,6 +7,9 @@
     [aramalar]                          projenin arama biçimleri; ilki varsayılandır
     bm25 = ["uv", "run", ..., "{proje}/arama.py"]
 
+    [turler]                            her aramanın türü: kelime, anlamsal veya hibrit
+    bm25 = "kelime"
+
 Aynı klasördeki `veri.py` projenin verisini bizim düzenimize çevirir, `arama.py` ise projenin
 kendi ortamında çalışıp aramasını çağıran köprüdür.
 """
@@ -18,6 +21,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
+from rag_dedektifi.experience import KINDS
 from rag_dedektifi.external import ExternalSearch
 
 CHECKOUTS = Path("dis")
@@ -35,6 +39,7 @@ class Project:
     commit: str
     dataset: Path
     searches: dict[str, list[str]]
+    kinds: dict[str, str]
 
     @property
     def checkout(self) -> Path:
@@ -53,6 +58,7 @@ def load_project(folder: Path) -> Project:
             commit=data["commit"],
             dataset=Path(data["veri"]),
             searches=dict(data["aramalar"]),
+            kinds={name: data["turler"][name] for name in data["aramalar"]},
         )
     except FileNotFoundError as error:
         raise ProjectError(f"{path}: dosya bulunamadı") from error
@@ -62,6 +68,8 @@ def load_project(folder: Path) -> Project:
         raise ProjectError(f"{path}: {error} alanı eksik") from error
     if not project.searches:
         raise ProjectError(f"{path}: en az bir arama tanımlanmalı")
+    if unknown := set(project.kinds.values()) - set(KINDS):
+        raise ProjectError(f"{path}: bilinmeyen tür {sorted(unknown)}; {KINDS} içinden olmalı")
     return project
 
 
