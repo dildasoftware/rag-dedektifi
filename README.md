@@ -16,8 +16,9 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
 | 5a | Başka projelerin gerçek aramasına bağlanma | Dört proje bağlandı |
-| 5b | Deneyim hafızası | Az denemede faydalı; bağlı projelerde varsayılan |
+| 5b | Deneyim hafızası | Yazıldı; son ölçümde güvenilir bir kazanç vermedi, isteğe bağlı |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
+| 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | 15 deneyde eski ajandan belirgin iyi, UCB ile başa baş |
 | 6 | Panel ve sonuçlar | |
 
 ## İlk sonuçlar
@@ -27,7 +28,9 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 - Yerel dil modeliyle çalışan ajan bu sorunu buluyor, ama **bütün seçenekleri sırayla deneyen basit
   yöntemi henüz geçemiyor**.
 - Ajan deney sonuçlarını gerçekten kullanıyor: ona yanlış sonuç gösterilince seçimleri kötüleşiyor.
-  Yine de en iyi deney seçici şimdilik dil modeli kullanmayan `ucb-hafiza`.
+- **Listeli ajan** (`--shortlist`) 15 deneyde koşu başına 4,2 ve 4,0 bulgu doğruladı; eski ajan 3,0,
+  dil modeli kullanmayan UCB 3,8. UCB'ye üstünlüğü ikinci sınavda kesinleşmedi. 5 deneyde ise UCB'nin
+  gerisinde kaldı.
 
 Tablolar, sınırlar ve yeniden üretme adımları: [docs/sonuclar.md](docs/sonuclar.md)
 
@@ -89,11 +92,12 @@ uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/turkish-regulatio
 | [İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim) | İlk yardım ve afet | `bm25` (kelime araması kısmı) |
 
 **Deneyim hafızası:** `learn` bir projeyi baştan sona ölçer ve yalnızca oranları saklar; soru veya
-belge saklamaz. Ajan yeni bir projede bu deneyimi ipucu olarak kullanır (`--no-memory` ile kapatılır):
+belge saklamaz. `--memory` verilirse ajan yeni bir projede bu deneyimi ipucu olarak görür:
 
 ```bash
 uv run rag-dedektifi learn --project projeler/turkish-regulation-rag
-uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/ilk-yardim-asistani
+uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/ilk-yardim-asistani \
+  --memory deneyim --shortlist
 ```
 
 Yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py`,

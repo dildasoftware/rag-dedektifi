@@ -185,5 +185,5 @@ def yaz(kaynak, hedef):
         "rag_dedektifi.cli.run_agent", lambda dataset, args: print(args.memory) or 0
     )
     agent = ["agent", "--llm", "x", "--project", str(folder)]
-    assert main(agent) == 0 and main([*agent, "--no-memory"]) == 0
-    assert capsys.readouterr().out.split() == ["deneyim", "None"]
+    assert main(agent) == 0 and main([*agent, "--memory", "deneyim"]) == 0
+    assert capsys.readouterr().out.split() == ["None", "deneyim"]

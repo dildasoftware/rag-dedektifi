@@ -256,7 +256,6 @@ def main(argv: list[str] | None = None) -> int:
     detective.add_argument(
         "--shortlist", action="store_true", help="planlayıcının kısa listesinden seçtirir"
     )
-    detective.add_argument("--no-memory", action="store_true", help="hafızasız çalıştırır")
     simple = commands.add_parser("baseline", help="rastgele, sabit ve UCB yöntemlerini çalıştırır")
     simple.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")
     for command in (detective, simple):
@@ -304,9 +303,6 @@ def run(args: argparse.Namespace) -> int:
     if getattr(args, "project", None):
         args.project = load_project(args.project)
         args.dataset = args.project.dataset
-        # Bağlı projelerde ajan, ölçülmüş deneyim varsa onu kullanır (docs/yontem.md).
-        if args.command == "agent" and not args.memory and not args.no_memory:
-            args.memory = MEMORY if MEMORY.is_dir() else None
         if args.command != "connect":
             args.search = args.search or next(iter(args.project.searches))
     if args.command == "connect":

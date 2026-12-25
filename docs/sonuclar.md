@@ -230,6 +230,59 @@ hafızada üç başka sistem). Fark, aynı koşudaki UCB'ye göredir; aralık %9
 - Denenen iki daha karmaşık birleşim (hafızayı sahte gözlem saymak, kayıp görünce hemen düzeltme
   aramak) bunu geçemedi ve koda alınmadı.
 
+### Yinelenince kazanç kayboldu
+
+`okundugu_gibi` bozulması eklendikten sonra aynı ölçüt yeni seed'lerle (301-330, 90 koşu)
+yinelendi:
+
+| | 5 deney | 15 deney |
+|---|---:|---:|
+| UCB | 1,40 | 3,76 |
+| `ucb-hafiza` | 1,30 (-0,10 ±0,21) | 3,61 (-0,14 ±0,11) |
+
+Neden: hafıza ortalama kayba göre sıralıyor ve kaybı %60'ı bulan Proje C ortalamaya hâkim. Proje
+A'nın en büyük açığı `ascii`, yeni bozulma araya girince 5. sıradan 6. sıraya düştü; 5 deneylik
+bütçe ona yetişmiyor (Proje A'nın puanı 1,87'den 0,73'e indi). Yani önceki kazanç sağlam değildi.
+Dört projeye bakarak sıralama kuralını ayarlamak ezberlemek olurdu; önce daha çok ve daha çeşitli
+proje gerekiyor.
+
+## Listeli ajan
+
+Kod kısa listeyi çıkarır, dil modeli seçer ([yontem.md](yontem.md)). `gemma4:e4b`, üç proje, her
+hücre 36 koşu. Farklar aynı seed'deki yönteme göre; köşeli ayraç %95 aralık.
+
+| | 5 deney (61-72) | 15 deney (61-72) | 15 deney, ikinci sınav (81-92) |
+|---|---:|---:|---:|
+| **Listeli ajan** | 0,83 | **4,22** | **4,00** |
+| UCB | 1,17 | 3,78 | 3,78 |
+| `ucb-hafiza` | 1,31 | 3,72 | 3,72 |
+| Listeden rastgele | 0,81 | 3,25 | 3,14 |
+| Fark: UCB | -0,33 [-0,64; 0,00] | +0,44 [0,14; 0,75] | +0,22 [-0,06; 0,50] |
+| Fark: `ucb-hafiza` | -0,47 [-0,72; -0,22] | +0,50 [0,25; 0,75] | +0,28 [0,03; 0,53] |
+| Fark: listeden rastgele | +0,03 [-0,31; 0,36] | +0,97 [0,58; 1,36] | +0,86 [0,56; 1,17] |
+| İşe yarayan düzeltme bulan | 5 / 36 | 23 / 36 | 20 / 36 |
+
+- **İki karar kuralı da karşılanmadı:** İlki 5 deneydeki kayıp, ikincisi UCB farkının 0'ı içermesi
+  yüzünden. Önerilen seçici UCB olarak kalıyor.
+- **Dil modeli listeye değer katıyor:** 15 deneyde rastgele seçimi iki sınavda da açıkça geçti.
+- **5 deneyde değer katmıyor.** Bir düzeltme denemesi yaklaşık üç deneylik arama harcıyor; ajan az
+  bütçeyi buna ayırabiliyor.
+- Aynı seed'lerde (61-66) eski ajanı 15 deneyde +1,06 [0,39; 1,78] geçti ve modelin süresi 1046
+  saniyeden 368 saniyeye indi (eski ajan 18, listeli ajan 36 koşu ortalaması). Geçersiz cevap olmadı.
+
+## Eski ajan üç sistemli hafızayla
+
+Seed 61-66, hücre başına 18 koşu, ajanın kendi yazdığı bulgular:
+
+| | 5 deney | 15 deney |
+|---|---:|---:|
+| Hafızasız | 1,39 | 3,00 |
+| Hafızalı | 1,17 | 2,94 |
+| Fark | -0,22 [-0,72; 0,33] | -0,06 [-0,44; 0,28] |
+
+Ölçüt karşılanmadı: iki bütçede de ortalama yükselmedi. Hafıza varsayılan olmaktan çıkarıldı.
+Aralıklar geniş; bu, hafızanın zararlı olduğunu da göstermez.
+
 ## Türkçe harfleri silmek mi, geri getirmek mi?
 
 Kendi BM25'imiz, dört projenin `kesif` soruları (195 soru; projeler eşit ağırlıkta). Hücreler:

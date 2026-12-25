@@ -82,7 +82,8 @@ yol açtığı kayıp ve kayıp varsa her düzeltmenin net etkisi. Saklananlar y
   seçeneklerin yanında görünür.
 - **Karar ölçütü yarıştan önce yazıldı:** hafıza, ancak 5 ve 15 deneylik bütçelerin ikisinde de
   doğrulanan bulgu ortalamasını düşürmez ve en az birinde yükseltirse varsayılan olur. Ölçüt
-  karşılandı (docs/sonuclar.md); bağlı projelerde hafıza varsayılandır.
+  hafızada iki sistem varken karşılandı, üç sistemle ve yeni bozulmayla karşılanmadı
+  ([sonuclar.md](sonuclar.md)). Hafıza bu yüzden yalnızca `--memory` ile açılır.
 - **Hafıza kanıt değildir.** Ajan ipucunu kendi deneyiyle sınamak zorundadır; bulgular yine
   bağımsız doğrulanır.
 - **Aynı hafıza basit yönteme de verilir** (`adimli` ve `adimli-hafiza`). Aralarındaki tek fark
@@ -169,7 +170,8 @@ Aynı ortam, bütçe ve doğrulama kullanılır; dil modeli yoktur (`baseline` k
 
 `ucb-hafiza` geliştirme seed'lerinde (101-130) birkaç birleşim arasından seçildi. Onay koşusundan
 önce yazılan ölçüt: yeni seed'lerde (201-230, üç proje) UCB'ye göre farkın %95 aralığı 5 deneyde
-0'ın, 15 deneyde -0,25'in üstünde kalmalı.
+0'ın, 15 deneyde -0,25'in üstünde kalmalı. Onaylandı; ama `okundugu_gibi` eklenince aynı ölçütle
+yinelenen sınavda (301-330) karşılanmadı. Önerilen dil modelsiz yöntem bu yüzden `ucb`.
 
 Bunlar bulguyu sabit bir kuralla yazar: eşiği geçen en güçlü 6 deney. Aynı eşik ajan için de
 geçerlidir: kendi ölçtüğü kaybı önemsiz olan bir deneyi bulgu diye yazamaz. **Doğrulanan bulgu**, kaybı
@@ -202,8 +204,9 @@ eklenmez.
 **Sonuç ve ikinci sınav.** Kural karşılanmadı: listeli ajan 15 deneyde `ucb-hafiza`'yı geçti,
 5 deneyde geride kaldı. "Yalnızca bol bütçede dil modeli seçsin" fikri bu sonuca bakılarak doğdu,
 bu yüzden aynı koşularla kanıtlanamaz. Yeni seed'lerle (81-92, üç proje, 36 koşu, yalnızca 15
-deney) ayrıca sınanır. Koşudan önce yazılan ölçüt: en güçlü dil modelsiz yöntem olan **UCB** ile
-farkın %95 aralığı 0'ın üstündeyse 15 deneyde seçimi dil modeli yapar, değilse kod yapar.
+deney) ayrıca sınandı. Koşudan önce yazılan ölçüt: en güçlü dil modelsiz yöntem olan **UCB** ile
+farkın %95 aralığı 0'ın üstündeyse 15 deneyde seçimi dil modeli yapar, değilse kod yapar. Aralık -0,06'dan başladı:
+ölçüt karşılanmadı, önerilen seçici UCB olarak kaldı.
 
 Aynı seed'lerin ilk altısında (61-66) eski ajan da hafızalı ve hafızasız koşulur. Hafıza artık üç
 başka sistemden geldiği için "Deneyim hafızası" bölümündeki ölçüt yeniden uygulanır; karşılanmazsa

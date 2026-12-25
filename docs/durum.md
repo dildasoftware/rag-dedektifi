@@ -3,18 +3,23 @@
 Uzun geliştirme sürecinde nerede kaldığımızı ve neden öyle yaptığımızı gösterir. Her adım sonunda
 güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yontem.md](yontem.md) içinde.
 
-## Şu an (25 Aralık 2026)
+## Şu an (26 Aralık 2026)
 
 - Dört projenin kelime araması bağlı ve ölçülebiliyor; birinin modelli araması da bağlı.
 - 11 bozulma, dış projelerde 2 düzeltme sınanabiliyor.
-- Ölçülen en iyi deney seçici `ucb-hafiza`. Dil modeli kullanmaz.
-- Dil modelli ajan deney sonuçlarını kullanıyor (karışık sonuç sınavı), ama UCB'nin gerisinde.
+- Dil modelsiz en iyi deney seçici `ucb`.
+- Listeli ajan 15 deneyde UCB'nin biraz önünde (iki sınavda +0,44 ve +0,22), ama üstünlüğü
+  kesinleşmedi. 5 deneyde geride.
+- Deneyim hafızası son ölçümlerde kazanç vermedi, kapalı duruyor.
 
 ## Kararlar
 
 | Karar | Gerekçe | Ne değiştirir? |
 |---|---|---|
-| Deney seçiminde ölçüt `ucb-hafiza` | Yeni 90 koşuda 5 deneyde UCB'yi geçti, 15 deneyde düşürmedi | Onu yeni seed'lerde geçen bir yöntem |
+| Önerilen seçici `ucb` | Listeli ajan iki karar kuralını da karşılamadı | Onu yeni seed'lerde geçen bir yöntem |
+| Dil modeli serbest deney yazmaz, listeden seçer (`--shortlist`) | 15 deneyde eski ajandan +1,06 bulgu ve yaklaşık üçte bir süre | – |
+| Hafıza varsayılan değil | Ölçüt üç sistemle karşılanmadı; tek uç proje sırayı bozuyor | Daha çok ve çeşitli projeyle yeni ölçüm |
+| `ucb-hafiza` önerisi geri çekildi | Kazancı yeni bozulma eklenince yinelenmedi | Aynısı |
 | Puanı kod hesaplar, dil modeli yalnızca karar verir | Modelin sayı uydurması sonuca giremez | – |
 | Karar kuralı koşudan önce yazılır | Sonuca bakıp ölçüt seçmek kendimizi kandırmak olur | – |
 | Dış projede harfler silinmez, geri getirilir | Belgelerin dizinine dokunamıyoruz | Projenin kendi dizinini yeniden kurması |
@@ -23,17 +28,17 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Model eğitimi ertelendi | Kayıpların çoğu eğitimsiz düzeltmeyle geri geliyor | Düzeltmelerin yetmediği bir hata türü |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
-## Bilinen açıklar
+## Bilinen açıklar ve teknik borç
 
-- Ajan düzeltme denemesini sona bırakıyor ve çoğu zaman bütçesi yetmiyor.
-- Ajan yapılmış deneyleri ve birlikte kullanılamayan bozulmaları yeniden seçiyor; çakışmalar ona
-  önceden söylenmiyor.
-- Hafızalı ajan, Proje C hafızaya girdikten sonra ölçülmedi.
-- Yöntemler üç projede karşılaştırıldı; ikisi aynı alandan.
+- Yöntemler üç projede karşılaştırıldı; ikisi aynı alandan. En büyük eksik bu.
+- Listeli ajan az bütçeyi düzeltmelere harcayabiliyor.
+- Eski serbest ajan hâlâ `agent` komutunun varsayılanı.
+- `mypy` bağlı değil; denemede yalnızca tür açıklaması düzeyinde uyarılar verdi.
+- Eş anlamlı ifade, kelime sırası ve Türkçe-İngilizce karışık sorgular henüz üretilmiyor; bunlar
+  anlamı değiştirebileceği için insan onayı ister.
 
 ## Sıradaki işler
 
-1. Ajan ile `ucb-hafiza` birleşimi: kod yapılabilir ve denenmemiş deneylerden kısa bir liste
-   çıkarır, dil modeli listeden seçer. Yeni seed'lerde `ucb-hafiza` ile yarışır.
-2. Farklı alanlardan yeni projeler.
+1. Farklı alanlardan yeni projeler (hedef: en az sekiz). Hafıza ve listeli ajan sonra yeniden ölçülür.
+2. Listeli ajanı varsayılan yapıp eski ajanı kaldırmak (mimari karar, onay bekliyor).
 3. `test` bölümü ve hiç dokunulmamış sınav projeleriyle tek seferlik son ölçüm.
