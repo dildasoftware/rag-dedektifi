@@ -27,4 +27,7 @@ def calistir(ara):
 # Proje ekrana yazı basarsa cevaplara karışmasın: asıl çıktı ayrılır, print hata çıktısına gider.
 _cikti = os.fdopen(os.dup(1), "w", encoding="ascii")
 os.dup2(2, 1)
+# Windows'ta varsayılan kodlama Türkçe harf basan projeyi çökertir.
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.getcwd())  # projenin kendi modülleri
