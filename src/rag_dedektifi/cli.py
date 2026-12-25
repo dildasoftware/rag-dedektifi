@@ -14,7 +14,13 @@ from functools import partial
 from pathlib import Path
 
 from rag_dedektifi.agent import Step, investigate
-from rag_dedektifi.baselines import POLICIES, rule_findings, stepwise_policy, ucb_policy
+from rag_dedektifi.baselines import (
+    POLICIES,
+    rule_findings,
+    shortlist_policy,
+    stepwise_policy,
+    ucb_policy,
+)
 from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
 from rag_dedektifi.evaluation import Retriever, evaluate
@@ -22,6 +28,7 @@ from rag_dedektifi.experience import Memory, learn, save
 from rag_dedektifi.external import ExternalError
 from rag_dedektifi.first_aid import fetch_source, write_corpus
 from rag_dedektifi.fixes import FIXES, QUERY_FIXES, with_fixes, with_query_fixes
+from rag_dedektifi.guided import investigate_from_list
 from rag_dedektifi.hybrid import HybridSearch
 from rag_dedektifi.lab import Lab, ShuffledLab
 from rag_dedektifi.llm import LLMError, Ollama
@@ -136,6 +143,7 @@ def run_baselines(dataset: Dataset, args: argparse.Namespace) -> int:
     if memory := load_memory(args.dataset.name, args):
         policies["adimli-hafiza"] = partial(stepwise_policy, memory=memory)
         policies["ucb-hafiza"] = partial(ucb_policy, memory=memory)
+        policies["liste-rastgele"] = partial(shortlist_policy, memory=memory)
     for policy, explore in policies.items():
         for seed in range(args.seed, args.seed + args.repeats):
             lab = make_lab(dataset, args, build, seed)
@@ -174,7 +182,10 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         print(f"  İşlem: {action}\n  Sonuç: {step.result}", flush=True)
 
     memory = load_memory(args.dataset.name, args)
-    run = investigate(lab, llm, args.steps, on_step=show, memory=memory)
+    if args.shortlist:
+        run = investigate_from_list(lab, llm, on_step=show, memory=memory)
+    else:
+        run = investigate(lab, llm, args.steps, on_step=show, memory=memory)
     print(f"\nDurdu: {run.stop_reason}. Bulgular yeni denemelerle sınanıyor...", flush=True)
     verdicts = [lab.verify(finding) for finding in run.findings]
     details = {
@@ -184,12 +195,14 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         "seed": args.seed,
         "dusunme": args.think,
         "karisik_sonuc": args.shuffled,
+        "listeli": args.shortlist,
         "hafiza": [f"{e.dataset}/{e.search}" for e in memory.experiences] if memory else [],
     }
     safe_model = re.sub(r"[^\w.-]+", "-", args.llm)  # Windows dosya adında ":" olamaz.
     output = (
         Path("results") / f"ajan-{args.dataset.name}-{name}-{safe_model}{'-think' * args.think}"
-        f"{'-hafiza' * bool(args.memory)}{'-karisik' * args.shuffled}-seed{args.seed}"
+        f"{'-hafiza' * bool(args.memory)}{'-karisik' * args.shuffled}"
+        f"{'-liste' * args.shortlist}-seed{args.seed}"
     )
     output.parent.mkdir(exist_ok=True)
     for suffix, text in (
@@ -240,6 +253,9 @@ def main(argv: list[str] | None = None) -> int:
     detective.add_argument("--think", action="store_true", help="modelin düşünme modunu açar")
     detective.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     detective.add_argument("--steps", type=int, default=25, help="en çok tur sayısı")
+    detective.add_argument(
+        "--shortlist", action="store_true", help="planlayıcının kısa listesinden seçtirir"
+    )
     detective.add_argument("--no-memory", action="store_true", help="hafızasız çalıştırır")
     simple = commands.add_parser("baseline", help="rastgele, sabit ve UCB yöntemlerini çalıştırır")
     simple.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")

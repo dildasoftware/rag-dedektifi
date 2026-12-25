@@ -4,22 +4,16 @@ Aynı deney ortamını, bütçeyi ve doğrulamayı kullanırlar. Bulguyu da sabi
 yeterince büyük kayıplar ve net etkisi yeterli düzeltmeler, etkisi büyükten küçüğe.
 """
 
-import math
 import random
 from collections.abc import Callable
 
 from rag_dedektifi.experience import Memory
 from rag_dedektifi.lab import Experiment, Finding, Lab, LabError
+from rag_dedektifi.planner import Planner, worst_without
 from rag_dedektifi.variations import COMPONENTS
 
 MAX_FINDINGS = 6  # ajanın sonuç aşamasındaki tur sınırıyla aynı
 _MAX_TRIES = 300
-
-
-def _worst_without(lab: Lab, fix: str) -> Experiment | None:
-    """`fix` henüz denenmemiş olan en kayıplı deney."""
-    plain = [e for e in lab.experiments if not e.fixes and lab.find(e.components, [fix]) is None]
-    return max(plain, key=lambda e: len(e.lost), default=None)
 
 
 def random_policy(lab: Lab, rng: random.Random) -> None:
@@ -41,45 +35,27 @@ def fixed_policy(lab: Lab, rng: random.Random) -> None:
         for name in COMPONENTS:
             lab.run([name])
         for fix in lab.allowed_fixes:
-            if target := _worst_without(lab, fix):
+            if target := worst_without(lab, fix):
                 lab.run(target.components, [fix])
     except LabError:
         return
 
 
 def ucb_policy(lab: Lab, rng: random.Random, memory: Memory | None = None) -> None:
-    """Üst güven sınırı (UCB1): iyi sonuç verene ağırlık verir, az denenene de şans tanır.
+    """Planlayıcının hep ilk önerisini uygular (UCB1)."""
+    planner = Planner(lab, rng, memory)
+    while candidate := planner.best():
+        planner.run(candidate)
 
-    Kollar bozulmalar ve düzeltmelerdir. Bir bozulma, o ana dek en çok kayıp veren uyumlu
-    bozulmayla birlikte; bir düzeltme, denenmediği en kayıplı deneyde sınanır.
 
-    Hafıza yalnızca ilk turun sırasını belirler; sonrasında kararı bu sistemin sonuçları verir.
+def shortlist_policy(lab: Lab, rng: random.Random, memory: Memory | None = None) -> None:
+    """Listeli ajanın kontrolü: aynı kısa listeden rastgele seçer.
+
+    Ajan bunu geçemezse, dil modelinin seçimi listenin kendisine bir şey katmıyor demektir.
     """
-    arms = list(COMPONENTS) + list(lab.allowed_fixes)
-    rng.shuffle(arms)
-    if memory:
-        fixes = [arm for arm in arms if arm not in COMPONENTS]
-        arms = memory.order_components([arm for arm in arms if arm in COMPONENTS]) + fixes
-    rewards: dict[str, list[float]] = {arm: [] for arm in arms}
-    closed: set[str] = set()
-    while open_arms := [arm for arm in arms if arm not in closed]:
-        pulls = sum(len(values) for values in rewards.values())
-
-        def score(arm: str, pulls: int = pulls) -> float:
-            values = rewards[arm]
-            if not values:
-                # Düzeltme ancak ortada bir kayıp varsa denenebilir.
-                return math.inf if arm in COMPONENTS else 1e6
-            return sum(values) / len(values) + math.sqrt(2 * math.log(pulls) / len(values)) / 4
-
-        arm = max(open_arms, key=score)
-        experiment = _pull(lab, arm, rewards)
-        if experiment is None:
-            closed.add(arm)
-        elif arm in COMPONENTS:
-            rewards[arm].append(len(experiment.lost) / experiment.total)
-        else:
-            rewards[arm].append(max(0.0, experiment.net / experiment.total))
+    planner = Planner(lab, rng, memory)
+    while options := planner.shortlist():
+        planner.run(rng.choice(options))
 
 
 def stepwise_policy(lab: Lab, rng: random.Random, memory: Memory | None = None) -> None:
@@ -101,27 +77,6 @@ def stepwise_policy(lab: Lab, rng: random.Random, memory: Memory | None = None) 
             continue
 
 
-def _pull(lab: Lab, arm: str, rewards: dict[str, list[float]]) -> Experiment | None:
-    if arm not in COMPONENTS:
-        target = _worst_without(lab, arm)
-        options = [(target.components, [arm])] if target else []
-    elif not rewards[arm]:
-        options = [([arm], [])]
-    else:
-        partners = sorted(
-            (name for name in COMPONENTS if name != arm and rewards[name]),
-            key=lambda name: -max(rewards[name]),
-        )
-        options = [([arm, name], []) for name in partners]
-    for components, fixes in options:
-        try:
-            if lab.find(components, fixes) is None:
-                return lab.run(components, fixes)
-        except LabError:
-            continue
-    return None
-
-
 POLICIES: dict[str, Callable[[Lab, random.Random], None]] = {
     "rastgele": random_policy,
     "sabit": fixed_policy,
@@ -136,4 +91,4 @@ def rule_findings(lab: Lab) -> list[Finding]:
 
     chosen = [e for e in lab.measured if e.is_notable]
     chosen.sort(key=lambda e: (-effect(e), len(e.components), e.number))
-    return [Finding(e.components, e.fixes, "kuralla yazıldı") for e in chosen[:MAX_FINDINGS]]
+    return [Finding(e.components, e.fixes, "") for e in chosen[:MAX_FINDINGS]]

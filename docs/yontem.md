@@ -176,6 +176,33 @@ geçerlidir: kendi ölçtüğü kaybı önemsiz olan bir deneyi bulgu diye yazam
 gerçek olan, gereksiz bozulma içermeyen ve düzeltme öneriyorsa düzeltmesi işe yarayan bulgudur.
 Bir bozulmanın kendisi ve düzeltmesi iki ayrı bulgu sayılır.
 
+## Listeli ajan
+
+Deney seçimini kod ile dil modeli paylaşır (`agent --shortlist`):
+
+1. Planlayıcı (`ucb-hafiza` ile aynı kural) kısa bir liste çıkarır: en yüksek puanlı 3 bozulma ve
+   denenebilen bütün düzeltmeler. Yapılmış, bütçeye sığmayan ya da birlikte kullanılamayan deney
+   listeye giremez.
+2. Dil modeli listeden birini seçer, hipotezini ve gerekçesini yazar. Sıra karıştırılır,
+   planlayıcının hangisini tercih ettiği söylenmez.
+3. Kod deneyi yapar. Hiçbir seçenek bütçeye sığmayınca biter ve bulguları kural yazar.
+
+Geçersiz cevapta bir kez daha sorulur, sonra planlayıcının ilk önerisi yapılır.
+
+**Koşudan önce yazılan karar kuralı.** Seed 61-72, üç proje, her bütçede 36 koşu; kurallı puan,
+aynı seed'deki basit yöntemle eşli fark, proje içinde yeniden örneklemeyle %95 aralık. Seed
+eklenmez.
+
+- **Seçimi dil modeli yapar:** `ucb-hafiza` ile farkın aralığı bütçelerin (5 ve 15 deney) en az
+  birinde 0'ın, diğerinde -0,25'in üstündeyse.
+- **Değilse seçimi kod yapar.** Dil modeli daha yavaş olduğu için kanıt ondan beklenir.
+- **Ek kontrol, `liste-rastgele`:** Aynı listeden rastgele seçer. Ajan onu geçemezse, başarının
+  kaynağı modelin seçimi değil listedir.
+
+Aynı seed'lerin ilk altısında (61-66) eski ajan da hafızalı ve hafızasız koşulur. Hafıza artık üç
+başka sistemden geldiği için "Deneyim hafızası" bölümündeki ölçüt yeniden uygulanır; karşılanmazsa
+hafıza eski ajanda varsayılan olmaktan çıkar.
+
 ## Karışık sonuç sınavı
 
 Ajan deney sonuçlarına bakarak mı ilerliyor, yoksa sonuç ne olursa olsun aynı şeyi mi yapıyor?

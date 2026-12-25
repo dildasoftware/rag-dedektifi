@@ -21,6 +21,9 @@ DEFAULT_EXPERIMENTS = 15  # Bütçe verilmezse bu kadar tam deneye yetecek arama
 MIN_EFFECT = 0.05  # Bir bozulmanın veya düzeltmenin "etkili" sayılması için gereken fark.
 
 
+Search = tuple[tuple[str, ...], str, str]  # (düzeltmeler, soru kimliği, aranan metin)
+
+
 class LabError(ValueError):
     """Yapılamayan deney; mesajı ajana gösterilir."""
 
@@ -116,7 +119,7 @@ class Lab:
         self._dataset = dataset
         self._build_system = build_system
         self._systems: dict[tuple[str, ...], Retriever] = {}
-        self._ranks: dict[tuple[tuple[str, ...], str, str], int | None] = {}
+        self._ranks: dict[Search, int | None] = {}
         self._vocabulary = known_words(dataset)
         self.seed = seed
         self.fixes = dict(fixes)  # bu sistemde denenebilen düzeltmeler ve açıklamaları
@@ -157,7 +160,34 @@ class Lab:
             self._ranks[key] = first_relevant_rank(ranking, self._dataset.qrels[query_id])
         return self._ranks[key]
 
-    def _charge(self, searches: Collection[tuple[tuple[str, ...], str, str]]) -> None:
+    def _corrupted(self, components: tuple[str, ...], seed: int) -> dict[str, str]:
+        try:
+            return {q.id: combine(q, components, self._vocabulary, seed) for q in self.found}
+        except ValueError as error:
+            raise LabError(str(error)) from error
+
+    def _searches(self, fixes: tuple[str, ...], texts: Mapping[str, str]) -> set[Search]:
+        """Bir deneyin gerektirdiği bütün aramalar."""
+        searches: set[Search] = {((), i, text) for i, text in texts.items()}
+        if fixes:
+            clean = {q.id: q.text for q in [*self.found, *self._missed]}
+            searches |= {(fixes, i, t) for by_id in (texts, clean) for i, t in by_id.items()}
+        return searches
+
+    def cost(self, components: Collection[str], fixes: Collection[str] = ()) -> int:
+        """Deneyin bütçeden düşeceği arama sayısı; yapılamayacak bir bileşimse LabError."""
+        components, fixes = self._names(components, fixes)
+        return len(self._searches(fixes, self._corrupted(components, self.seed)) - self._paid)
+
+    def is_open(self, components: Collection[str], fixes: Collection[str] = ()) -> bool:
+        """Deney yapılmamış, yapılabilir ve kalan bütçeye sığıyor mu?"""
+        try:
+            affordable = self.cost(components, fixes) <= self.remaining
+        except LabError:
+            return False
+        return affordable and self.find(components, fixes) is None
+
+    def _charge(self, searches: Collection[Search]) -> None:
         """Daha önce yapılmamış aramaları bütçeden düşer; bütçe yetmezse hiç başlamaz."""
         cost = len(set(searches) - self._paid)
         if cost > self.remaining:
@@ -168,18 +198,11 @@ class Lab:
     def _measure(
         self, components: tuple[str, ...], fixes: tuple[str, ...], seed: int, charge: bool
     ) -> Experiment:
-        try:
-            texts = {q.id: combine(q, components, self._vocabulary, seed) for q in self.found}
-        except ValueError as error:
-            raise LabError(str(error)) from error
+        texts = self._corrupted(components, seed)
         clean = {q.id: q.text for q in self.found}
         missed = {q.id: q.text for q in self._missed}
-        searches = [((), i, text) for i, text in texts.items()]
-        if fixes:
-            searches += [(fixes, i, text) for i, text in texts.items()]
-            searches += [(fixes, i, text) for i, text in (clean | missed).items()]
         if charge:
-            self._charge(searches)
+            self._charge(self._searches(fixes, texts))
 
         def lost(system: tuple[str, ...], by_id: dict[str, str]) -> tuple[str, ...]:
             return tuple(

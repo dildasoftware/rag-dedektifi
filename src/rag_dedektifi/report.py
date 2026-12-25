@@ -100,7 +100,8 @@ def to_markdown(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> s
         if len(finding.components) > 1:
             shares = ", ".join(f"{c} {g:+.1f}" for c, g in verdict.contributions.items())
             lines += [f"Çıkarıldığında azalan kayıp: {shares}", ""]
-        lines += [f"Ajanın yorumu (denetlenmedi): {finding.explanation}", ""]
+        if finding.explanation:
+            lines += [f"Ajanın yorumu (denetlenmedi): {finding.explanation}", ""]
     lines += [
         "## Deneyler",
         "",

@@ -159,7 +159,7 @@ def reply_schema(lab: Lab, run: Run, closing: bool = False) -> dict:
     }
 
 
-def _describe(experiment: Experiment) -> str:
+def describe(experiment: Experiment) -> str:
     text = f"#{experiment.number} {' + '.join(experiment.components)}"
     if experiment.fixes:
         text += f" | düzeltme: {' + '.join(experiment.fixes)}"
@@ -178,7 +178,7 @@ def _describe(experiment: Experiment) -> str:
 
 def _state(lab: Lab, run: Run, left: int, closing: bool, memory: Memory | None = None) -> str:
     size = len(lab.found)
-    experiments = "\n".join(_describe(e) for e in lab.experiments) or "(henüz yok)"
+    experiments = "\n".join(describe(e) for e in lab.experiments) or "(henüz yok)"
     findings = (
         "\n".join(f"- {_finding_name(f)}: {f.explanation}" for f in run.findings) or "(henüz yok)"
     )
@@ -263,7 +263,7 @@ def _execute(lab: Lab, run: Run, action: dict) -> str:
         if tool == "duzeltme_dene" and not fixes:
             raise LabError("en az bir düzeltme seçilmeli")
         repeated = lab.find(action["bozulmalar"], fixes) is not None
-        result = _describe(lab.run(action["bozulmalar"], fixes))
+        result = describe(lab.run(action["bozulmalar"], fixes))
         if repeated:
             return f"Bu deney daha önce yapıldı, yeni bilgi vermedi. Başka bir deney seç: {result}"
         return result

@@ -22,7 +22,7 @@ on:
       kollar:
         description: Karşılaştırılan ajan seçenekleri (JSON), örneğin hafızasız ve hafızalı
         required: true
-        default: '["--no-memory", "--memory deneyim"]'
+        default: '["--memory deneyim --shortlist"]'
       deneyler:
         description: Bütçe, kaç tam deneye yetecek arama (JSON)
         required: true

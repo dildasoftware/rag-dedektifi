@@ -267,3 +267,11 @@ def test_agent_command_end_to_end(fake_ollama, dataset, tmp_path, monkeypatch, c
     assert main([*command, "--dataset", "veri", "--seed", "2"]) == 1
     assert "model hatası" in capsys.readouterr().out
     assert report.with_name(report.name.replace("seed1", "seed2")).exists()
+
+    replies += [{"hipotez": "ü", "gerekce": "g", "secim": 1}] * 50
+    assert main([*command, "--dataset", "veri", "--shortlist", "--experiments", "3"]) == 0
+    listed = report.with_name(report.name.replace("-seed1", "-liste-seed1"))
+    assert "yapılabilecek deney kalmadı" in listed.read_text(encoding="utf-8")
+    saved = json.loads(listed.with_suffix(".json").read_text(encoding="utf-8"))
+    assert saved["listeli"] and saved["deneyler"] and saved["harcanan_arama"] <= 12
+    assert "t1" not in json.dumps(requests)
