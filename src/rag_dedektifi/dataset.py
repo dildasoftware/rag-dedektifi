@@ -94,3 +94,12 @@ def load_dataset(folder: Path) -> Dataset:
     if missing := sorted(queries.keys() - relevant.keys()):
         raise DatasetError(f"qrels/test.jsonl: doğru parçası olmayan sorular: {missing}")
     return Dataset(corpus, queries, {q: frozenset(ids) for q, ids in relevant.items()})
+
+
+def write_dataset(folder: Path, files: dict[str, list[dict]]) -> None:
+    """Satırları yazar; anahtarlar klasör içindeki dosya yollarıdır."""
+    for name, rows in files.items():
+        path = folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lines = [json.dumps(row, ensure_ascii=False) for row in rows]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

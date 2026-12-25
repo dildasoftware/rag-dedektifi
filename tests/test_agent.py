@@ -169,7 +169,7 @@ def test_agent_that_goes_in_circles_is_stopped(make_lab):
 
 
 def test_prompt_and_schema_offer_only_allowed_fixes(make_lab):
-    lab = make_lab(allowed_fixes=["yazim_duzeltme"])
+    lab = make_lab(fixes={"yazim_duzeltme": "sorguyu düzeltir"})
     assert "hibrit" not in system_message(lab)
     assert "hibrit" not in json.dumps(reply_schema(lab, Run()))
 

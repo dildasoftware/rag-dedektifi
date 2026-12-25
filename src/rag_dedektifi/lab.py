@@ -4,7 +4,7 @@ Ajan da ileride karşılaştıracağımız basit yöntemler de aynı ortamı ve 
 Bütün sayılar burada hesaplanır; dil modeli hiçbir ölçüme karışmaz.
 """
 
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from statistics import mean
 
@@ -102,7 +102,7 @@ class Lab:
         split: str,
         seed: int,
         budget: int | None = None,
-        allowed_fixes: Collection[str] = tuple(FIXES),
+        fixes: Mapping[str, str] = FIXES,
     ) -> None:
         self._dataset = dataset
         self._build_system = build_system
@@ -110,7 +110,8 @@ class Lab:
         self._ranks: dict[tuple[tuple[str, ...], str, str], int | None] = {}
         self._vocabulary = known_words(dataset)
         self.seed = seed
-        self.allowed_fixes = tuple(name for name in FIXES if name in allowed_fixes)
+        self.fixes = dict(fixes)  # bu sistemde denenebilen düzeltmeler ve açıklamaları
+        self.allowed_fixes = tuple(fixes)
         self.spent = 0
         self.experiments: list[Experiment] = []
         queries = [

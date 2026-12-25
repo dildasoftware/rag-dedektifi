@@ -19,6 +19,12 @@ FIXES = {
     "hibrit": "anlamsal aramaya kelime araması (BM25) eklenir",
 }
 
+# Dış bir sistemin dizinine dokunamayız: yalnızca ona giden sorguyu değiştirebiliriz.
+QUERY_FIXES = {
+    "kucuk_harfe_cevir": "sorgu aramadan önce küçük harfe çevrilir; dokümanlar değişmez",
+    "yazim_duzeltme": FIXES["yazim_duzeltme"],
+}
+
 _WORD = re.compile(r"[^\W\d_]+")
 _LETTERS = "abcdefghijklmnopqrstuvwxyz"
 
@@ -84,6 +90,20 @@ class _Prepared:
         for step in self._steps:
             query = step(query)
         return self._engine.search(query, limit)
+
+
+def with_query_fixes(
+    corpus: Mapping[str, Passage], engine: Retriever, fixes: Collection[str]
+) -> Retriever:
+    """Hazır bir aramaya, yalnızca sorguyu değiştiren düzeltmeleri ekler."""
+    if unknown := set(fixes) - QUERY_FIXES.keys():
+        raise ValueError(f"sorgu tarafında yapılamayan düzeltme: {', '.join(sorted(unknown))}")
+    steps: list[Callable[[str], str]] = []
+    if "yazim_duzeltme" in fixes:
+        steps.append(SpellingRepair([f"{p.title} {p.text}" for p in corpus.values()]))
+    if "kucuk_harfe_cevir" in fixes:
+        steps.append(lower_tr)
+    return _Prepared(engine, steps)
 
 
 def with_fixes(

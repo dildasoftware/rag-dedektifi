@@ -1,0 +1,39 @@
+# Elle başlatılır: bağlı bir projenin gerçek aramasını, modelleriyle birlikte ölçer.
+name: Dış proje ölçümü
+on:
+  workflow_dispatch:
+    inputs:
+      proje:
+        description: projeler/ altındaki klasör adı
+        required: true
+        default: turkish-regulation-rag
+      arama:
+        description: proje.toml içindeki arama adı
+        required: true
+        default: son
+permissions:
+  contents: read
+jobs:
+  olc:
+    strategy:
+      fail-fast: false
+      matrix:
+        olcum: [evaluate, stress --repeats 1, baseline --seed 11 --repeats 1]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PROJE: projeler/${{ inputs.proje }}
+      ARAMA: ${{ inputs.arama }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # dış projenin kodu depo anahtarını göremesin
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run rag-dedektifi connect "$PROJE"
+      - run: uv run rag-dedektifi ${{ matrix.olcum }} --project "$PROJE" --search "$ARAMA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sonuclar-${{ strategy.job-index }}
+          path: results/

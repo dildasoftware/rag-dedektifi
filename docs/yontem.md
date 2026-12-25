@@ -49,6 +49,21 @@ makalenin soruları hem `kesif` hem `test` bölümüne düşmez. İnsan sorular�
 etiketlediği için bunlar `onayli`, model taslakları `kontrol_edildi` sayılır. Her soruda tek doğru
 parça işaretlidir; aynı bilgiyi veren başka parçalar yanlış sayılabilir.
 
+## Dış projeler
+
+`projeler/` altındaki her proje sabit bir commit ile indirilir ve kendi ortamında, ayrı bir
+program olarak çalışır. Ona yalnızca soru gönderilir, sıralı parça kimlikleri alınır.
+
+- **Yalnızca sorgu değiştirilebilir.** Dış sistemin dizinine dokunmadığımız için sınanabilen
+  düzeltmeler ikidir: sorguyu küçük harfe çevirmek ve sorgudaki yazımı düzeltmek.
+- **Sistem olduğu gibi ölçülür.** Bizim BM25'imiz eşleşmeyen parçaları döndürmez; dış sistem
+  döndürüyorsa öyle ölçülür. Böyle bir parça şans eseri doğru çıkabilir.
+- **Bağlantı doğrulanır.** `turkish-regulation-rag` projesinin kendi yayımladığı BM25 sonucu, 46
+  sorunun hepsinde ilk 5 listesiyle birebir aynı çıktı. İlk yardım asistanında köprü ile
+  doğrudan çağrı 42 sorunun hepsinde aynı sonucu verdi.
+- **Etiketler projenindir.** Biz onaylamadığımız için `kontrol_edildi` sayılır ve sonuçlar
+  geçicidir. Bölümler projenin kendi geliştirme / kilitli ayrımını izler.
+
 ## Metrikler
 
 - **Bulma@5:** Doğru parçalardan en az biri ilk 5'te olan soruların oranı. Hata tanımı buna dayanır.
@@ -151,4 +166,3 @@ bölümüyle son karşılaştırmada yapılır.
 - Eşleştirmeleri tek kişi onayladı; ikinci bir insanla uyum ölçülmedi.
 - `test` bölümündeki sorular, hazırlık sırasında ilk yardım asistanında bir kez denendi.
   Ayrı test verisi bu yüzden tam olarak "hiç görülmemiş" değildir.
-- Tek bir alanı, ilk yardım ve afeti kapsıyor.

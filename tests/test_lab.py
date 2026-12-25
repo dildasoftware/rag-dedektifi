@@ -80,7 +80,7 @@ def test_impossible_experiments_are_refused(make_lab, components, fixes, message
 
 def test_disallowed_fix_is_unknown(make_lab):
     with pytest.raises(LabError, match="hibrit"):
-        make_lab(allowed_fixes=["yazim_duzeltme"]).run(["ascii"], ["hibrit"])
+        make_lab(fixes={"yazim_duzeltme": "sorguyu düzeltir"}).run(["ascii"], ["hibrit"])
 
 
 def test_free_text_costs_one_search_and_checks_the_query(make_lab):

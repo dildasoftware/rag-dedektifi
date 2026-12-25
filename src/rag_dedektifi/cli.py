@@ -1,13 +1,15 @@
-"""Komut satırı: corpus, wiki, validate, review, evaluate, stress, agent, baseline."""
+"""Komut satırı: corpus, wiki, connect, validate, review, evaluate, stress, agent, baseline."""
 
 import argparse
 import json
 import random
 import re
+import subprocess
 import sys
 import tempfile
 from collections import Counter
 from collections.abc import Callable, Collection, Mapping
+from contextlib import ExitStack
 from pathlib import Path
 
 from rag_dedektifi.agent import Step, investigate
@@ -15,11 +17,13 @@ from rag_dedektifi.baselines import POLICIES, rule_findings
 from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
 from rag_dedektifi.evaluation import Retriever, evaluate
+from rag_dedektifi.external import ExternalError
 from rag_dedektifi.first_aid import fetch_source, write_corpus
-from rag_dedektifi.fixes import FIXES, with_fixes
+from rag_dedektifi.fixes import FIXES, QUERY_FIXES, with_fixes, with_query_fixes
 from rag_dedektifi.hybrid import HybridSearch
 from rag_dedektifi.lab import Lab
 from rag_dedektifi.llm import LLMError, Ollama
+from rag_dedektifi.projects import ProjectError, connect, load_project, open_search
 from rag_dedektifi.report import score, to_json, to_markdown, verdict_name, verdict_text
 from rag_dedektifi.stress import stress_repeated
 from rag_dedektifi.text import ANALYZERS
@@ -36,6 +40,16 @@ Builder = Callable[[Mapping[str, Passage]], Retriever]
 
 def engine_builder(args: argparse.Namespace) -> tuple[str, Builder]:
     """Seçilen aramayı kuran işlevi, sonuç dosyasında kullanılacak adıyla birlikte verir."""
+    if args.project:
+        opened: list[Retriever] = []
+
+        def real(corpus: Mapping[str, Passage]) -> Retriever:
+            if not opened:  # Dış program bir kez başlar; bütün deneyler onu paylaşır.
+                search = open_search(args.project, args.search, corpus)
+                opened.append(args.resources.enter_context(search))
+            return opened[0]
+
+        return f"dis-{args.search}", real
 
     def keyword(corpus: Mapping[str, Passage]) -> Retriever:
         return BM25(corpus, ANALYZERS[args.analyzer])
@@ -59,15 +73,21 @@ def engine_builder(args: argparse.Namespace) -> tuple[str, Builder]:
 
 def make_lab(dataset: Dataset, args: argparse.Namespace, build: Builder, seed: int) -> Lab:
     """Ajan ve basit yöntemler için aynı deney ortamı. `test` bölümüne dokunmaz."""
-    # Hibrit düzeltmesi anlamsal aramaya BM25 ekler; diğer aramalarda bir şey değiştirmez.
-    allowed = [fix for fix in FIXES if fix != "hibrit" or args.engine == "anlamsal"]
+    if args.project:
+        allowed = QUERY_FIXES
+    else:
+        # Hibrit düzeltmesi anlamsal aramaya BM25 ekler; diğer aramalarda bir şey değiştirmez.
+        allowed = {n: t for n, t in FIXES.items() if n != "hibrit" or args.engine == "anlamsal"}
     systems: dict[tuple[str, ...], Retriever] = args.__dict__.setdefault("systems", {})
 
     def system(fixes: Collection[str]) -> Retriever:
         # Dizini kurmak uzun sürer; aynı çalıştırmadaki ortamlar paylaşır.
         key = tuple(fixes)
         if key not in systems:
-            systems[key] = with_fixes(dataset.corpus, build, fixes)
+            if args.project:
+                systems[key] = with_query_fixes(dataset.corpus, build(dataset.corpus), fixes)
+            else:
+                systems[key] = with_fixes(dataset.corpus, build, fixes)
         return systems[key]
 
     return Lab(dataset, system, "kesif", seed, args.budget, allowed)
@@ -190,11 +210,31 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--engine", choices=ENGINES, default=engine)
         command.add_argument("--model", choices=MODEL_NAMES, default="e5-small")
         command.add_argument("--analyzer", choices=ANALYZERS, default="ilk5")
+        command.add_argument("--project", type=Path, help="dış proje klasörü (önce: connect)")
+        command.add_argument("--search", help="dış projenin arama biçimi (varsayılan: ilki)")
+    link = commands.add_parser("connect", help="bir dış projeyi indirir ve sorularını hazırlar")
+    link.add_argument("project", type=Path, help="örneğin projeler/turkish-regulation-rag")
     for command in (measure, strain):
         command.add_argument("--split", choices=SPLITS, default="kesif")
     for command in (corpus, validate, review, measure, strain, detective, simple):
         command.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     args = parser.parse_args(argv)
+    with ExitStack() as args.resources:
+        try:
+            return run(args)
+        except (ExternalError, ProjectError, subprocess.CalledProcessError) as error:
+            print(f"HATA {error}", file=sys.stderr)
+            return 1
+
+
+def run(args: argparse.Namespace) -> int:
+    if getattr(args, "project", None):
+        args.project = load_project(args.project)
+        args.dataset = args.project.dataset
+        if args.command != "connect":
+            args.search = args.search or next(iter(args.project.searches))
+    if args.command == "connect":
+        connect(args.project)
 
     if args.command == "corpus":
         output = args.dataset / "corpus.jsonl"

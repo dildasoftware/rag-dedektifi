@@ -8,6 +8,8 @@ import json
 import urllib.request
 from pathlib import Path
 
+from rag_dedektifi.dataset import write_dataset
+
 SOURCE_URL = "https://huggingface.co/datasets/mteb/turkish-rag-eval"
 SOURCE_COMMIT = "1666040a6b9b383e358b0ec34ec40958c619b507"
 
@@ -56,8 +58,4 @@ def download(name: str) -> str:
 
 def write_wiki_dataset(folder: Path) -> None:
     files = convert(*(download(n) for n in ("corpus.jsonl", "queries.jsonl", "qrels/test.jsonl")))
-    for name, rows in files.items():
-        path = folder / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        lines = [json.dumps(row, ensure_ascii=False) for row in rows]
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    write_dataset(folder, files)

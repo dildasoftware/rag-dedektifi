@@ -45,6 +45,30 @@ Sayılar koşu başına ortalama. İlk yardımda 5, Vikipedi'de 3 seed. Ajanın 
   yazmak ve en büyük kaybın düzeltmesini denemeden bitirmek.
 - `gemma3:4b` ve `qwen3:4b-instruct` ilk denemelerde yetersiz kaldı, karşılaştırmaya alınmadı.
 
+## Dış projelerin gerçek araması
+
+İki projenin **kelime araması** (BM25) ölçüldü. `turkish-regulation-rag` için bu, projenin
+karşılaştırma amaçlı temel aramasıdır; asıl önerdiği modelli arama değildir. İlk yardım
+asistanında da anlamsal kısım henüz bağlanmadı. Sonuçlar bu yüzden projelerin bütününü anlatmaz.
+
+| Bozulma | turkish-regulation-rag | İlk yardım asistanı |
+|---|---:|---:|
+| Düzgün yazımda bulunan | 36 / 46 | 33 / 42 |
+| Türkçe harfsiz yazım (`ascii`): kayıp | **11** | 3 |
+| Büyük harf: kayıp | 0 | **6** |
+| Mobil yazım (birkaç hata birlikte): kayıp | 16,4 | 11,4 |
+
+- **Aynı açık her sistemde yok.** Biri büyük harfe, diğeri Türkçe harflerin eksikliğine dayanıksız.
+- **İki açığın da sorgu tarafında çalışan düzeltmesi var:** Mevzuat aramasında yazım düzeltme 11
+  kaybın hepsini geri getirdi (1 başka soruyu bozdu; düzgün yazımda 2 kazandırdı, 1 bozdu). İlk
+  yardım asistanında sorguyu küçük harfe çevirmek 6 kaybın hepsini geri getirdi, hiçbir soruyu
+  bozmadı.
+- **Büyük harf kaybının nedeni `İ` harfi:** Python'un `lower()` işlevi `İ`yi iki karaktere çeviriyor
+  ve asistan kelimeyi ortadan bölüyor ("İLK" → "i lk"). Sorguda yalnızca `İ` → `i` yapılınca 6
+  kaybın hepsi bitti; yalnızca `I` → `ı` yapılınca hiçbiri bitmedi.
+
+Bozulma sayıları 10 tekrarın ortalaması; düzeltmeler 5 yeni seed ile doğrulandı.
+
 ## Bu sonuçların sınırları
 
 - Koşu sayısı az; yöntemler arasındaki küçük farklar kesin değildir.

@@ -4,10 +4,11 @@ Belgeler kaynak kurumların metinlerine dayandığı için bu depoda tutulmaz.
 Sabit bir commit kullanılır; belge değişirse soru eşleşmeleri sessizce kaymaz.
 """
 
-import json
 import re
-import subprocess
 from pathlib import Path
+
+from rag_dedektifi.dataset import write_dataset
+from rag_dedektifi.projects import fetch_commit
 
 SOURCE_URL = "https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim"
 SOURCE_COMMIT = "b856fa1250bc3f926223df0a302da6eb61cc8f03"
@@ -31,14 +32,7 @@ def split_steps(markdown: str) -> tuple[str, list[tuple[int, str]]]:
 
 def fetch_source(folder: Path) -> None:
     """Asistanın deposunu sabit commit'te `folder` içine indirir."""
-
-    def git(*args: str) -> None:
-        subprocess.run(["git", *args], cwd=folder, check=True)
-
-    folder.mkdir(parents=True, exist_ok=True)
-    git("init", "--quiet")
-    git("fetch", "--quiet", "--depth", "1", SOURCE_URL, SOURCE_COMMIT)
-    git("checkout", "--quiet", "FETCH_HEAD")
+    fetch_commit(folder, SOURCE_URL, SOURCE_COMMIT)
 
 
 def write_corpus(source: Path, output: Path) -> int:
@@ -51,7 +45,5 @@ def write_corpus(source: Path, output: Path) -> int:
         ]
     if not rows:
         raise FileNotFoundError(f"{source}: data/documents altında belge yok")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    lines = [json.dumps(row, ensure_ascii=False) for row in rows]
-    output.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    write_dataset(output.parent, {output.name: rows})
     return len(rows)

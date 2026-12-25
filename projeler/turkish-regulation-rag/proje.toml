@@ -1,0 +1,9 @@
+# KVKK ve bankacılık mevzuatı. Lisans: MIT. Bölümler projenin kendi dev / holdout ayrımıdır.
+kaynak = "https://github.com/SETOsfk/turkish-regulation-rag"
+commit = "5a5a2f7624fd02eaa609751b9b7d2cac82403d6d"
+veri = "data/turkish-regulation-rag"
+
+[aramalar]
+bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "numpy==2.5.5", "--with", "snowballstemmer==3.2.1", "python", "{proje}/arama.py", "bm25"]
+anlamsal = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with-requirements", "requirements.txt", "python", "{proje}/arama.py", "dense"]
+son = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with-requirements", "requirements.txt", "python", "{proje}/arama.py", "dense+rerank"]

@@ -15,7 +15,8 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 2 | Türkçe varyasyon üretici | Tamam |
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
-| 5 | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
+| 5a | Başka projelerin gerçek aramasına bağlanma | İlk iki proje bağlandı |
+| 5b | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
 | 6 | Panel ve sonuçlar | |
 
 ## İlk sonuçlar
@@ -65,6 +66,26 @@ Ajan için [Ollama](https://ollama.com) ve yüklü bir model gerekir. Raporu `re
 uv run rag-dedektifi agent --llm gemma4:e4b --think
 uv run rag-dedektifi baseline    # karşılaştırılan basit yöntemler; Ollama gerekmez
 ```
+
+## Başka bir RAG projesini test etmek
+
+Ajan yalnızca buradaki aramaları değil, hazır bir projenin **gerçek aramasını** da sınayabilir.
+Proje kendi ortamında ayrı bir program olarak çalışır; koduna dokunulmaz.
+
+```bash
+uv run rag-dedektifi connect projeler/turkish-regulation-rag             # indirir
+uv run rag-dedektifi stress --project projeler/turkish-regulation-rag    # sınar
+uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/turkish-regulation-rag
+```
+
+| Proje | Konu | Bağlanan arama |
+|---|---|---|
+| [turkish-regulation-rag](https://github.com/SETOsfk/turkish-regulation-rag) (MIT) | KVKK ve bankacılık mevzuatı | `bm25`, `anlamsal`, `son` |
+| [İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim) | İlk yardım ve afet | `bm25` (kelime araması kısmı) |
+
+Yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py`,
+`arama.py`. **Bağlanan projenin kodu bilgisayarınızda çalışır; yalnızca okuyup güvendiğiniz
+projeleri bağlayın.** Projelerin kodu ve belgeleri bu depoya kopyalanmaz.
 
 ## Veri
 

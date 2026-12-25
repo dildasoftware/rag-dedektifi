@@ -9,7 +9,6 @@ import random
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
-from rag_dedektifi.fixes import FIXES
 from rag_dedektifi.lab import MIN_EFFECT, Experiment, Finding, Lab, LabError
 from rag_dedektifi.llm import Ask, LLMError, Reply
 from rag_dedektifi.variations import COMPONENTS
@@ -72,7 +71,7 @@ def system_message(lab: Lab) -> str:
         return "\n".join(f"- {name}: {text}" for name, text in items.items())
 
     components = {name: COMPONENTS[name][1] for name in _shuffled(lab, COMPONENTS)}
-    fixes = {name: FIXES[name] for name in _shuffled(lab, lab.allowed_fixes)}
+    fixes = {name: lab.fixes[name] for name in _shuffled(lab, lab.allowed_fixes)}
     noise = math.ceil(MIN_EFFECT * len(lab.found))
     return f"""Sen RAG Dedektifi'sin: Türkçe bir arama sisteminin hatalarını deney yaparak \
 araştıran bir ajansın.
@@ -190,7 +189,8 @@ def _state(lab: Lab, run: Run, left: int, closing: bool) -> str:
     )
     last = run.steps[-1].result if run.steps else "(henüz işlem yapmadın)"
     untried = [name for name in _shuffled(lab, COMPONENTS) if name in lab.untried]
-    untried_fixes = [name for name in _shuffled(lab, FIXES) if name in lab.untried_fixes]
+    untried_fixes = _shuffled(lab, lab.allowed_fixes)
+    untried_fixes = [name for name in untried_fixes if name in lab.untried_fixes]
     if closing:
         header = f"""ARAŞTIRMA AŞAMASI BİTTİ. Artık deney yapamazsın. Deneylerin gösterdiği en \
 önemli sonuçları bulgu_yaz ile kaydet: her turda bir bulgu, en çok {left} tur. Sonra bitir."""

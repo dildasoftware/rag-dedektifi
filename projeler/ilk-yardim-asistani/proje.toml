@@ -1,0 +1,8 @@
+# Afet Anı Çevrimdışı İlk Yardım Asistanı. Belgeleri adımlara böler; kimlikler bizim setle aynıdır.
+kaynak = "https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim"
+commit = "b856fa1250bc3f926223df0a302da6eb61cc8f03"
+veri = "data/ilk-yardim"
+
+[aramalar]
+# Asistanın kelime araması. Anlamsal kısmı Foundry Local ister ve henüz bağlanmadı.
+bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "python", "{proje}/arama.py"]
