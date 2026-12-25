@@ -175,7 +175,8 @@ Aynı ortam, bütçe ve doğrulama kullanılır; dil modeli yoktur (`baseline` k
 `ucb-hafiza` geliştirme seed'lerinde (101-130) birkaç birleşim arasından seçildi. Onay koşusundan
 önce yazılan ölçüt: yeni seed'lerde (201-230, üç proje) UCB'ye göre farkın %95 aralığı 5 deneyde
 0'ın, 15 deneyde -0,25'in üstünde kalmalı. Onaylandı; ama `okundugu_gibi` eklenince aynı ölçütle
-yinelenen sınavda (301-330) karşılanmadı. Önerilen dil modelsiz yöntem bu yüzden `ucb`.
+yinelenen sınavda (301-330) karşılanmadı. Yedi projeyle yapılan son
+sınavda karşılandı ("Projeler genelinde karşılaştırma"); önerilen dil modelsiz yöntem budur.
 
 Bunlar bulguyu sabit bir kuralla yazar: eşiği geçen en güçlü 6 deney. Aynı eşik ajan için de
 geçerlidir: kendi ölçtüğü kaybı önemsiz olan bir deneyi bulgu diye yazamaz. **Doğrulanan bulgu**, kaybı
@@ -238,6 +239,7 @@ Testin verebileceği en küçük p değeri proje sayısına bağlıdır:
   fark artı ve p < 0,05, diğerinde ortalama fark en az -0,1 ise hafıza önerilir.
 - **Dil modeli:** `ajan-hafiza` ile `ucb`, seed 401-408, 15 deney. Ortalama fark artı ve p < 0,05
   ise bol bütçede seçimi dil modeli yapar.
+- **Sonuç:** hafıza kuralı karşılandı, dil modeli kuralı karşılanmadı ([sonuclar.md](sonuclar.md)).
 - Projelerin ikisi aynı alandan ve hepsinde kelime araması ölçülüyor; sonuç anlamsal aramaya
   genellenemez.
 

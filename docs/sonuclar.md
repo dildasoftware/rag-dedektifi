@@ -283,6 +283,32 @@ Seed 61-66, hücre başına 18 koşu, ajanın kendi yazdığı bulgular:
 Ölçüt karşılanmadı: iki bütçede de ortalama yükselmedi. Hafıza varsayılan olmaktan çıkarıldı.
 Aralıklar geniş; bu, hafızanın zararlı olduğunu da göstermez.
 
+## Yedi projeyle yeniden
+
+Üç yeni proje bağlandı (toplam yedi, altı farklı alan). Gözlem birimi projedir; kurallar koşudan
+önce [yontem.md](yontem.md) içinde yazıldı. Sayılar, projelerin ortalamasının ortalaması.
+
+| | 5 deney | 15 deney |
+|---|---:|---:|
+| UCB (30 seed) | 1,32 | 3,44 |
+| **`ucb-hafiza`** (30 seed) | **1,90** | 3,50 |
+| Ajan, hafızalı (8 seed) | – | 3,64 |
+
+| Karşılaştırma | Bütçe | Ortalama fark | Önde / geride / eşit | p |
+|---|---:|---:|---:|---:|
+| `ucb-hafiza` - UCB | 5 | **+0,58** | 7 / 0 / 0 | **0,016** |
+| `ucb-hafiza` - UCB | 15 | +0,05 | 2 / 2 / 3 | 0,875 |
+| Ajan - UCB (aynı seed'ler) | 15 | +0,27 | 5 / 1 / 1 | 0,125 |
+
+- **Hafıza kuralı karşılandı.** Üç projeyle ve bir uç örnekle güvenilmez olan hafıza, altı başka
+  projeden beslenince her projede yardım etti. Eksik olan çeşitlilikti.
+- **Neden:** `ascii` yazım yedi projenin beşinde %10'dan çok kayıp veriyor. Hafıza bunu artık öne
+  alıyor; tek bir uç proje sırayı bozamıyor.
+- **Dil modeli kuralı karşılanmadı.** Yön yine artı, ama yedi projeyle p 0,05'in altına inmedi.
+- **Tavan etkisi:** Bir projede bütün yöntemler 15 deneyde aynı puanı alıyor, bir başkasında puan
+  üst sınır olan 6'ya dayanıyor. Bu projeler yöntemleri ayırt etmeye az yardım ediyor.
+- Hepsinde kelime araması ölçüldü. Anlamsal aramada başka bir açık öne çıkabilir (büyük harf gibi).
+
 ## Türkçe harfleri silmek mi, geri getirmek mi?
 
 Kendi BM25'imiz, dört projenin `kesif` soruları (195 soru; projeler eşit ağırlıkta). Hücreler:

@@ -17,6 +17,20 @@ Tarama web, arXiv ve GitHub aramalarıyla yapıldı; sistematik derleme değildi
 kontrollü deneylerle ayıran, sorgu tarafında düzeltme sınayan ve bulgusunu bağımsız doğrulayan
 ajan. Bu birleşimin tamamına rastlamadık.
 
+## Kaç proje, nasıl projeler?
+
+- **Karşılaştırmanın birimi veri setidir.** Demšar (2006), örneklem büyüklüğünün kullanılan veri
+  seti sayısı olduğunu, aynı sette yinelenen koşuların bağımsız kanıt eklemediğini anlatır
+  ([makale](https://www.jmlr.org/papers/volume7/demsar06a/demsar06a.pdf)). `compare` komutu buna
+  dayanır.
+- **Tek alandaki başarı genellenmez.** BEIR on aramayı 18 veri setinde ölçtü; bir alandaki başarının
+  başka alanlar için iyi bir gösterge olmadığını buldu ([makale](https://arxiv.org/abs/2104.08663)).
+- **Üretilmiş sorular mutlak puanı şişirebilir,** ama sistemleri birbiriyle karşılaştırmayı daha az
+  bozar; yine de insan denetimi önerilir ([makale](https://arxiv.org/abs/2506.10301)). Etiketi olmayan
+  projelere soru taslağı yazarken bunu uygulayacağız.
+- **Çeviri veri setleri yedek seçenek.** Türkçe BEIR setleri makine çevirisidir ve hazır bir RAG
+  projesinin aramasını içermez; ancak kendi aramalarımızı sınamaya yarar.
+
 ## Tasarımımıza etkileri
 
 - **Basit yöntemi mutlaka karşılaştır.** Sabit seçenek uzayında klasik yöntemlerin LLM ajanlarını

@@ -15,30 +15,29 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 2 | Türkçe varyasyon üretici | Tamam |
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
-| 5a | Başka projelerin gerçek aramasına bağlanma | Dört proje bağlandı |
-| 5b | Deneyim hafızası | Yazıldı; son ölçümde güvenilir bir kazanç vermedi, isteğe bağlı |
+| 5a | Başka projelerin gerçek aramasına bağlanma | Yedi proje bağlandı (altı alan) |
+| 5b | Deneyim hafızası | Yedi projede sınandı: az denemede her projede faydalı |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
-| 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | 15 deneyde eski ajandan belirgin iyi, UCB ile başa baş |
+| 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |
 | 6 | Panel ve sonuçlar | |
 
 ## İlk sonuçlar
 
 - `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
   10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
-- Yerel dil modeliyle çalışan ajan bu sorunu buluyor, ama **bütün seçenekleri sırayla deneyen basit
-  yöntemi henüz geçemiyor**.
-- Ajan deney sonuçlarını gerçekten kullanıyor: ona yanlış sonuç gösterilince seçimleri kötüleşiyor.
-- **Listeli ajan** (`--shortlist`) 15 deneyde koşu başına 4,2 ve 4,0 bulgu doğruladı; eski ajan 3,0,
-  dil modeli kullanmayan UCB 3,8. UCB'ye üstünlüğü ikinci sınavda kesinleşmedi. 5 deneyde ise UCB'nin
-  gerisinde kaldı.
+- **Türkçe harfsiz yazım** ("yanik") yedi projenin beşinde soruların %10'undan fazlasını kaybettiriyor.
+- **Deneyim hafızası işe yarıyor:** az deneme hakkı varken yedi projenin yedisinde daha çok hata
+  buldurdu (p = 0,016).
+- Dil modelli ajan, dil modeli kullanmayan en iyi yöntemin yedi projenin beşinde önünde, ama fark
+  kesin değil (p = 0,125).
 
 Tablolar, sınırlar ve yeniden üretme adımları: [docs/sonuclar.md](docs/sonuclar.md)
 
 ## Ajan nasıl çalışır?
 
-Ajan her turda bir hipotez kurar ve onu sınayacak tek bir işlem seçer: bozulmaları birleştirip
-dener, kaybedilen soruları inceler, bir düzeltmeyi sınar ya da bulgu yazar. Sınırlı bir arama
-bütçesi vardır.
+Her turda kod, yapılabilecek deneylerden kısa bir liste çıkarır. Dil modeli birini seçer, hipotezini
+ve gerekçesini yazar; kod deneyi yapar. Sınırlı bir arama bütçesi vardır, bütçe hiçbir seçeneğe
+yetmeyince araştırma biter.
 
 - **Kararı dil modeli verir, sayıları kod hesaplar.** Deneyi yapılmamış bulgu kabul edilmez.
 - **Her bulgu bağımsız sınanır.** Kod, bulguyu ajanın görmediği yeni bozulmalarla yeniden ölçer.
@@ -69,8 +68,9 @@ uv run rag-dedektifi stress --engine hibrit
 Ajan için [Ollama](https://ollama.com) ve yüklü bir model gerekir. Raporu `results/` içine yazar:
 
 ```bash
-uv run rag-dedektifi agent --llm gemma4:e4b --think
+uv run rag-dedektifi agent --llm gemma4:e4b
 uv run rag-dedektifi baseline    # karşılaştırılan basit yöntemler; Ollama gerekmez
+uv run rag-dedektifi compare ajan ucb   # kaydedilen koşuları karşılaştırır
 ```
 
 ## Başka bir RAG projesini test etmek
@@ -89,6 +89,9 @@ uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/turkish-regulatio
 | [turkish-regulation-rag](https://github.com/SETOsfk/turkish-regulation-rag) (MIT) | KVKK ve bankacılık mevzuatı | `bm25`, `anlamsal`, `son` |
 | [bogazici-regulation-assistant](https://github.com/fzorbozan/bogazici-regulation-assistant) (MIT) | Boğaziçi Üniversitesi yönetmelikleri | `bm25` |
 | [yerel-rag-asistani](https://github.com/HuseyincanErgin/yerel-rag-asistani) (MIT) | Yazılım ve yapay zekâ notları | `bm25` |
+| [turkish-rag-eval](https://github.com/RizgarOzan/turkish-rag-eval) (MIT, metin CC BY-SA 4.0) | Türkçe Vikipedi | `bm25` |
+| [consultqa](https://github.com/ozlemhakdagli/consultqa) (Apache-2.0) | Yazılım sürüm notları | `bm25` |
+| [telcoai-enterprise-agent](https://github.com/GokceKahraman/telcoai-enterprise-agent) (MIT) | Telekom müşteri desteği (kurgusal) | `kelime` |
 | [İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim) | İlk yardım ve afet | `bm25` (kelime araması kısmı) |
 
 **Deneyim hafızası:** `learn` bir projeyi baştan sona ölçer ve yalnızca oranları saklar; soru veya
@@ -97,10 +100,11 @@ belge saklamaz. `--memory` verilirse ajan yeni bir projede bu deneyimi ipucu ola
 ```bash
 uv run rag-dedektifi learn --project projeler/turkish-regulation-rag
 uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/ilk-yardim-asistani \
-  --memory deneyim --shortlist
+  --memory deneyim
 ```
 
-Yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py`,
+Yeni proje eklemek için `projeler/` altında üç küçük dosya yeter (kabul ölçütleri:
+[docs/yontem.md](docs/yontem.md)): `proje.toml`, `veri.py`,
 `arama.py`. **Bağlanan projenin kodu bilgisayarınızda çalışır; yalnızca okuyup güvendiğiniz
 projeleri bağlayın.** Projelerin kodu ve belgeleri bu depoya kopyalanmaz.
 
