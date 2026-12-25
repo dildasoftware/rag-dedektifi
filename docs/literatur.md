@@ -24,7 +24,7 @@ ajan. Bu birleşimin tamamına rastlamadık.
   ([1](https://www.arxiv.org/pdf/2509.21403), [2](https://arxiv.org/abs/2603.24647),
   [3](https://arxiv.org/abs/2607.20468)). Bizim UCB sonucumuz bununla uyumlu.
 - **Ajan sonuçlara gerçekten bakıyor mu?** İlk çalışmada geri bildirim karıştırılınca ajanın
-  başarısı değişmedi. Aynı sınavı uygulayacağız.
+  başarısı değişmedi. Aynı fikirle kendi ajanımızı sınadık: onunki değişti, sonuçları kullanıyor.
 - **Hafıza zarar verebilir.** Yanlış yönlendiren hafıza literatürde tanımlı bir sorun
   ([1](https://arxiv.org/abs/2604.27003), [2](https://arxiv.org/abs/2608.12522)); hedefin kendi
   kaydını dışarıda bırakma yöntemi orada da kullanılıyor.

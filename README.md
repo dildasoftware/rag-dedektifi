@@ -26,6 +26,8 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
   10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
 - Yerel dil modeliyle çalışan ajan bu sorunu buluyor, ama **bütün seçenekleri sırayla deneyen basit
   yöntemi henüz geçemiyor**.
+- Ajan deney sonuçlarını gerçekten kullanıyor: ona yanlış sonuç gösterilince seçimleri kötüleşiyor.
+  Yine de en iyi deney seçici şimdilik dil modeli kullanmayan `ucb-hafiza`.
 
 Tablolar, sınırlar ve yeniden üretme adımları: [docs/sonuclar.md](docs/sonuclar.md)
 

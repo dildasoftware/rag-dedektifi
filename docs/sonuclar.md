@@ -184,6 +184,31 @@ taşındı ve yarış yeni denemelerle (seed 31-33) yinelendi; her hücre 9 koş
 - Bu yarışta hafızada yalnızca iki sistem vardı; Proje C sonradan eklendi. Yeni hafızayla ajan
   henüz ölçülmedi.
 
+## Ajan sonuçlara bakıyor mu?
+
+**Evet, ama verimli kullanamıyor.** Karışık sonuç sınavı ([yontem.md](yontem.md)): hafızasız ajan,
+15 deney, üç proje, seed 41-52, 36 eşli koşu. Puanlar koşu başına ortalama.
+
+| | Gerçek sonuç | Karışık sonuç |
+|---|---:|---:|
+| Kurallı puan (seçtiği deneylerin değeri) | 3,58 | 2,75 |
+| İşe yarayan düzeltmeyi deneyen koşu | 17 / 36 | 1 / 36 |
+
+- **Fark 0,83, %95 aralığı 0,36-1,28.** Aralığın altı 0'ın üstünde: ajan sonuçları kullanıyor. Üstü
+  0,7'yi geçtiği için "zayıf" kararı verilemiyor.
+- **İki turda karar verildi.** İlk 18 koşuda aralık 0,00-1,17 idi; önceden yazılan kural gereği seed
+  eklendi. Sonuca bakıp eklemek aralığı biraz iyimser yapar, ama ikinci tur tek başına da aynı
+  sonucu veriyor (1,06; 0,33-1,72).
+- **UCB'nin farkı daha büyük:** aynı sınavda 1,53 (seed 101-130).
+- Düzeltme satırı önceden ölçüt olarak yazılmamıştı; ek gözlemdir.
+
+Aynı seed'lerde basit yöntemlerin puanı: UCB 4,08, `ucb-hafiza` 4,06, adımlı 3,67. Ajanın kendi
+yazdığı bulgularla puanı 3,08.
+
+**Ajan neden geride?** İlk turdaki 18 koşunun kayıtları okundu: düzeltme denemesini sona bırakıp
+bütçesiz kalıyor, yapılmış deneyi yeniden seçiyor, birlikte kullanılamayan bozulmaları istiyor. Bir
+koşu bu yüzden hiç deney yapamadan bitti.
+
 ## Hafıza ile UCB'yi birleştirmek
 
 `ucb-hafiza`, UCB'nin yalnızca ilk turunu hafızaya göre sıralar. Yapay zekâ kullanmaz. Yöntem 101-130

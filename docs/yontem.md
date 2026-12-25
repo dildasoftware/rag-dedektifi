@@ -198,6 +198,9 @@ koşu. Fark = gerçek kol eksi karışık kol; aralık, proje içinde yeniden ö
 - Aralığın üstü 0,7'nin (UCB etkisinin yarısı) altındaysa: yeterince kullanmıyor.
 - İkisi de doğruysa: kullanıyor ama zayıf. Hiçbiri değilse: karar verilemez, seed eklenir.
 
+İlk tur kararsız kaldı, seed 47-52 eklendi. Sonuç: ajan sonuçları kullanıyor
+([sonuclar.md](sonuclar.md)).
+
 ## Bulguların doğrulanması
 
 Kod her bulguyu ajanın görmediği 5 seed ile, bütçe dışında yeniden ölçer:

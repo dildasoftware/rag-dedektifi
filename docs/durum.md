@@ -8,7 +8,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Dört projenin kelime araması bağlı ve ölçülebiliyor; birinin modelli araması da bağlı.
 - 11 bozulma, dış projelerde 2 düzeltme sınanabiliyor.
 - Ölçülen en iyi deney seçici `ucb-hafiza`. Dil modeli kullanmaz.
-- Dil modelli ajan UCB'nin gerisinde.
+- Dil modelli ajan deney sonuçlarını kullanıyor (karışık sonuç sınavı), ama UCB'nin gerisinde.
 
 ## Kararlar
 
