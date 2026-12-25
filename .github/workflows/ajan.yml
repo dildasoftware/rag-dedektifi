@@ -38,7 +38,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: curl -fsSL https://ollama.com/install.sh | sh
       - run: |
-          curl -s --retry 30 --retry-delay 2 --retry-connrefused localhost:11434/api/version
+          for i in $(seq 60); do curl -s 127.0.0.1:11434/api/version && break; sleep 2; done
           ollama pull "$LLM" 2>/dev/null
       - run: uv sync --locked
       - run: uv run rag-dedektifi connect "$PROJE"
