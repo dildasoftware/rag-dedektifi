@@ -104,7 +104,7 @@ def test_query_fixes_leave_documents_alone(dataset):
         sent("x", "hibrit")
 
 
-@pytest.mark.parametrize("name", ["turkish-regulation-rag", "ilk-yardim-asistani"])
+@pytest.mark.parametrize("name", sorted(p.parent.name for p in REPO.glob("projeler/*/proje.toml")))
 def test_shipped_projects_are_complete(name):
     project = load_project(REPO / "projeler" / name)
     assert len(project.commit) == 40 and project.searches

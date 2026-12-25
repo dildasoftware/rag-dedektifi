@@ -13,3 +13,4 @@ results/
 # Bağlanan dış projeler ve onların verisi: `connect` komutu indirir.
 dis/
 data/turkish-regulation-rag/
+data/bogazici-regulation-assistant/

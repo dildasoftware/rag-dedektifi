@@ -60,9 +60,11 @@ program olarak çalışır. Ona yalnızca soru gönderilir, sıralı parça kiml
   döndürüyorsa öyle ölçülür. Böyle bir parça şans eseri doğru çıkabilir.
 - **Bağlantı doğrulanır.** `turkish-regulation-rag` projesinin kendi yayımladığı BM25 sonucu, 46
   sorunun hepsinde ilk 5 listesiyle birebir aynı çıktı. İlk yardım asistanında köprü ile
-  doğrudan çağrı 42 sorunun hepsinde aynı sonucu verdi.
+  doğrudan çağrı 42 sorunun hepsinde, `bogazici-regulation-assistant` ise yayımlanan sonuçla 26
+  sorunun hepsinde aynı ilk doğru sırayı verdi.
 - **Etiketler projenindir.** Biz onaylamadığımız için `kontrol_edildi` sayılır ve sonuçlar
-  geçicidir. Bölümler projenin kendi geliştirme / kilitli ayrımını izler.
+  geçicidir. Bölümler projenin kendi geliştirme / kilitli ayrımını izler;
+  projede bölüm yoksa her üçüncü soru `test` olur.
 
 ## Metrikler
 

@@ -47,20 +47,22 @@ Sayılar koşu başına ortalama. İlk yardımda 5, Vikipedi'de 3 seed. Ajanın 
 
 ## Dış projelerin gerçek araması
 
-İki projenin **kelime araması** (BM25) ölçüldü. `turkish-regulation-rag` için bu, projenin
+Üç projenin **kelime araması** (BM25) ölçüldü. `turkish-regulation-rag` için bu, projenin
 karşılaştırma amaçlı temel aramasıdır; asıl önerdiği modelli arama değildir. İlk yardım
 asistanında da anlamsal kısım henüz bağlanmadı. Sonuçlar bu yüzden projelerin bütününü anlatmaz.
 
-| Bozulma | turkish-regulation-rag | İlk yardım asistanı |
-|---|---:|---:|
-| Düzgün yazımda bulunan | 36 / 46 | 33 / 42 |
-| Türkçe harfsiz yazım (`ascii`): kayıp | **11** | 3 |
-| Büyük harf: kayıp | 0 | **6** |
-| Mobil yazım (birkaç hata birlikte): kayıp | 16,4 | 11,4 |
+| Bozulma | turkish-regulation-rag | bogazici-regulation-assistant | İlk yardım asistanı |
+|---|---:|---:|---:|
+| Düzgün yazımda bulunan | 36 / 46 | 25 / 26 | 33 / 42 |
+| Türkçe harfsiz yazım (`ascii`): kayıp | **11** | **4** | 3 |
+| Büyük harf: kayıp | 0 | 0 | **6** |
+| Mobil yazım (birkaç hata birlikte): kayıp | 16,4 | 7,8 | 11,4 |
 
-- **Aynı açık her sistemde yok.** Biri büyük harfe, diğeri Türkçe harflerin eksikliğine dayanıksız.
+- **Aynı açık her sistemde yok.** Asistan büyük harfe, iki mevzuat projesi Türkçe harflerin
+  eksikliğine dayanıksız.
 - **İki açığın da sorgu tarafında çalışan düzeltmesi var:** Mevzuat aramasında yazım düzeltme 11
-  kaybın hepsini geri getirdi (1 başka soruyu bozdu; düzgün yazımda 2 kazandırdı, 1 bozdu). İlk
+  kaybın hepsini geri getirdi (1 başka soruyu bozdu; düzgün yazımda 2 kazandırdı, 1 bozdu).
+  Boğaziçi projesinde de aynı düzeltme 4 kaybın 4'ünü, hiçbir soruyu bozmadan geri getirdi. İlk
   yardım asistanında sorguyu küçük harfe çevirmek 6 kaybın hepsini geri getirdi, hiçbir soruyu
   bozmadı.
 - **Büyük harf kaybının nedeni `İ` harfi:** Python'un `lower()` işlevi `İ`yi iki karaktere çeviriyor

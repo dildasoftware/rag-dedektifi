@@ -15,7 +15,7 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 2 | Türkçe varyasyon üretici | Tamam |
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
-| 5a | Başka projelerin gerçek aramasına bağlanma | İlk iki proje bağlandı |
+| 5a | Başka projelerin gerçek aramasına bağlanma | Üç proje bağlandı |
 | 5b | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
 | 6 | Panel ve sonuçlar | |
 
@@ -81,6 +81,7 @@ uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/turkish-regulatio
 | Proje | Konu | Bağlanan arama |
 |---|---|---|
 | [turkish-regulation-rag](https://github.com/SETOsfk/turkish-regulation-rag) (MIT) | KVKK ve bankacılık mevzuatı | `bm25`, `anlamsal`, `son` |
+| [bogazici-regulation-assistant](https://github.com/fzorbozan/bogazici-regulation-assistant) (MIT) | Boğaziçi Üniversitesi yönetmelikleri | `bm25` |
 | [İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim) | İlk yardım ve afet | `bm25` (kelime araması kısmı) |
 
 Yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py`,
