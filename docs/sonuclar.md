@@ -309,6 +309,23 @@ Aralıklar geniş; bu, hafızanın zararlı olduğunu da göstermez.
   üst sınır olan 6'ya dayanıyor. Bu projeler yöntemleri ayırt etmeye az yardım ediyor.
 - Hepsinde kelime araması ölçüldü. Anlamsal aramada başka bir açık öne çıkabilir (büyük harf gibi).
 
+### Aynı sorular, iki arama: açıklar farklı
+
+Üç projenin kendi modelli araması da bağlandı. İkisinin öğrenme ölçümü bitti (5 seed; düzeltme
+sütunu net etki, düzgün yazımda kazanılan ve bozulan sorular dahil):
+
+| | Kelime araması: en büyük kayıp | Modelli arama: büyük harfte kayıp | Küçük harfe çevirmenin net etkisi |
+|---|---|---:|---:|
+| Bir proje, yalnızca anlamsal | `ascii` %16,7 | **%95,5** | %+105 |
+| Bir proje, hibrit | `ascii` %22,2 | %11,1 | %+11 |
+
+- **Anlamsal aramanın en büyük açığı büyük harf çıktı,** kelime aramasınınki Türkçe harflerin
+  eksikliği. Birini sınayan diğerini kaçırır. `e5-small` ölçümü de aynı yöndeydi.
+- Küçük harfe çevirmek, ilk projede düzgün yazılmış soruları da iyileştiriyor; net etki bu yüzden
+  %100'ü aşıyor.
+- Hibrit arama iki açığı da yumuşatıyor ama yok etmiyor.
+- İki sistemden genel sonuç çıkmaz; hafıza ve ajan kuralları en az altı sistemle sınanacak.
+
 ## Türkçe harfleri silmek mi, geri getirmek mi?
 
 Kendi BM25'imiz, dört projenin `kesif` soruları (195 soru; projeler eşit ağırlıkta). Hücreler:

@@ -89,9 +89,9 @@ uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/turkish-regulatio
 | [turkish-regulation-rag](https://github.com/SETOsfk/turkish-regulation-rag) (MIT) | KVKK ve bankacılık mevzuatı | `bm25`, `anlamsal`, `son` |
 | [bogazici-regulation-assistant](https://github.com/fzorbozan/bogazici-regulation-assistant) (MIT) | Boğaziçi Üniversitesi yönetmelikleri | `bm25` |
 | [yerel-rag-asistani](https://github.com/HuseyincanErgin/yerel-rag-asistani) (MIT) | Yazılım ve yapay zekâ notları | `bm25` |
-| [turkish-rag-eval](https://github.com/RizgarOzan/turkish-rag-eval) (MIT, metin CC BY-SA 4.0) | Türkçe Vikipedi | `bm25` |
-| [consultqa](https://github.com/ozlemhakdagli/consultqa) (Apache-2.0) | Yazılım sürüm notları | `bm25` |
-| [telcoai-enterprise-agent](https://github.com/GokceKahraman/telcoai-enterprise-agent) (MIT) | Telekom müşteri desteği (kurgusal) | `kelime` |
+| [turkish-rag-eval](https://github.com/RizgarOzan/turkish-rag-eval) (MIT, metin CC BY-SA 4.0) | Türkçe Vikipedi | `bm25`, `hibrit` |
+| [consultqa](https://github.com/ozlemhakdagli/consultqa) (Apache-2.0) | Yazılım sürüm notları | `bm25`, `hibrit` |
+| [telcoai-enterprise-agent](https://github.com/GokceKahraman/telcoai-enterprise-agent) (MIT) | Telekom müşteri desteği (kurgusal) | `kelime`, `anlamsal` |
 | [İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim) | İlk yardım ve afet | `bm25` (kelime araması kısmı) |
 
 **Deneyim hafızası:** `learn` bir projeyi baştan sona ölçer ve yalnızca oranları saklar; soru veya

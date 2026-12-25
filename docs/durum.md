@@ -5,7 +5,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 ## Şu an (26 Aralık 2026)
 
-- Yedi projenin kelime araması bağlı (altı alan); birinin modelli araması da bağlı.
+- Yedi projenin kelime araması bağlı (altı alan); dördünün modelli araması da bağlı.
 - 11 bozulma, dış projelerde 2 düzeltme sınanabiliyor.
 - Önerilen deney seçici `ucb-hafiza`. Dil modeli kullanmaz.
 - Tek ajan var: kod kısa liste çıkarır, dil modeli seçer. UCB'nin 7 projenin 5'inde önünde, fark
@@ -40,6 +40,10 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 Bağlı projelerin kendi modelli aramalarını da ölçmek. Çoğu gerçek RAG bunu kullanıyor ve açıkları
 farklı: `e5-small` büyük harfte, kelime aramaları Türkçe harflerin eksikliğinde zorlanıyor.
+
+Durum: 4 / 6 sistem bağlı. Üçü yayımlanan ya da projeyle aynı sonucu verdi; `turkish-rag-eval`
+hibritinin parça düzeyindeki yayımlanmış sonucuyla karşılaştırması eksik. Sırada
+`bogazici-regulation-assistant` hibriti ve yeni bir proje var.
 
 Kabul ölçütleri:
 

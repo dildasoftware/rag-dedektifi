@@ -28,6 +28,8 @@ ajan. Bu birleşimin tamamına rastlamadık.
 - **Üretilmiş sorular mutlak puanı şişirebilir,** ama sistemleri birbiriyle karşılaştırmayı daha az
   bozar; yine de insan denetimi önerilir ([makale](https://arxiv.org/abs/2506.10301)). Etiketi olmayan
   projelere soru taslağı yazarken bunu uygulayacağız.
+- **Yayımlanan sonuçla karşılaştırırken belgelerin sürümüne bakılmalı.** Bir projede fark sandığımız
+  şey, raporun eski belgelerle alınmış olmasıydı; aynı sürümde sonuç birebir çıktı.
 - **Çeviri veri setleri yedek seçenek.** Türkçe BEIR setleri makine çevirisidir ve hazır bir RAG
   projesinin aramasını içermez; ancak kendi aramalarımızı sınamaya yarar.
 
