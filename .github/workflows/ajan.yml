@@ -15,6 +15,10 @@ on:
         description: Seed listesi (JSON)
         required: true
         default: "[11, 12, 13]"
+      dusunme:
+        description: Düşünme kapalı ve açık (JSON)
+        required: true
+        default: '["", "--think"]'
 permissions:
   contents: read
 jobs:
@@ -24,7 +28,7 @@ jobs:
       matrix:
         proje: ${{ fromJSON(inputs.projeler) }}
         seed: ${{ fromJSON(inputs.seedler) }}
-        dusunme: ["", "--think"]
+        dusunme: ${{ fromJSON(inputs.dusunme) }}
     runs-on: ubuntu-latest
     timeout-minutes: 200
     env:
@@ -38,11 +42,15 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: curl -fsSL https://ollama.com/install.sh | sh
       - run: |
+          # Bazı makinelerde systemd çalışmaz ve kurulum Ollama'yı başlatamaz.
+          sleep 3
+          curl -s 127.0.0.1:11434/api/version || nohup ollama serve > serve.log 2>&1 &
           for i in $(seq 60); do curl -s 127.0.0.1:11434/api/version && break; sleep 2; done
           ollama pull "$LLM" 2>/dev/null
       - run: uv sync --locked
       - run: uv run rag-dedektifi connect "$PROJE"
       - run: uv run rag-dedektifi agent --llm "$LLM" --project "$PROJE" --seed "$SEED" ${{ matrix.dusunme }}
+      - run: cat results/ajan-*.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
