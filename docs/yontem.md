@@ -107,6 +107,24 @@ Rastgele kategorilerin sonucu seed'e bağlıdır, bu yüzden sonuçlar birden ç
 - **Serbest sorgular:** Ajanın kendi yazdığı metinlerin anlamı denetlenmediği için hata sayılmaz;
   raporda insan onayına ayrılır.
 
+- **İki aşama:** Araştırma aşaması (en çok 25 tur) bitince ajan yalnızca bulgu yazabildiği kısa
+  bir sonuç aşamasına geçer. Üst üste 5 tur yeni bir şey denemezse araştırma erken biter.
+- **Ortamın yaptığı yardım:** O an yapılamayacak işlemler ajana sunulmaz, hiç denenmeyen
+  seçenekler listelenir, takılan modele daha yüksek sıcaklıkla yeniden sorulur. Seçeneklerin
+  sırası seed'e göre karışır. Hangi seçeneğin iyi olduğu hiçbir zaman söylenmez.
+
+## Karşılaştırılan basit yöntemler
+
+Aynı ortam, bütçe ve doğrulama kullanılır; dil modeli yoktur (`baseline` komutu):
+
+- `rastgele`: Rastgele bozulma birleşimleri ve düzeltmeler dener.
+- `sabit`: Bütün bozulmaları tek tek, sonra en kayıplı olanda düzeltmeleri sırayla dener.
+- `ucb`: İyi sonuç veren seçeneğe ağırlık verir, az denenene de şans tanır.
+
+Bunlar bulguyu sabit bir kuralla yazar: eşiği geçen en güçlü 6 deney. **Doğrulanan bulgu**, kaybı
+gerçek olan, gereksiz bozulma içermeyen ve düzeltme öneriyorsa düzeltmesi işe yarayan bulgudur.
+Bir bozulmanın kendisi ve düzeltmesi iki ayrı bulgu sayılır.
+
 ## Bulguların doğrulanması
 
 Kod her bulguyu ajanın görmediği 5 seed ile, bütçe dışında yeniden ölçer:

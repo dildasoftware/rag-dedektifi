@@ -40,7 +40,6 @@ if errorlevel 1 (
   goto son
 )
 
-call :calistir gemma3:4b
 call :calistir gemma4:e4b
 
 echo === BITTI >> "%DURUM%"
@@ -58,7 +57,7 @@ echo ==================================================
 echo Ajan %1 ile calisiyor. En cok 25 tur surer, kapatma.
 echo ==================================================
 echo === %1 basladi %TIME% >> "%DURUM%"
-"%UV%" run rag-dedektifi agent --llm %1 2>> "%DURUM%"
+"%UV%" run rag-dedektifi agent --llm %1 --think 2>> "%DURUM%"
 if errorlevel 1 (
   echo HATA: %1 tamamlanamadi. Ayrinti results\ajan-durumu.txt dosyasinda.
   echo === %1 HATA >> "%DURUM%"

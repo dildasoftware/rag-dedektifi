@@ -5,33 +5,48 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gecici-dusunme
+  group: gecici-bat
   cancel-in-progress: true
 jobs:
-  ajan:
-    runs-on: ubuntu-latest
-    timeout-minutes: 340
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {llm: "gemma4:e4b", args: "--think --seed 11"}
-          - {llm: "gemma4:e4b", args: "--think --seed 12"}
-          - {llm: "gemma4:e4b", args: "--think --seed 13"}
-          - {llm: "gemma4:e4b", args: "--think --seed 14"}
-          - {llm: "gemma4:e4b", args: "--think --seed 15"}
-          - {llm: "gemma4:e4b", args: "--think --dataset data/turkce-rag-eval --seed 11"}
-          - {llm: "gemma4:e4b", args: "--think --dataset data/turkce-rag-eval --seed 12"}
-          - {llm: "gemma4:e4b", args: "--think --dataset data/turkce-rag-eval --seed 13"}
+  windows-bat:
+    runs-on: windows-latest
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: curl -fsSL https://ollama.com/install.sh | sh
-      - run: |
-          (OLLAMA_HOST=127.0.0.1:11434 nohup ollama serve > /tmp/serve.log 2>&1 &)
-          for i in $(seq 30); do curl -s localhost:11434/api/version && break; sleep 2; done
-          ollama pull ${{ matrix.llm }} 2>/dev/null
-      - run: uv sync --extra anlamsal && uv run rag-dedektifi corpus && uv run rag-dedektifi wiki
-      - run: uv run rag-dedektifi agent --llm ${{ matrix.llm }} ${{ matrix.args }}
-      - if: always()
-        run: cat results/ajan-*.md; free -m; ollama ps
+        with:
+          enable-cache: false
+      - name: Klasoru kullanicidaki gibi kur
+        shell: cmd
+        run: |
+          mkdir "%USERPROFILE%\Projeler"
+          git clone -b anlamsal-arama https://github.com/${{ github.repository }} "%USERPROFILE%\Projeler\rag-dedektifi"
+      - name: Ollama
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/ollama/ollama/releases/latest/download/ollama-windows-amd64.zip -OutFile o.zip
+          Expand-Archive o.zip C:\ollama
+          echo "C:\ollama" >> $env:GITHUB_PATH
+      - name: Model ve paketler
+        shell: cmd
+        run: |
+          start /b ollama serve > serve.log 2>&1
+          ping -n 12 127.0.0.1 >nul
+          ollama --version
+          ollama pull gemma3:270m 2>nul
+          ollama cp gemma3:270m gemma3:4b
+          ollama cp gemma3:270m gemma4:e4b
+          cd /d "%USERPROFILE%\Projeler\rag-dedektifi"
+          uv sync --extra anlamsal
+          uv run rag-dedektifi corpus
+          uv run rag-dedektifi evaluate --engine anlamsal
+          copy gecici\RAG-Dedektifi-ajan.bat "%USERPROFILE%\RAG-Dedektifi-ajan.bat"
+          cd /d "%USERPROFILE%"
+          echo ================ BAT
+          call RAG-Dedektifi-ajan.bat < nul
+          echo ================ DURUM
+          cd /d "%USERPROFILE%\Projeler\rag-dedektifi"
+          type results\ajan-durumu.txt
+          dir results
+          chcp 65001
+          for %%f in (results\ajan-*.md) do type "%%f"
+          git status --short

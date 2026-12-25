@@ -14,9 +14,18 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 1 | BM25, metrikler, testler | Tamam |
 | 2 | Türkçe varyasyon üretici | Tamam |
 | 3 | Anlamsal ve hibrit arama | Tamam |
-| 4 | Ajan | Yazıldı ve test edildi; gerçek dil modeliyle henüz ölçülmedi |
-| 5 | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | |
+| 4 | Ajan | Tamam |
+| 5 | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
 | 6 | Panel ve sonuçlar | |
+
+## İlk sonuçlar
+
+- `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
+  10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
+- Yerel dil modeliyle çalışan ajan bu sorunu buluyor, ama **bütün seçenekleri sırayla deneyen basit
+  yöntemi henüz geçemiyor**.
+
+Tablolar, sınırlar ve yeniden üretme adımları: [docs/sonuclar.md](docs/sonuclar.md)
 
 ## Ajan nasıl çalışır?
 
@@ -53,7 +62,8 @@ uv run rag-dedektifi stress --engine hibrit
 Ajan için [Ollama](https://ollama.com) ve yüklü bir model gerekir. Raporu `results/` içine yazar:
 
 ```bash
-uv run rag-dedektifi agent --llm gemma4:e4b
+uv run rag-dedektifi agent --llm gemma4:e4b --think
+uv run rag-dedektifi baseline    # karşılaştırılan basit yöntemler; Ollama gerekmez
 ```
 
 ## Veri
