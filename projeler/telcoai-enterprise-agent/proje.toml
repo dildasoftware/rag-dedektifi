@@ -5,7 +5,9 @@ veri = "data/telcoai-enterprise-agent"
 
 [aramalar]
 # Projenin varsayılan araması: kelime ve ön ek eşleştirme, en düşük puan eşiğiyle.
-kelime = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "presidio-analyzer==2.2.360", "--with", "presidio-anonymizer==2.2.360", "--with", "pydantic-settings==2.10.1", "python", "{proje}/arama.py"]
+kelime = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "presidio-analyzer==2.2.360", "--with", "presidio-anonymizer==2.2.360", "--with", "pydantic-settings==2.10.1", "--with", "numpy==2.5.4", "python", "{proje}/arama.py", "keyword"]
+anlamsal = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "presidio-analyzer==2.2.360", "--with", "presidio-anonymizer==2.2.360", "--with", "pydantic-settings==2.10.1", "--with", "sentence-transformers==6.1.0", "--with", "transformers==5.19.0", "--with", "torch==2.14.1", "python", "{proje}/arama.py", "semantic"]
 
 [turler]
 kelime = "kelime"
+anlamsal = "anlamsal"

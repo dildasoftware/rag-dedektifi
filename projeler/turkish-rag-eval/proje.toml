@@ -5,7 +5,10 @@ veri = "data/turkish-rag-eval"
 
 [aramalar]
 # Projenin arayüzündeki parçalama (bölüm başlıklı) ve kelime araması.
-bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "rank-bm25==0.2.2", "--with", "numpy==2.5.5", "python", "{proje}/arama.py"]
+bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "rank-bm25==0.2.2", "--with", "numpy==2.5.5", "python", "{proje}/arama.py", "bm25"]
+# Aynı arayüzün modelli biçimi: projenin varsayılan modeli + BM25. Ortam projenin sabitlediğidir.
+hibrit = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with-requirements", "requirements.txt", "python", "{proje}/arama.py", "hibrit"]
 
 [turler]
 bm25 = "kelime"
+hibrit = "hibrit"

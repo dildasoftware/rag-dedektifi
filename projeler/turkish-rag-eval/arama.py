@@ -7,11 +7,12 @@ from kopru import calistir  # noqa: E402
 
 sys.path.insert(0, str(Path.cwd() / "src"))
 from turkish_rag_eval.chunking import STRATEGIES  # noqa: E402  (projenin kendi modülleri)
-from turkish_rag_eval.retrieval import SparseRetriever  # noqa: E402
+from turkish_rag_eval.models import DEFAULT_MODEL  # noqa: E402
+from turkish_rag_eval.serve import build  # noqa: E402
 
 makaleler = json.loads(Path("data/raw/corpus.json").read_text(encoding="utf-8"))
 parcalar = [p for makale in makaleler for p in STRATEGIES["hierarchical"](makale)]
-arama = SparseRetriever(parcalar, stem_length=5)
+_, arama = build(parcalar, DEFAULT_MODEL if sys.argv[1] == "hibrit" else None)
 
 
 def ara(soru, limit):

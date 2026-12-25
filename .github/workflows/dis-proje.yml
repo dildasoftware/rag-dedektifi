@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        olcum: [evaluate, stress --repeats 1, baseline --seed 11 --repeats 1]
+        olcum: [evaluate, learn, stress --repeats 1, baseline --seed 11 --repeats 1]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:

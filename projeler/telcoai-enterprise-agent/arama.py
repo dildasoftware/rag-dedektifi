@@ -8,13 +8,8 @@ from kopru import calistir  # noqa: E402
 # isort: split
 from app.config import Settings  # noqa: E402  (projenin kendi modülleri)
 from app.services.knowledge_base import KnowledgeBase  # noqa: E402
-from app.services.retrieval.keyword_retriever import KeywordRetriever  # noqa: E402
+from app.services.retrieval.factory import build_retriever  # noqa: E402
 
-ayar = Settings(_env_file=None)
-arama = KeywordRetriever(
-    KnowledgeBase(Path("data/knowledge_base.json")),
-    min_match_score=ayar.min_match_score,
-    tenant_id=ayar.tenant_id,
-    locale=ayar.locale,
-)
+ayar = Settings(_env_file=None, retrieval_strategy=sys.argv[1])
+arama = build_retriever(ayar, KnowledgeBase(Path("data/knowledge_base.json")))
 calistir(lambda soru, limit: [(s.entry.id, s.score) for s in arama.retrieve(soru, top_k=limit)])

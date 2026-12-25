@@ -4,7 +4,10 @@ commit = "6231072e5ef41bbef636b494a906293793b1d5b4"
 veri = "data/consultqa"
 
 [aramalar]
-bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "rank-bm25==0.2.2", "--with", "numpy==2.5.5", "python", "{proje}/arama.py"]
+bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "rank-bm25==0.2.2", "--with", "numpy==2.5.5", "python", "{proje}/arama.py", "bm25"]
+# Projenin varsayılanı (L2): sabit sürümlü bge-m3 + BM25.
+hibrit = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "rank-bm25==0.2.2", "--with", "numpy==2.4.6", "--with", "scipy==1.17.1", "--with", "sentence-transformers==5.7.0", "--with", "transformers==4.57.6", "--with", "torch==2.14.1", "python", "{proje}/arama.py", "hibrit"]
 
 [turler]
 bm25 = "kelime"
+hibrit = "hibrit"
