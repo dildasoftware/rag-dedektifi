@@ -14,7 +14,7 @@ from functools import partial
 from pathlib import Path
 
 from rag_dedektifi.agent import Step, investigate
-from rag_dedektifi.baselines import POLICIES, rule_findings, stepwise_policy
+from rag_dedektifi.baselines import POLICIES, rule_findings, stepwise_policy, ucb_policy
 from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
 from rag_dedektifi.evaluation import Retriever, evaluate
@@ -135,6 +135,7 @@ def run_baselines(dataset: Dataset, args: argparse.Namespace) -> int:
     policies = dict(POLICIES)
     if memory := load_memory(args.dataset.name, args):
         policies["adimli-hafiza"] = partial(stepwise_policy, memory=memory)
+        policies["ucb-hafiza"] = partial(ucb_policy, memory=memory)
     for policy, explore in policies.items():
         for seed in range(args.seed, args.seed + args.repeats):
             lab = make_lab(dataset, args, build, seed)

@@ -47,14 +47,19 @@ def fixed_policy(lab: Lab, rng: random.Random) -> None:
         return
 
 
-def ucb_policy(lab: Lab, rng: random.Random) -> None:
+def ucb_policy(lab: Lab, rng: random.Random, memory: Memory | None = None) -> None:
     """Üst güven sınırı (UCB1): iyi sonuç verene ağırlık verir, az denenene de şans tanır.
 
     Kollar bozulmalar ve düzeltmelerdir. Bir bozulma, o ana dek en çok kayıp veren uyumlu
     bozulmayla birlikte; bir düzeltme, denenmediği en kayıplı deneyde sınanır.
+
+    Hafıza yalnızca ilk turun sırasını belirler; sonrasında kararı bu sistemin sonuçları verir.
     """
     arms = list(COMPONENTS) + list(lab.allowed_fixes)
     rng.shuffle(arms)
+    if memory:
+        fixes = [arm for arm in arms if arm not in COMPONENTS]
+        arms = memory.order_components([arm for arm in arms if arm in COMPONENTS]) + fixes
     rewards: dict[str, list[float]] = {arm: [] for arm in arms}
     closed: set[str] = set()
     while open_arms := [arm for arm in arms if arm not in closed]:

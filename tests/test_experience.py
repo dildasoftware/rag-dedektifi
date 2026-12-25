@@ -3,7 +3,7 @@ import random
 import pytest
 
 from rag_dedektifi.agent import Run, investigate, reply_schema
-from rag_dedektifi.baselines import stepwise_policy
+from rag_dedektifi.baselines import stepwise_policy, ucb_policy
 from rag_dedektifi.experience import LEARN_SEEDS, Experience, Memory, learn, save
 from rag_dedektifi.lab import VERIFY_SEEDS
 from rag_dedektifi.llm import Reply
@@ -71,6 +71,16 @@ def test_memory_only_changes_the_order_of_the_stepwise_policy(make_lab):
     assert guided.experiments[1].fixes == ("ascii_katlama",)
     tested = [{e.components for e in lab.experiments} for lab in (plain, guided)]
     assert tested[0] == tested[1]
+
+
+def test_memory_only_orders_the_first_round_of_ucb(make_lab):
+    memory = Memory([past("a", losses={"ascii": 0.5, "gundelik": 0.2})])
+    plain, guided = make_lab(budget=1000), make_lab(budget=1000)
+    ucb_policy(plain, random.Random(1))
+    ucb_policy(guided, random.Random(1), memory)
+    first = [e.components for e in guided.experiments[: len(COMPONENTS)]]
+    assert first[:2] == [("ascii",), ("gundelik",)]
+    assert sorted(first) == sorted(e.components for e in plain.experiments[: len(COMPONENTS)])
 
 
 def _states(lab, memory=None):

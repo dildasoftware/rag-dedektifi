@@ -162,6 +162,13 @@ Aynı ortam, bütçe ve doğrulama kullanılır; dil modeli yoktur (`baseline` k
 
 - `adimli`: Bozulmaları rastgele sırayla dener; kayıp görünce hemen düzeltme arar.
 
+- `ucb-hafiza`: UCB'nin ilk turunu, önceki sistemlerde en çok kayıp veren bozulmadan başlatır.
+  Sonraki kararları yine yalnızca bu sistemin sonuçları verir.
+
+`ucb-hafiza` geliştirme seed'lerinde (101-130) birkaç birleşim arasından seçildi. Onay koşusundan
+önce yazılan ölçüt: yeni seed'lerde (201-230, üç proje) UCB'ye göre farkın %95 aralığı 5 deneyde
+0'ın, 15 deneyde -0,25'in üstünde kalmalı.
+
 Bunlar bulguyu sabit bir kuralla yazar: eşiği geçen en güçlü 6 deney. Aynı eşik ajan için de
 geçerlidir: kendi ölçtüğü kaybı önemsiz olan bir deneyi bulgu diye yazamaz. **Doğrulanan bulgu**, kaybı
 gerçek olan, gereksiz bozulma içermeyen ve düzeltme öneriyorsa düzeltmesi işe yarayan bulgudur.
