@@ -56,6 +56,18 @@ _COLLOQUIAL = (
     (re.compile(r" (?=m[ıiuü](?:y[ıiuü]m|s[ıiuü]n)?\b)"), ""),  # sürülür mü → sürülürmü
 )
 
+_VOWEL, _CONSONANT = "aeıioöuü", "bcçdfgğhjklmnprsştvyz"
+_CLOSE_VOWEL = dict(zip(_VOWEL, "ıiıiuüuü", strict=True))
+_SPOKEN = (
+    (re.compile(f"(?<=[{_VOWEL}])ğ(?=[{_VOWEL}])"), ""),  # değer → deer
+    (re.compile(rf"(?<=[{_VOWEL}])([{_CONSONANT}])\1"), r"\1"),  # dikkat → dikat
+    # Çift ünsüzle başlayan alıntı kelimeye ünlü eklenir: program → purogram, tren → tiren
+    (
+        re.compile(rf"^([{_CONSONANT}])(?=[rl]([{_VOWEL}]))", re.IGNORECASE),
+        lambda match: match[1] + _CLOSE_VOWEL[lower_tr(match[2])],
+    ),
+)
+
 Transform = Callable[[str, random.Random], str]
 
 
@@ -146,6 +158,17 @@ def neighbour_key(text: str, rng: random.Random) -> str:
     return _edit_one_word(text, rng, edit)
 
 
+def as_spoken(text: str, rng: random.Random) -> str:
+    """Bir kelimeyi okunduğu gibi yazar; hiçbir kurala uyan kelime yoksa metin değişmez."""
+    options = [
+        text[: word.start()] + pattern.sub(new, word.group(), count=1) + text[word.end() :]
+        for word in _editable_words(text, minimum=4)
+        for pattern, new in _SPOKEN
+        if pattern.search(word.group())
+    ]
+    return rng.choice(options) if options else text
+
+
 def no_punctuation(text: str, rng: random.Random) -> str:
     return _outside_protected(text, lambda part: re.sub(r"[^\w\s]", "", part)).strip()
 
@@ -200,6 +223,7 @@ COMPONENTS: dict[str, tuple[Transform, str]] = {
     "harf_eksik": (deletion, "bir kelimede bir harf unutulur"),
     "harf_yer_degistirme": (transposition, "bir kelimede yan yana iki harf yer değiştirir"),
     "komsu_tus": (neighbour_key, "bir harf yerine klavyedeki komşusuna basılır"),
+    "okundugu_gibi": (as_spoken, "kelime okunduğu gibi yazılır: deer, dikat, purogram"),
     "bosluk_eksik": (missing_space, "iki kelime bitişik yazılır"),
     "gundelik": (colloquial, "napılır, yapıyom, sürülürmü gibi gündelik yazım"),
     "noktalamasiz": (no_punctuation, "noktalama işaretleri yazılmaz"),
@@ -208,6 +232,8 @@ COMPONENTS: dict[str, tuple[Transform, str]] = {
     "kismi_ascii": (ascii_partial, "Türkçe harflerin yaklaşık yarısı ASCII yazılır"),
     "ascii": (ascii_full, "Türkçe harfler hiç kullanılmaz: ş→s, ı→i, ğ→g"),
 }
+# Başka bir kelime oluşturabilen, bu yüzden bilinen kelimelerle karşılaştırılan bozulmalar.
+_MAY_CHANGE_WORD = {"harf_eksik", "harf_yer_degistirme", "komsu_tus", "okundugu_gibi"}
 CONFLICTS = ({"buyuk_harf", "kucuk_harf"}, {"ascii", "kismi_ascii"})
 
 
@@ -247,9 +273,8 @@ def combine(
         for attempt in range(20):
             rng = random.Random(f"{seed}:{query.id}:{name}:{attempt}")
             changed = transform(text, rng)
-            may_change_word = CATEGORIES.get(name, (None, False, False))[2]
             new_words = _plain_words(changed) - _plain_words(text)
-            if not may_change_word or new_words.isdisjoint(vocabulary):
+            if name not in _MAY_CHANGE_WORD or new_words.isdisjoint(vocabulary):
                 text = changed
                 break
     return text

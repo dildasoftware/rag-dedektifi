@@ -9,8 +9,10 @@ from rag_dedektifi.text import tokens_folded, tokens_prefix
 from rag_dedektifi.variations import (
     CATEGORIES,
     NEIGHBOURS,
+    as_spoken,
     ascii_full,
     colloquial,
+    combine,
     deletion,
     make_variations,
     missing_space,
@@ -77,6 +79,27 @@ def test_typos_change_one_word_and_keep_its_first_letter():
         assert sum(a != b for a, b in zip("bağımlılık", typo, strict=True)) == 1
         assert typo[0] == "b"
     assert deletion("su ne mi", random.Random(0)) == "su ne mi"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("değer", {"deer"}),
+        ("Dikkat", {"Dikat"}),
+        ("program", {"purogram"}),
+        ("Tren", {"Tiren"}),
+        ("Kredi kullanımı", {"Kiredi kullanımı", "Kredi kulanımı"}),
+        ("su kanaması https://grup.com/kredi", {"su kanaması https://grup.com/kredi"}),
+        ("bağ ağrısı", {"bağ ağrısı"}),  # ğ ünlüler arasında değilse kalır
+    ],
+)
+def test_words_written_as_spoken(text, expected):
+    assert {as_spoken(text, random.Random(seed)) for seed in range(20)} == expected
+
+
+def test_spoken_form_that_makes_another_known_word_is_skipped():
+    text = combine(query("madde nedir"), ["okundugu_gibi"], {"made", "madde", "nedir"}, seed=1)
+    assert text == "madde nedir"
 
 
 def test_turkish_keyboard_neighbours():

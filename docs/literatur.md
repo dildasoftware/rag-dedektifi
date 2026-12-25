@@ -29,9 +29,12 @@ ajan. Bu birleşimin tamamına rastlamadık.
   ([1](https://arxiv.org/abs/2604.27003), [2](https://arxiv.org/abs/2608.12522)); hedefin kendi
   kaydını dışarıda bırakma yöntemi orada da kullanılıyor.
 - **Türkçe harfleri geri getirmek silmekten iyi olabilir.** Arslan (2016) bunu klasik Türkçe
-  aramada gösterdi
-  ([makale](https://www.sciencedirect.com/science/article/abs/pii/S0306457315001053)); bizdeki
-  `yazim_duzeltme` ve `ascii_katlama` farkı aynı yönde.
+  aramada, kök bulucuyla gösterdi
+  ([makale](https://www.sciencedirect.com/science/article/abs/pii/S0306457315001053)). Sınadık:
+  bizim kök bulucusuz kelime aramamızda silmek en az onun kadar iyi, anlamsal aramada ise zararlı.
 - **Gerçek kullanıcı hataları.** Hepsiburada'nın çalışmasındaki
-  ([2024](https://aclanthology.org/2024.ecnlp-1.7.pdf)) hata türlerinden marka yazımı, yabancı
-  sözcükler ve okunduğu gibi yazma bizde eksik.
+  ([2024](https://aclanthology.org/2024.ecnlp-1.7.pdf)) hata türlerinden okunduğu gibi yazma ve
+  çift ünsüzle başlayan yabancı sözcükler eklendi (`okundugu_gibi`). Araya ünlü ekleme kuralı
+  Ekiyor'un (2009) örneklerine dayanır
+  ([makale](https://tdkbelleten.gov.tr/tam-metin-pdf/838/tur)). Marka yazımı eksik: bağlı
+  projelerin sorularında marka adı neredeyse yok.

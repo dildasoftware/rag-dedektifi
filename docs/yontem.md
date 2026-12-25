@@ -125,12 +125,14 @@ Modeller sabit sürümle yüklenir. Varsayılan `e5-small`; `minilm` karşılaş
 | `harf_eksik`, `harf_yer_degistirme`, `komsu_tus` | yanık → ynık, turnike → turnkie, rehber → rehbsr |
 | `noktalamasiz`, `bosluk_eksik` | 112'yi → 112yi, kırık kol → kırıkkol |
 | `gundelik` | ne yapılır → napılır, yapıyorum → yapıyom |
+| `okundugu_gibi` | değer → deer, dikkat → dikat, program → purogram |
 | `mobil` | gündelik, tek harf hatası, ASCII, noktalamasız ve küçük harf birlikte |
 
 Harf hataları bir kelimenin ilk harfini bozmaz. Komut, adres, dosya yolu, sürüm numarası ve
 rakam içeren kelimeler korunur. Bir harf hatası veri setinde geçen başka bir kelime oluşturursa
 ("kırık" → "kırk") anlam değişmiş olabilir; varyasyon `inceleme` durumuna alınır ve sayılmaz.
-Rastgele kategorilerin sonucu seed'e bağlıdır, bu yüzden sonuçlar birden çok seed ile verilmelidir.
+`okundugu_gibi` yalnızca ajanın deneylerinde ve basit yöntemlerde kullanılır; `stress` ölçümüne
+eklenmedi, çünkü yayımlanmış tablolar onsuz hesaplandı. Rastgele kategorilerin sonucu seed'e bağlıdır, bu yüzden sonuçlar birden çok seed ile verilmelidir.
 
 ## Ajanın deneyleri
 

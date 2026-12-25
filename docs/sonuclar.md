@@ -181,11 +181,70 @@ taşındı ve yarış yeni denemelerle (seed 31-33) yinelendi; her hücre 9 koş
 - **Az denemede hafızalı ajan bütün yöntemlerin önünde.** Fark küçük bir örneğe dayanıyor.
 - **Bol denemede UCB hâlâ önde** ve ajan işe yarayan düzeltmeyi bulmakta belirgin biçimde zayıf.
 - Önceki yarışta 4,0 olan hafızasız ajan bu denemelerde 3,33'e indi: seed'in etkisi büyüktür.
+- Bu yarışta hafızada yalnızca iki sistem vardı; Proje C sonradan eklendi. Yeni hafızayla ajan
+  henüz ölçülmedi.
+
+## Hafıza ile UCB'yi birleştirmek
+
+`ucb-hafiza`, UCB'nin yalnızca ilk turunu hafızaya göre sıralar. Yapay zekâ kullanmaz. Yöntem 101-130
+seed'lerinde seçildi, ölçüt yazıldıktan sonra 201-230 ile sınandı (üç proje, hücre başına 90 koşu,
+hafızada üç başka sistem). Fark, aynı koşudaki UCB'ye göredir; aralık %95.
+
+| Yöntem | 5 deney | 15 deney | 15 deneyde düzeltme bulan |
+|---|---:|---:|---:|
+| **`ucb-hafiza`** | **1,61** (+0,59 ±0,16) | **3,87** (+0,11 ±0,11) | %66 |
+| UCB | 1,02 | 3,76 | %79 |
+| Adımlı | 0,91 (-0,11 ±0,23) | 3,26 (-0,50 ±0,19) | %90 |
+| Adımlı, hafızalı | 0,89 (-0,13 ±0,22) | 3,31 (-0,44 ±0,22) | %78 |
+
+- **Ölçüt karşılandı:** Az denemede belirgin kazanç var, bol denemede kayıp yok.
+- **Her şeyi iyileştirmiyor:** İşe yarayan düzeltme bulan koşular UCB'den az. En çok düzeltmeyi
+  adımlı yöntem buluyor.
+- **Hafızanın adımlı yöntemdeki kazancı kayboldu.** Diğerlerine benzemeyen Proje C hafızaya
+  girince sıra bozuldu. UCB yalnızca ilk turda hafızaya baktığı için bundan daha az etkileniyor.
+- Denenen iki daha karmaşık birleşim (hafızayı sahte gözlem saymak, kayıp görünce hemen düzeltme
+  aramak) bunu geçemedi ve koda alınmadı.
+
+## Türkçe harfleri silmek mi, geri getirmek mi?
+
+Kendi BM25'imiz, dört projenin `kesif` soruları (195 soru; projeler eşit ağırlıkta). Hücreler:
+doğru parçanın ilk 5'te olma oranı. "Silmek" sorguyu ve belgeleri ASCII yapar; "geri getirmek"
+yalnızca sorgudaki kelimeyi belgelerdeki yazımına çevirir.
+
+| Kelimeler | Yöntem | Düzgün | Yarısı ASCII | Tamamı ASCII |
+|---|---|---:|---:|---:|
+| Tam kelime | hiçbiri | %74,9 | %67,8 | %62,3 |
+| Tam kelime | silmek | %74,9 | %74,9 | %74,9 |
+| Tam kelime | geri getirmek | %74,9 | %74,9 | %74,9 |
+| İlk 5 harf | hiçbiri | %86,3 | %80,1 | %75,8 |
+| İlk 5 harf | silmek | **%86,8** | **%86,8** | **%86,8** |
+| İlk 5 harf | geri getirmek | %86,3 | %83,9 | %82,3 |
+
+- **Kelime aramasında silmek hiçbir projede geride kalmadı.** Arslan (2016) kök bulan aramada geri
+  getirmeyi daha iyi bulmuştu. Bizde gerçek bir kök bulucu yok, ilk 5 harf ona yalnızca benziyor;
+  iki sonuç çelişmiyor ama onunki burada tekrarlanmadı.
+- **Anlamsal aramada silmek zararlı:** Yukarıdaki `e5-small` ölçümünde düzgün sorular bozuldu.
+- **Dış projede silmek seçenek değil:** Belgelerin dizinine dokunamadığımız için orada geri
+  getirmek (`yazim_duzeltme`) kullanılır.
+
+## Okunduğu gibi yazma
+
+Yeni bozulma `okundugu_gibi` (değer → deer, dikkat → dikat, program → purogram), 5 seed ortalaması:
+
+| Sistem | Kayıp | `yazim_duzeltme` net etkisi |
+|---|---:|---:|
+| Proje C | %22,2 | %+20 |
+| İlk yardım asistanı | %10,9 | %-2 |
+| Proje B | %6,4 | %+6 |
+| Proje A | %2,8 | ölçülmedi |
+
+Soruların %37-50'sinde uyan bir kelime var; kayıplar bütün sorulara oranlandı. Yukarıdaki yarışlar
+bu bozulma eklenmeden önce yapıldı, yeni koşularla doğrudan karşılaştırılamaz.
 
 ## Bu sonuçların sınırları
 
 - Koşu sayısı az; yöntemler arasındaki küçük farklar kesin değildir.
-- Aday uzayı küçük (10 bozulma, 4 düzeltme). Sırayla denemek bu yüzden güçlü; ajanın üstünlüğü
+- Aday uzayı küçük (yarışlarda 10 bozulma, 4 düzeltme). Sırayla denemek bu yüzden güçlü; ajanın üstünlüğü
   varsa daha büyük bir uzayda ortaya çıkabilir. Bu henüz sınanmadı.
 - Puan, "bu düzeltme zarar veriyor" gibi doğru ama olumsuz bulguları ödüllendirmiyor.
 - Vikipedi'de seed 14 ve 15 yalnızca basit yöntemlerde çalıştırıldı ve tabloya alınmadı.

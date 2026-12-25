@@ -118,7 +118,8 @@ uv run rag-dedektifi evaluate --engine anlamsal --dataset data/turkce-rag-eval
 Acil durumda 112'yi arayın.**
 
 Hata tanımı ve ölçüm kuralları: [docs/yontem.md](docs/yontem.md) ·
-Benzer çalışmalar: [docs/literatur.md](docs/literatur.md)
+Benzer çalışmalar: [docs/literatur.md](docs/literatur.md) ·
+Durum ve kararlar: [docs/durum.md](docs/durum.md)
 
 ## Lisans
 
