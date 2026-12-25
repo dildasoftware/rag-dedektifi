@@ -169,7 +169,7 @@ def yaz(kaynak, hedef):
     assert main(["evaluate", "--project", str(folder)]) == 0
     assert "ornek / dis-kelime / kesif: 1 soru" in capsys.readouterr().out
     assert main(["baseline", "--project", str(folder), "--repeats", "1"]) == 0
-    report = (tmp_path / "results" / "basit-ornek-dis-kelime.json").read_text(encoding="utf-8")
+    report = (tmp_path / "results" / "basit-ornek-dis-kelime-b15.json").read_text(encoding="utf-8")
     assert "buyuk_harf (düzeltme: kucuk_harfe_cevir): DOĞRULANDI" in report
     assert main(["learn", "--project", str(folder)]) == 0
     assert (tmp_path / "deneyim" / "ornek-dis-kelime.json").exists()

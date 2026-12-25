@@ -67,6 +67,18 @@ program olarak çalışır. Ona yalnızca soru gönderilir, sıralı parça kiml
   geçicidir. Bölümler projenin kendi geliştirme / kilitli ayrımını izler;
   projede bölüm yoksa her üçüncü soru `test` olur.
 
+### Bir proje ne zaman kabul edilir?
+
+Ölçümden önce yazılan ölçütler. Hepsi sağlanmayan proje bağlanmaz:
+
+1. **Lisans** kullanıma izin veriyor; belgeler ve sorular bizim depomuza kopyalanmıyor.
+2. **Kodu okundu**, sabit commit ile, anahtar veya ücretli servis istemeden çalışıyor.
+3. **Kendi araması** var ve Türkçe belgelerde, etiketli Türkçe sorularla ölçülebiliyor.
+4. **Yeterince soru:** `kesif` bölümünde düzgün yazımda bulunan en az 20 soru.
+5. **Şans payı düşük:** ilk 5'e rastgele parça koymak soruların en çok %15'ini bulurdu. Bu da en
+   az 34 parça demektir.
+6. **Köprü doğru:** yayımlanan sıralamayla ya da doğrudan çağrıyla bütün sorularda aynı sonuç.
+
 ## Deneyim hafızası
 
 `learn` komutu bir sistemi araştırma bütçesi dışında, baştan sona ölçer: her bozulmanın tek başına
@@ -146,14 +158,6 @@ eklenmedi, çünkü yayımlanmış tablolar onsuz hesaplandı. Rastgele kategori
   deneneceğini seçmek ajanın işidir.
 - **Düzeltmeler:** Düzelttiği sorular kadar bozduğu sorular da sayılır. Yazım düzeltmenin sözlüğü
   yalnızca dokümanlardan kurulur, sorulara bakmaz.
-- **Serbest sorgular:** Ajanın kendi yazdığı metinlerin anlamı denetlenmediği için hata sayılmaz;
-  raporda insan onayına ayrılır.
-
-- **İki aşama:** Araştırma aşaması (en çok 25 tur) bitince ajan yalnızca bulgu yazabildiği kısa
-  bir sonuç aşamasına geçer. Üst üste 5 tur yeni bir şey denemezse araştırma erken biter.
-- **Ortamın yaptığı yardım:** O an yapılamayacak işlemler ajana sunulmaz, hiç denenmeyen
-  seçenekler listelenir, takılan modele daha yüksek sıcaklıkla yeniden sorulur. Seçeneklerin
-  sırası seed'e göre karışır. Hangi seçeneğin iyi olduğu hiçbir zaman söylenmez.
 
 ## Karşılaştırılan basit yöntemler
 
@@ -178,9 +182,10 @@ geçerlidir: kendi ölçtüğü kaybı önemsiz olan bir deneyi bulgu diye yazam
 gerçek olan, gereksiz bozulma içermeyen ve düzeltme öneriyorsa düzeltmesi işe yarayan bulgudur.
 Bir bozulmanın kendisi ve düzeltmesi iki ayrı bulgu sayılır.
 
-## Listeli ajan
+## Ajan
 
-Deney seçimini kod ile dil modeli paylaşır (`agent --shortlist`):
+Deney seçimini kod ile dil modeli paylaşır (`agent` komutu). 26 Aralık 2026'ya kadar buna
+"listeli ajan" deniyordu; deneyleri serbestçe yazan eski ajan kaldırıldı (son sürümü `e8d0d94`):
 
 1. Planlayıcı (`ucb-hafiza` ile aynı kural) kısa bir liste çıkarır: en yüksek puanlı 3 bozulma ve
    denenebilen bütün düzeltmeler. Yapılmış, bütçeye sığmayan ya da birlikte kullanılamayan deney
@@ -211,6 +216,30 @@ farkın %95 aralığı 0'ın üstündeyse 15 deneyde seçimi dil modeli yapar, d
 Aynı seed'lerin ilk altısında (61-66) eski ajan da hafızalı ve hafızasız koşulur. Hafıza artık üç
 başka sistemden geldiği için "Deneyim hafızası" bölümündeki ölçüt yeniden uygulanır; karşılanmazsa
 hafıza eski ajanda varsayılan olmaktan çıkar.
+
+## Projeler genelinde karşılaştırma
+
+Buraya kadarki aralıklar yalnızca ölçülen projeler için geçerlidir. Seed eklemek bir projeyi daha
+iyi ölçer, ama başka bir projede ne olacağını söylemez. Bu yüzden genel sonuçlarda **gözlem birimi
+projedir** (`compare` komutu): her projede iki yöntemin ortalama farkı alınır ve farklar kesin
+Wilcoxon işaretli sıra testiyle sınanır (Demšar 2006).
+
+Testin verebileceği en küçük p değeri proje sayısına bağlıdır:
+
+| Proje | 3 | 5 | 6 | 7 | 8 | 10 |
+|---|---:|---:|---:|---:|---:|---:|
+| En küçük p (iki yönlü) | 0,250 | 0,063 | 0,031 | 0,016 | 0,008 | 0,002 |
+
+Üç projeyle, sonuç ne olursa olsun, 0,05'in altına inilemez. En az altı proje gerekir.
+
+**Koşudan önce yazılan kurallar** (yedi proje; bu projelerde daha önce kullanılmamış seed'ler):
+
+- **Hafıza:** `ucb-hafiza` ile `ucb`, seed 401-430. Bütçelerin (5 ve 15 deney) birinde ortalama
+  fark artı ve p < 0,05, diğerinde ortalama fark en az -0,1 ise hafıza önerilir.
+- **Dil modeli:** `ajan-hafiza` ile `ucb`, seed 401-408, 15 deney. Ortalama fark artı ve p < 0,05
+  ise bol bütçede seçimi dil modeli yapar.
+- Projelerin ikisi aynı alandan ve hepsinde kelime araması ölçülüyor; sonuç anlamsal aramaya
+  genellenemez.
 
 ## Karışık sonuç sınavı
 

@@ -1,177 +1,135 @@
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 
 import pytest
 
-from rag_dedektifi.agent import Run, investigate, reply_schema, system_message
+from rag_dedektifi.agent import investigate
+from rag_dedektifi.baselines import rule_findings
 from rag_dedektifi.cli import main
+from rag_dedektifi.experience import Experience, Memory
+from rag_dedektifi.lab import LabError, ShuffledLab
 from rag_dedektifi.llm import CONTEXT_TOKENS, LLMError, Ollama, Reply
 from rag_dedektifi.report import to_json, to_markdown
-from rag_dedektifi.variations import COMPONENTS
+from rag_dedektifi.variations import COMPONENTS, CONFLICTS
 
 
-def act(tool, **fields):
-    return {"hipotez": "h", "gerekce": "g", "islem": {"arac": tool, **fields}}
+class Chooser:
+    """Seçimini `pick` ile yapan sahte model; gördüğü listeleri saklar."""
 
-
-class Script:
-    """Kararları önceden yazılmış sahte model. Gördüğü durumları saklar."""
-
-    def __init__(self, *replies):
-        self.replies = list(replies)
-        self.states = []
-        self.tools = []
+    def __init__(self, pick=lambda options: 1):
+        self.pick = pick
+        self.lists = []
         self.temperatures = []
-        self.finding_choices = []
 
     def __call__(self, system, state, schema, temperature):
-        self.states.append(state)
+        section = state.split("SEÇENEKLER\n")[1].split("\n\n")[0]
+        options = [line for line in section.splitlines() if line[0].isdigit()]
+        assert schema["properties"]["secim"]["enum"] == list(range(1, len(options) + 1))
+        self.lists.append(options)
         self.temperatures.append(temperature)
-        finding = [c["properties"] for c in schema["properties"]["islem"]["anyOf"]]
-        numbers = [p["deney_no"]["enum"] for p in finding if p["arac"]["enum"] == ["bulgu_yaz"]]
-        self.finding_choices.append(numbers[0] if numbers else [])
-        choices = schema["properties"]["islem"]["anyOf"]
-        self.tools.append([choice["properties"]["arac"]["enum"][0] for choice in choices])
-        reply = self.replies.pop(0)
-        if isinstance(reply, Exception):
-            raise reply
-        return reply if isinstance(reply, Reply) else Reply(json.dumps(reply))
+        choice = self.pick(options)
+        if isinstance(choice, Exception):
+            raise choice
+        if isinstance(choice, Reply):
+            return choice
+        return Reply(json.dumps({"hipotez": "h", "gerekce": "g", "secim": choice}))
 
 
-def test_agent_sees_results_and_verified_findings_are_reported(make_lab):
+@pytest.mark.parametrize("budget", [5, 40, 200])
+def test_every_option_is_new_possible_and_affordable(make_lab, budget):
+    lab = make_lab(budget=budget)
+    run = investigate(lab, Chooser(len))
+    assert run.stop_reason == "yapılabilecek deney kalmadı" and all(s.valid for s in run.steps)
+    keys = [(e.components, e.fixes) for e in lab.experiments]
+    assert len(keys) == len(set(keys)) == len(run.steps)
+    assert not any(pair <= set(components) for components, _ in keys for pair in CONFLICTS)
+    assert lab.spent <= budget
+    assert run.findings == rule_findings(lab)
+
+
+def test_report_shows_choices_and_verified_findings(make_lab):
     lab = make_lab()
-    script = Script(
-        act("bozulma_dene", bozulmalar=["ascii"]),
-        act("hatalara_bak", deney_no=1),
-        act("duzeltme_dene", bozulmalar=["ascii"], duzeltmeler=["yazim_duzeltme"]),
-        act("ara", soru_id="s1", metin="yanık soğutma"),
-        act("bulgu_yaz", deney_no=2, aciklama="Kayıp %99 azaldı"),
-        act("bitir"),
-    )
-    run = investigate(lab, script)
-    assert run.stop_reason == "ajan bitirdi" and len(run.steps) == 6
-    assert "#1 ascii → 4 sorudan" in script.states[1]
-    assert "düzgün yazımda kazanılan 0, bozulan 0" in script.states[3]
-    assert run.free_texts == [("s1", "yanık soğutma", 1)]
-
-    verdicts = [lab.verify(f) for f in run.findings]
+    run = investigate(lab, Chooser())
+    verdicts = [lab.verify(finding) for finding in run.findings]
     details = {"veri_seti": "v", "arama": "deneme", "llm": {"model": "sahte"}, "seed": 1}
     report = to_markdown(lab, run, verdicts, details)
-    assert "Ajanın yorumu (denetlenmedi): Kayıp %99 azaldı" in report
-    assert "## İnsan onayı bekleyen sorgular" in report
     saved = json.loads(to_json(lab, run, verdicts, details))
-    assert saved["harcanan_arama"] == lab.spent == 14
-    assert saved["bulgular"][0]["sonuc"] in report
+    assert saved["harcanan_arama"] == lab.spent and len(saved["adimlar"]) == len(run.steps)
+    assert saved["bulgular"] and all(f["sonuc"] in report for f in saved["bulgular"])
 
 
-def test_finding_without_an_experiment_is_refused(make_lab):
-    finding = act("bulgu_yaz", deney_no=1, aciklama="uydurma")
-    experiment = act("bozulma_dene", bozulmalar=["ascii"])
-    invented = act("bulgu_yaz", deney_no=7, aciklama="uydurma")
-    script = Script(finding, experiment, invented, act("bitir"), act("bitir"))
-    run = investigate(make_lab(), script)
-    assert run.findings == []
-    assert "bu aşamada yapılamaz: bulgu_yaz" in run.steps[0].result
-    assert "deney bulunamadı: 7" in run.steps[2].result
-    assert "henüz bulgu yazmadın" in run.steps[3].result
-    assert run.stop_reason == "ajan bitirdi"
+def test_only_allowed_fixes_are_offered(make_lab):
+    model = Chooser()
+    investigate(make_lab(fixes={"yazim_duzeltme": "sorguyu düzeltir"}), model)
+    assert not any("hibrit" in text for options in model.lists for text in options)
 
 
-def test_invalid_replies_are_explained_and_eventually_stop_the_run(make_lab):
-    script = Script(
-        Reply("{bozuk"),
-        act("bozulma_dene"),  # alanı eksik
-        act("bozulma_dene", bozulmalar=["ascii"]),  # geçerli cevap sayacı sıfırlar
-        Reply("{}", truncated=True),
-        act("roket_firlat"),
+def test_the_choice_of_the_model_is_what_runs(make_lab):
+    def prefer_fix(options):
+        return next((i for i, text in enumerate(options, 1) if "düzeltme:" in text), 1)
+
+    lab = make_lab(budget=60)
+    run = investigate(lab, Chooser(prefer_fix))
+    assert not lab.experiments[0].fixes and lab.experiments[1].fixes
+    for step, experiment in zip(run.steps, lab.experiments, strict=True):
+        assert step.action["bozulmalar"] == list(experiment.components)
+        assert step.action["duzeltmeler"] == list(experiment.fixes)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        Reply("json değil"),
         Reply("[]"),
-        act("bitir"),  # sonuç aşaması
-        act("bitir"),
-    )
-    run = investigate(make_lab(), script)
-    assert [step.valid for step in run.steps] == [
-        False,
-        False,
-        True,
-        False,
-        False,
-        False,
-        True,
-        True,
-    ]
-    assert "JSON biçiminde değil" in script.states[1]
-    assert "yarıda kesildi" in script.states[4]
-    assert run.stop_reason == "üst üste 3 geçersiz cevap; sonuç aşaması: ajan bitirdi"
+        Reply('{"hipotez": "h", "gerekce": "g"}'),
+        Reply('{"hipotez": "h", "gerekce": "g", "secim": 99}'),
+        Reply('{"hipotez": "h", "gerekce": "g", "secim": true}'),
+        Reply('{"hipotez": "h", "gerekce": "g", "secim": 1}', truncated=True),
+    ],
+)
+def test_invalid_replies_fall_back_to_the_planner(make_lab, bad):
+    lab = make_lab(budget=12)
+    model = Chooser(lambda options: bad)
+    run = investigate(lab, model)
+    assert model.temperatures[:2] == [0.0, 0.8]
+    assert [s.valid for s in run.steps[:3]] == [False, False, True]
+    assert run.steps[2].action["siradaki_yeri"] == 1 and "planlayıcı" in run.steps[2].reason
+    assert lab.experiments and not run.failed
 
 
-def test_step_limit_and_repeat_notice(make_lab):
-    same = act("bozulma_dene", bozulmalar=["ascii"])
-    finding = act("bulgu_yaz", deney_no=1, aciklama="a")
-    script = Script(same, same, act("bozulma_dene", bozulmalar=["buyuk_harf"]), finding, finding)
-    script.replies += [act("bulgu_yaz", deney_no=2, aciklama="b"), act("bitir")]
-    run = investigate(make_lab(), script, max_steps=3)
-    assert run.stop_reason == "tur sınırı doldu; sonuç aşaması: ajan bitirdi"
-    assert script.finding_choices[4] == [2]  # yazılmış bulgu bir daha sunulmaz
-    assert run.steps[1].result.startswith("Bu deney daha önce yapıldı")
-    # Takılan modele aynı cevabı vermesin diye bir sonraki turda farklı sıcaklık verilir.
-    assert script.temperatures == [0, 0, 0.8, 0, 0, 0.8, 0]
-    # Sonuç aşamasında deney yapılamaz; araştırma tur sınırına takılsa da bulgu yazılabilir.
-    assert script.tools[3] == ["bulgu_yaz", "bitir"]
-    assert "ARAŞTIRMA AŞAMASI BİTTİ" in script.states[3]
-    assert "bu bulguyu zaten yazdın" in run.steps[4].result
-    assert len(run.findings) == 2
-
-
-def test_untried_corruptions_are_listed_and_order_depends_on_the_seed(make_lab, dataset):
-    script = Script(act("bozulma_dene", bozulmalar=["ascii"]), act("bitir"), act("bitir"))
+def test_lost_model_keeps_the_work_done_so_far(make_lab):
     lab = make_lab()
-    investigate(lab, script)
-    before, after = (
-        s.split("HİÇ DENENMEYEN BOZULMALAR\n")[1].split("\n")[0].split(", ")
-        for s in script.states[:2]
-    )
-    assert set(before) == set(COMPONENTS) and set(before) - set(after) == {"ascii"}
-    lab.seed = 2
-    assert system_message(lab) != system_message(make_lab())
+    replies = iter([1, 1, LLMError("bağlantı koptu")])
+    run = investigate(lab, Chooser(lambda options: next(replies)))
+    assert run.failed and "bağlantı koptu" in run.stop_reason and len(lab.experiments) == 2
 
 
-def test_only_possible_actions_are_offered(make_lab):
-    script = Script(
-        act("bozulma_dene", bozulmalar=["ascii"]),
-        act("bulgu_yaz", deney_no=1, aciklama="a"),
-        act("bitir"),
-    )
-    investigate(make_lab(budget=4), script)  # bütçe tek deneye yeter
-    assert script.tools[0] == ["bozulma_dene", "duzeltme_dene"]
-    assert script.tools[1] == ["hatalara_bak", "bulgu_yaz", "bitir"]
+def test_memory_notes_appear_only_for_untried_options(make_lab):
+    past = Experience("baska", "bm25", "kelime", 40, dict.fromkeys(COMPONENTS, 0.2), {})
+    model = Chooser()
+    investigate(make_lab(), model, memory=Memory([past]))
+    assert all("önceki 1 sistemin 1" in text for text in model.lists[0])
+    pairs = [t for options in model.lists for t in options if " + " in t and "|" not in t]
+    assert pairs and not any("önceki" in text for text in pairs)
 
 
-def test_work_is_kept_when_the_model_crashes(make_lab):
+def test_shuffled_results_also_reach_the_list(make_lab):
+    lab = make_lab(ShuffledLab, budget=60)
+    run = investigate(lab, Chooser())
+    assert run.findings == rule_findings(lab) and len(lab.measured) == len(run.steps)
+
+
+def test_cost_matches_what_the_budget_loses(make_lab):
     lab = make_lab()
-    finding = act("bulgu_yaz", deney_no=1, aciklama="a")
-    script = Script(act("bozulma_dene", bozulmalar=["ascii"]), finding, LLMError("bellek yetmedi"))
-    run = investigate(lab, script)
-    assert run.failed and run.stop_reason == "model hatası: bellek yetmedi"
-    assert len(run.steps) == 2 and len(run.findings) == 1
-
-
-def test_agent_that_goes_in_circles_is_stopped(make_lab):
-    lab = make_lab()
-    first = act("bozulma_dene", bozulmalar=["ascii", "buyuk_harf"])
-    again = act("bozulma_dene", bozulmalar=["buyuk_harf", "ascii"])  # aynı deney, başka sıra
-    look = act("hatalara_bak", deney_no=1)
-    impossible = act("hatalara_bak", deney_no=9)
-    stop = act("bitir")
-    run = investigate(lab, Script(first, look, again, look, impossible, again, look, stop, stop))
-    assert run.stop_reason.startswith("5 tur boyunca yeni bir şey denemedi; sonuç aşaması")
-    assert len(run.steps) == 9
-
-
-def test_prompt_and_schema_offer_only_allowed_fixes(make_lab):
-    lab = make_lab(fixes={"yazim_duzeltme": "sorguyu düzeltir"})
-    assert "hibrit" not in system_message(lab)
-    assert "hibrit" not in json.dumps(reply_schema(lab, Run()))
+    for components, fixes in ((["ascii"], []), (["ascii"], ["yazim_duzeltme"]), (["ascii"], [])):
+        cost, before = lab.cost(components, fixes), lab.spent
+        lab.run(components, fixes)
+        assert lab.spent - before == cost
+    assert not lab.is_open(["ascii"]) and not lab.is_open(["ascii", "kismi_ascii"])
+    with pytest.raises(LabError):
+        lab.cost(["yok"])
 
 
 @pytest.fixture
@@ -229,11 +187,8 @@ def test_prompt_that_does_not_fit_is_an_error(fake_ollama):
 
 def test_agent_command_end_to_end(fake_ollama, dataset, tmp_path, monkeypatch, capsys):
     url, replies, requests = fake_ollama
-    replies += [
-        act("bozulma_dene", bozulmalar=["ascii"]),
-        act("bulgu_yaz", deney_no=1, aciklama="ş ğ ı"),
-        act("bitir"),
-    ]
+    answer = {"hipotez": "ş ğ ı", "gerekce": "g", "secim": 1}
+    replies += [answer] * 50
     rows = {
         "corpus": [
             {"_id": p.id, "title": p.title, "text": p.text} for p in dataset.corpus.values()
@@ -255,23 +210,29 @@ def test_agent_command_end_to_end(fake_ollama, dataset, tmp_path, monkeypatch, c
     monkeypatch.chdir(tmp_path)
     command = ["agent", "--llm", "sahte:1b", "--engine", "bm25", "--analyzer", "basit"]
     command += ["--ollama-url", url]
-    assert main([*command, "--dataset", "veri"]) == 0
+    command += ["--dataset", "veri", "--experiments", "3"]
+    assert main(command) == 0
 
     # Dosya adında Windows'un kabul etmediği ":" yok.
-    report = tmp_path / "results" / "ajan-veri-bm25-basit-sahte-1b-seed1.md"
-    assert "ş ğ ı" in report.read_text(encoding="utf-8")
+    report = tmp_path / "results" / "ajan-veri-bm25-basit-sahte-1b-b3-seed1.md"
+    text = report.read_text(encoding="utf-8")
+    assert "ş ğ ı" in text and "yapılabilecek deney kalmadı" in text
     saved = json.loads(report.with_suffix(".json").read_text(encoding="utf-8"))
     assert saved["llm"] == {"model": "sahte:1b", "digest": "abc", "ollama": "1.2.3"}
+    assert saved["deneyler"] and saved["harcanan_arama"] <= 12
     assert requests[0]["think"] is False and requests[0]["options"]["temperature"] == 0
     assert "t1" not in json.dumps(requests)  # test bölümü ajana hiç gösterilmez
-    assert main([*command, "--dataset", "veri", "--seed", "2"]) == 1
+
+    del replies[1:]  # model ikinci soruda çöker: rapor yazılır ama koşu karşılaştırmaya girmez
+    assert main([*command, "--seed", "2"]) == 1
     assert "model hatası" in capsys.readouterr().out
     assert report.with_name(report.name.replace("seed1", "seed2")).exists()
-
-    replies += [{"hipotez": "ü", "gerekce": "g", "secim": 1}] * 50
-    assert main([*command, "--dataset", "veri", "--shortlist", "--experiments", "3"]) == 0
-    listed = report.with_name(report.name.replace("-seed1", "-liste-seed1"))
-    assert "yapılabilecek deney kalmadı" in listed.read_text(encoding="utf-8")
-    saved = json.loads(listed.with_suffix(".json").read_text(encoding="utf-8"))
-    assert saved["listeli"] and saved["deneyler"] and saved["harcanan_arama"] <= 12
-    assert "t1" not in json.dumps(requests)
+    assert (
+        main(["baseline", *command[3:7], *command[9:], "--methods", "ucb", "--repeats", "2"]) == 0
+    )
+    rows = [
+        json.loads(line) for line in Path("results/kosular.jsonl").read_text("utf-8").splitlines()
+    ]
+    assert [(r["yontem"], r["seed"]) for r in rows] == [("ajan", 1), ("ucb", 1), ("ucb", 2)]
+    assert main(["compare", "ajan", "ucb"]) == 0
+    assert "3 deney: ajan - ucb" in capsys.readouterr().out

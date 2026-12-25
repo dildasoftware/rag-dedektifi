@@ -12,6 +12,7 @@ from collections.abc import Callable, Collection, Mapping
 from contextlib import ExitStack
 from functools import partial
 from pathlib import Path
+from statistics import mean
 
 from rag_dedektifi.agent import Step, investigate
 from rag_dedektifi.baselines import (
@@ -22,15 +23,15 @@ from rag_dedektifi.baselines import (
     ucb_policy,
 )
 from rag_dedektifi.bm25 import BM25
+from rag_dedektifi.compare import RUNS, compare, load_scores, record_run, signed_rank_p
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
 from rag_dedektifi.evaluation import Retriever, evaluate
 from rag_dedektifi.experience import Memory, learn, save
 from rag_dedektifi.external import ExternalError
 from rag_dedektifi.first_aid import fetch_source, write_corpus
 from rag_dedektifi.fixes import FIXES, QUERY_FIXES, with_fixes, with_query_fixes
-from rag_dedektifi.guided import investigate_from_list
 from rag_dedektifi.hybrid import HybridSearch
-from rag_dedektifi.lab import Lab, ShuffledLab
+from rag_dedektifi.lab import Lab, ShuffledLab, Verdict
 from rag_dedektifi.llm import LLMError, Ollama
 from rag_dedektifi.projects import ProjectError, connect, load_project, open_search
 from rag_dedektifi.report import score, to_json, to_markdown, verdict_name, verdict_text
@@ -121,6 +122,42 @@ def load_memory(dataset_name: str, args: argparse.Namespace) -> Memory | None:
     return memory
 
 
+def save_run(
+    args: argparse.Namespace, search: str, method: str, seed: int, lab: Lab, verdicts: list[Verdict]
+) -> None:
+    """Koşunun puanını karşılaştırma için kaydeder ve ekrana yazar."""
+    row = {
+        "veri_seti": args.dataset.name,
+        "arama": search,
+        "deneyler": args.experiments,
+        "yontem": method + "-karisik" * args.shuffled,
+        "seed": seed,
+        **score(verdicts),
+        "harcanan_arama": lab.spent,
+    }
+    record_run(row)
+    print(f"Koşu: {json.dumps(row, ensure_ascii=False)}", flush=True)
+
+
+def run_compare(args: argparse.Namespace) -> int:
+    """Kaydedilmiş koşularda iki yöntemi, proje başına bir gözlemle karşılaştırır."""
+    scores = load_scores(args.runs)
+    for budget in sorted({experiments for experiments, _, _ in scores}):
+        differences = compare(scores, args.first, args.second, budget)
+        if not differences:
+            continue
+        print(f"{budget} deney: {args.first} - {args.second}")
+        for system, difference in differences.items():
+            print(f"  {system:45} {difference:+.2f}")
+        values = list(differences.values())
+        wins, losses = sum(d > 0 for d in values), sum(d < 0 for d in values)
+        print(
+            f"  ortalama {mean(values):+.2f}; {wins} projede önde, {losses} projede geride; "
+            f"p = {signed_rank_p(values):.3f}"
+        )
+    return 0
+
+
 def run_learn(dataset: Dataset, args: argparse.Namespace) -> int:
     """Bir sistemi baştan sona ölçüp deneyim hafızasına ekler."""
     name, build = engine_builder(args)
@@ -144,20 +181,24 @@ def run_baselines(dataset: Dataset, args: argparse.Namespace) -> int:
         policies["adimli-hafiza"] = partial(stepwise_policy, memory=memory)
         policies["ucb-hafiza"] = partial(ucb_policy, memory=memory)
         policies["liste-rastgele"] = partial(shortlist_policy, memory=memory)
+    if args.methods:
+        if unknown := set(args.methods) - policies.keys():
+            print(f"HATA bilinmeyen yöntem: {', '.join(sorted(unknown))}", file=sys.stderr)
+            return 1
+        policies = {method: policies[method] for method in args.methods}
     for policy, explore in policies.items():
         for seed in range(args.seed, args.seed + args.repeats):
             lab = make_lab(dataset, args, build, seed)
             explore(lab, random.Random(seed))
             findings = rule_findings(lab)
             verdicts = [lab.verify(finding) for finding in findings]
-            row = {"yontem": policy, "seed": seed, **score(verdicts), "arama": lab.spent}
-            row["bulgular"] = [
+            save_run(args, name, policy, seed, lab, verdicts)
+            texts = [
                 verdict_name(f) + ": " + verdict_text(f, v)
                 for f, v in zip(findings, verdicts, strict=True)
             ]
-            rows.append(row)
-            print(json.dumps({k: v for k, v in row.items() if k != "bulgular"}), flush=True)
-    output = Path("results") / f"basit-{args.dataset.name}-{name}.json"
+            rows.append({"yontem": policy, "seed": seed, "bulgular": texts})
+    output = Path("results") / f"basit-{args.dataset.name}-{name}-b{args.experiments}.json"
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Ayrıntı: {output}")
@@ -182,10 +223,7 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         print(f"  İşlem: {action}\n  Sonuç: {step.result}", flush=True)
 
     memory = load_memory(args.dataset.name, args)
-    if args.shortlist:
-        run = investigate_from_list(lab, llm, on_step=show, memory=memory)
-    else:
-        run = investigate(lab, llm, args.steps, on_step=show, memory=memory)
+    run = investigate(lab, llm, on_step=show, memory=memory)
     print(f"\nDurdu: {run.stop_reason}. Bulgular yeni denemelerle sınanıyor...", flush=True)
     verdicts = [lab.verify(finding) for finding in run.findings]
     details = {
@@ -195,14 +233,13 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         "seed": args.seed,
         "dusunme": args.think,
         "karisik_sonuc": args.shuffled,
-        "listeli": args.shortlist,
         "hafiza": [f"{e.dataset}/{e.search}" for e in memory.experiences] if memory else [],
     }
     safe_model = re.sub(r"[^\w.-]+", "-", args.llm)  # Windows dosya adında ":" olamaz.
     output = (
         Path("results") / f"ajan-{args.dataset.name}-{name}-{safe_model}{'-think' * args.think}"
         f"{'-hafiza' * bool(args.memory)}{'-karisik' * args.shuffled}"
-        f"{'-liste' * args.shortlist}-seed{args.seed}"
+        f"-b{args.experiments}-seed{args.seed}"
     )
     output.parent.mkdir(exist_ok=True)
     for suffix, text in (
@@ -212,9 +249,8 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         output.with_name(output.name + suffix).write_text(text, encoding="utf-8")
     for finding, verdict in zip(run.findings, verdicts, strict=True):
         print(f"- {' + '.join(finding.components)}: {verdict_text(finding, verdict)}")
-    print(f"Puan: {json.dumps(score(verdicts))}")
-    # Yalnızca deney seçimini ölçer: bulguları ajan değil, basit yöntemlerin kuralı yazar.
-    print(f"Kurallı puan: {json.dumps(score([lab.verify(f) for f in rule_findings(lab)]))}")
+    if not run.failed:  # yarıda kalan koşu karşılaştırmaya girmez
+        save_run(args, name, f"ajan{'-hafiza' * bool(memory)}", args.seed, lab, verdicts)
     print(f"Rapor: {output}.md")
     return int(run.failed)
 
@@ -252,12 +288,13 @@ def main(argv: list[str] | None = None) -> int:
     detective.add_argument("--llm", required=True, help="Ollama modeli, örneğin gemma4:e4b")
     detective.add_argument("--think", action="store_true", help="modelin düşünme modunu açar")
     detective.add_argument("--ollama-url", default="http://127.0.0.1:11434")
-    detective.add_argument("--steps", type=int, default=25, help="en çok tur sayısı")
-    detective.add_argument(
-        "--shortlist", action="store_true", help="planlayıcının kısa listesinden seçtirir"
-    )
     simple = commands.add_parser("baseline", help="rastgele, sabit ve UCB yöntemlerini çalıştırır")
     simple.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")
+    simple.add_argument("--methods", nargs="+", help="yalnızca bu yöntemler, örneğin: ucb adimli")
+    versus = commands.add_parser("compare", help="kaydedilmiş koşularda iki yöntemi karşılaştırır")
+    versus.add_argument("first")
+    versus.add_argument("second")
+    versus.add_argument("--runs", type=Path, nargs="+", default=[RUNS], help="koşu dosyaları")
     for command in (detective, simple):
         command.add_argument("--seed", type=int, default=1)
         command.add_argument(
@@ -305,6 +342,8 @@ def run(args: argparse.Namespace) -> int:
         args.dataset = args.project.dataset
         if args.command != "connect":
             args.search = args.search or next(iter(args.project.searches))
+    if args.command == "compare":
+        return run_compare(args)
     if args.command == "connect":
         connect(args.project)
 

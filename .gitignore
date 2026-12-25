@@ -7,13 +7,11 @@ dist/
 *.db
 # Kaynak kurumların metinleri: yeniden dağıtmıyoruz, `corpus` komutu üretir.
 data/*/corpus.jsonl
-# İkinci veri seti: `wiki` komutu indirir (CC BY-SA 4.0).
-data/turkce-rag-eval/
+# Yalnızca kendi sorularımız depoya girer; başka veri setleri `wiki` ve `connect` ile indirilir.
+data/*/
+!data/ilk-yardim/
 results/
 # Bağlanan dış projeler ve onların verisi: `connect` komutu indirir.
 dis/
 # Deneyim hafızası: `learn` komutu ölçer.
 deneyim/
-data/turkish-regulation-rag/
-data/bogazici-regulation-assistant/
-data/yerel-rag-asistani/

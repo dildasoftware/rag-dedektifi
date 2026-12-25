@@ -64,7 +64,6 @@ def to_json(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> str:
             for f, v in zip(run.findings, verdicts, strict=True)
         ],
         "deneyler": [asdict(e) for e in lab.measured],
-        "onay_bekleyen_sorgular": run.free_texts,
         "adimlar": [asdict(s) for s in run.steps],
     }
     return json.dumps(content, ensure_ascii=False, indent=2)
@@ -100,8 +99,6 @@ def to_markdown(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> s
         if len(finding.components) > 1:
             shares = ", ".join(f"{c} {g:+.1f}" for c, g in verdict.contributions.items())
             lines += [f"Çıkarıldığında azalan kayıp: {shares}", ""]
-        if finding.explanation:
-            lines += [f"Ajanın yorumu (denetlenmedi): {finding.explanation}", ""]
     lines += [
         "## Deneyler",
         "",
@@ -125,12 +122,4 @@ def to_markdown(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> s
             "- Sonuç: " + step.result.replace("\n", "; "),
             "",
         ]
-    if run.free_texts:
-        lines += ["## İnsan onayı bekleyen sorgular", ""]
-        lines += [
-            "Ajanın serbest yazdığı bu metinlerin anlamı denetlenmedi; hata sayılmadılar.",
-            "",
-        ]
-        lines += [f"- {i} (sıra {rank or '10+'}): {text}" for i, text, rank in run.free_texts]
-        lines.append("")
     return "\n".join(lines)

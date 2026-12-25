@@ -10,7 +10,7 @@ on:
       projeler:
         description: projeler/ altındaki klasör adları (JSON listesi)
         required: true
-        default: '["turkish-regulation-rag", "bogazici-regulation-assistant", "ilk-yardim-asistani"]'
+        default: '["turkish-regulation-rag", "bogazici-regulation-assistant", "ilk-yardim-asistani", "yerel-rag-asistani", "turkish-rag-eval", "consultqa", "telcoai-enterprise-agent"]'
       seedler:
         description: Seed listesi (JSON)
         required: true
@@ -22,7 +22,7 @@ on:
       kollar:
         description: Karşılaştırılan ajan seçenekleri (JSON), örneğin hafızasız ve hafızalı
         required: true
-        default: '["--memory deneyim --shortlist"]'
+        default: '["--memory deneyim"]'
       deneyler:
         description: Bütçe, kaç tam deneye yetecek arama (JSON)
         required: true
@@ -64,7 +64,7 @@ jobs:
         run: |
           for p in projeler/*/; do
             uv run rag-dedektifi connect "$p"
-            uv run rag-dedektifi learn --project "$p" --search bm25
+            uv run rag-dedektifi learn --project "$p"
           done
       - run: >-
           uv run rag-dedektifi agent --llm "$LLM" --project "$PROJE" --seed "$SEED"

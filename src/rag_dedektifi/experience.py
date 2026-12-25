@@ -34,11 +34,11 @@ def learn(lab: Lab, dataset: str, search: str, kind: str) -> Experience:
     total = len(lab.found)
     losses, fixes = {}, {}
     for component in COMPONENTS:
-        loss = lab.verify(Finding((component,), (), ""), LEARN_SEEDS).loss / total
+        loss = lab.verify(Finding((component,), ()), LEARN_SEEDS).loss / total
         losses[component] = round(loss, 4)
         if loss >= MIN_EFFECT:
             effects = {
-                fix: lab.verify(Finding((component,), (fix,), ""), LEARN_SEEDS).fix.net / total
+                fix: lab.verify(Finding((component,), (fix,)), LEARN_SEEDS).fix.net / total
                 for fix in lab.allowed_fixes
             }
             fixes[component] = {fix: round(net, 4) for fix, net in effects.items()}

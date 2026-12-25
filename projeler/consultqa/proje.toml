@@ -1,0 +1,10 @@
+# Yazılım sürüm notları. Lisans: Apache-2.0. Sorular şablonla üretilmiş; bölümler projenindir.
+kaynak = "https://github.com/ozlemhakdagli/consultqa"
+commit = "6231072e5ef41bbef636b494a906293793b1d5b4"
+veri = "data/consultqa"
+
+[aramalar]
+bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "rank-bm25==0.2.2", "--with", "numpy==2.5.5", "python", "{proje}/arama.py"]
+
+[turler]
+bm25 = "kelime"

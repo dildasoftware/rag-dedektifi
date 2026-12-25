@@ -51,7 +51,7 @@ def test_fix_that_rescues_a_clean_miss_gets_credit(dataset):
 
     lab = Lab(dataset, build, "kesif", seed=1)
     assert lab.run(["buyuk_harf"], ["yazim_duzeltme"]).clean_gained == ("s5",)
-    verdict = lab.verify(Finding(("buyuk_harf",), ("yazim_duzeltme",), ""), seeds=[5])
+    verdict = lab.verify(Finding(("buyuk_harf",), ("yazim_duzeltme",)), seeds=[5])
     assert verdict.fix == FixEffect(recovered=0, newly_lost=0, clean_gained=1, clean_lost=0)
     assert verdict.fix_works
 
@@ -85,29 +85,11 @@ def test_disallowed_fix_is_unknown(make_lab):
         make_lab(fixes={"yazim_duzeltme": "sorguyu düzeltir"}).run(["ascii"], ["hibrit"])
 
 
-def test_free_text_costs_one_search_and_checks_the_query(make_lab):
-    lab = make_lab()
-    assert lab.try_text("s1", "yanık bölge") == 1
-    assert lab.spent == 1
-    for query_id, text in (("s5", "deprem"), ("t1", "yanık"), ("s1", " "), ("s1", "a" * 201)):
-        with pytest.raises(LabError):
-            lab.try_text(query_id, text)
-    assert lab.spent == 1
-
-
-def test_examples_show_the_corrupted_text(make_lab):
-    lab = make_lab()
-    experiment = lab.run(["ascii", "bosluk_eksik"])
-    assert {row[0] for row in lab.examples(1)} == set(experiment.lost)
-    with pytest.raises(LabError, match="deney bulunamadı"):
-        lab.examples(2)
-
-
 def test_verification_is_free_and_leaves_no_experiment_behind(make_lab):
     lab = make_lab()
     lab.run(["noktalamasiz"])
     spent = lab.spent
-    verdict = lab.verify(Finding(("noktalamasiz",), (), ""), seeds=[7, 8])
+    verdict = lab.verify(Finding(("noktalamasiz",), ()), seeds=[7, 8])
     assert verdict.loss == 0 and not verdict.is_real
     assert lab.spent == spent and len(lab.experiments) == 1
 
@@ -123,7 +105,7 @@ def test_verdict_thresholds():
 
 def test_verification_searches_do_not_make_later_experiments_free(make_lab):
     lab = make_lab()
-    lab.verify(Finding(("ascii",), (), ""), seeds=[1])
+    lab.verify(Finding(("ascii",), ()), seeds=[1])
     lab.run(["ascii"])
     assert lab.spent == 4
 
@@ -152,10 +134,3 @@ def test_shuffled_names_never_keep_their_own_result(make_lab):
     assert {frozenset(swap[n] for n in pair) for pair in CONFLICTS} == set(
         map(frozenset, CONFLICTS)
     )
-
-
-def test_shuffled_examples_do_not_reveal_the_swap(make_lab):
-    lab = make_lab(ShuffledLab)
-    name = next(n for n in COMPONENTS if lab.run([n]).lost)
-    number = lab.find([name], []).number
-    assert all(rank is None or rank > 5 for _, _, rank in lab.examples(number))

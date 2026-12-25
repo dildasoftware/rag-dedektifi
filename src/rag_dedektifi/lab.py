@@ -59,8 +59,7 @@ class Experiment:
 @dataclass(frozen=True)
 class Finding:
     components: tuple[str, ...]
-    fixes: tuple[str, ...]
-    explanation: str
+    fixes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -230,12 +229,6 @@ class Lab:
         tried = {name for e in self.experiments for name in e.fixes}
         return [name for name in self.allowed_fixes if name not in tried]
 
-    @property
-    def untried(self) -> list[str]:
-        """Hiçbir deneyde kullanılmamış bozulmalar."""
-        tried = {name for e in self.experiments for name in e.components}
-        return [name for name in COMPONENTS if name not in tried]
-
     def _names(
         self, components: Collection[str], fixes: Collection[str]
     ) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -267,25 +260,6 @@ class Lab:
         experiment = self._measure(*self._names(components, fixes), self.seed, charge=True)
         self.experiments.append(experiment)
         return experiment
-
-    def examples(self, number: int, limit: int = 8) -> list[tuple[str, str, int | None]]:
-        """Bir deneyde kaybedilen soruların (kimlik, bozuk metin, sıra) örnekleri."""
-        experiment = self.get(number)
-        rows = []
-        for query in self.found:
-            if query.id in experiment.lost:
-                text = combine(query, experiment.components, self._vocabulary, self.seed)
-                rows.append((query.id, text, self._rank(experiment.fixes, query.id, text)))
-        return rows[:limit]
-
-    def try_text(self, query_id: str, text: str) -> int | None:
-        """Serbest metinle tek arama. Anlamı denetlenmediği için hata sayılmaz."""
-        if query_id not in {q.id for q in self.found}:
-            raise LabError(f"soru bulunamadı veya temiz hali zaten kayıp: {query_id}")
-        if not text.strip() or len(text) > 200:
-            raise LabError("metin 1-200 karakter olmalı")
-        self._charge([((), query_id, text)])
-        return self._rank((), query_id, text)
 
     def verify(self, finding: Finding, seeds: Sequence[int] = VERIFY_SEEDS) -> Verdict:
         """Bulguyu yeni seed'lerle, bütçe dışında ölçer ve her bozulmanın payını ayırır."""
@@ -355,15 +329,3 @@ class ShuffledLab(Lab):
         self._real.append(real)
         self.experiments.append(replace(shown, components=real.components, fixes=real.fixes))
         return self.experiments[-1]
-
-    def examples(self, number: int, limit: int = 8) -> list[tuple[str, str, int | None]]:
-        """Metin seçilen deneyden, sıra ise gösterilen sonucun geldiği deneydendir."""
-        experiment = self.get(number)
-        components, fixes = self._source(experiment)
-        rows = []
-        for query in self.found:
-            if query.id in experiment.lost:
-                text = combine(query, experiment.components, self._vocabulary, self.seed)
-                source = combine(query, components, self._vocabulary, self.seed)
-                rows.append((query.id, text, self._rank(fixes, query.id, source)))
-        return rows[:limit]

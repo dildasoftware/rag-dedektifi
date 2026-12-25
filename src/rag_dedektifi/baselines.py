@@ -91,4 +91,4 @@ def rule_findings(lab: Lab) -> list[Finding]:
 
     chosen = [e for e in lab.measured if e.is_notable]
     chosen.sort(key=lambda e: (-effect(e), len(e.components), e.number))
-    return [Finding(e.components, e.fixes, "") for e in chosen[:MAX_FINDINGS]]
+    return [Finding(e.components, e.fixes) for e in chosen[:MAX_FINDINGS]]

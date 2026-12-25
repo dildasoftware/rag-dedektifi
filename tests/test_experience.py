@@ -2,11 +2,9 @@ import random
 
 import pytest
 
-from rag_dedektifi.agent import Run, investigate, reply_schema
 from rag_dedektifi.baselines import stepwise_policy, ucb_policy
 from rag_dedektifi.experience import LEARN_SEEDS, Experience, Memory, learn, save
 from rag_dedektifi.lab import VERIFY_SEEDS
-from rag_dedektifi.llm import Reply
 from rag_dedektifi.variations import COMPONENTS
 
 
@@ -81,60 +79,6 @@ def test_memory_only_orders_the_first_round_of_ucb(make_lab):
     first = [e.components for e in guided.experiments[: len(COMPONENTS)]]
     assert first[:2] == [("ascii",), ("gundelik",)]
     assert sorted(first) == sorted(e.components for e in plain.experiments[: len(COMPONENTS)])
-
-
-def _states(lab, memory=None):
-    """Ajan sırayla ascii'yi dener, düzeltir ve bitirir; her turda ona gösterilen metni verir."""
-    actions = [
-        '{"arac":"bozulma_dene","bozulmalar":["ascii"]}',
-        '{"arac":"duzeltme_dene","bozulmalar":["ascii"],"duzeltmeler":["yazim_duzeltme"]}',
-        '{"arac":"bitir"}',
-        '{"arac":"bitir"}',
-    ]
-    seen = []
-
-    def ask(system, state, schema, temperature):
-        seen.append(system + state)
-        return Reply(f'{{"hipotez":"h","gerekce":"g","islem":{actions[len(seen) - 1]}}}')
-
-    investigate(lab, ask, memory=memory)
-    return seen
-
-
-def test_experience_disappears_once_an_option_is_tried(make_lab):
-    fixes = {"ascii": {"yazim_duzeltme": 0.3}}
-    states = _states(make_lab(), Memory([past("gizli-ad", losses={"ascii": 0.3}, fixes=fixes)]))
-    note, fix_note = "- ascii: önceki 1 sistemin 1", "- yazim_duzeltme: önceki sistemlerde işe"
-    assert [note in s for s in states[:3]] == [True, False, False]
-    assert [fix_note in s for s in states[:3]] == [True, True, False]
-    assert "kanıt değildir" in states[0] and not any("gizli-ad" in s for s in states)
-
-
-def test_without_experience_the_agent_sees_exactly_the_same_text(make_lab):
-    assert _states(make_lab()) == _states(make_lab(), Memory([]))
-
-
-def test_losses_too_small_to_matter_cannot_become_findings(make_lab):
-    lab = make_lab()
-    lab.run(["noktalamasiz"])
-    tools = [
-        choice["properties"]["arac"]["enum"][0]
-        for choice in reply_schema(lab, Run())["properties"]["islem"]["anyOf"]
-    ]
-    assert "bulgu_yaz" not in tools
-    lab.run(["ascii"])
-    schema = reply_schema(lab, Run())["properties"]["islem"]["anyOf"]
-    write = next(
-        c["properties"] for c in schema if c["properties"]["arac"]["enum"] == ["bulgu_yaz"]
-    )
-    assert write["deney_no"]["enum"] == [2]
-    forced = (
-        '{"hipotez":"h","gerekce":"g","islem":{"arac":"bulgu_yaz","deney_no":1,"aciklama":"x"}}'
-    )
-    quit_now = '{"hipotez":"h","gerekce":"g","islem":{"arac":"bitir"}}'
-    replies = iter([forced, quit_now, quit_now])
-    run = investigate(lab, lambda *_: Reply(next(replies)))
-    assert not run.findings and "bulgu sayılacak kadar" in run.steps[0].result
 
 
 @pytest.mark.parametrize("budget", [5, 9])
