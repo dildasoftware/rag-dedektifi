@@ -95,7 +95,7 @@ eklenmeden önce:
 
 | Yöntem | Doğrulanan bulgu | İşe yarayan düzeltme bulan |
 |---|---:|---:|
-| UCB | 3,9 | 8 / 9 |
+| UCB | 4,0 | 8 / 9 |
 | Sabit sıra | 3,0 | 5 / 9 |
 | Ajan (`gemma4:e4b`, düşünme kapalı) | 1,4 | 2 / 9 |
 | Rastgele | 1,0 | 1 / 9 |
