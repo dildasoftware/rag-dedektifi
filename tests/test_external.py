@@ -180,3 +180,10 @@ def yaz(kaynak, hedef):
     output = capsys.readouterr().out
     assert "kullanılabilir deneyim yok" in output  # kendi veri setinin deneyimi sayılmaz
     assert "adimli-hafiza" in output
+
+    monkeypatch.setattr(
+        "rag_dedektifi.cli.run_agent", lambda dataset, args: print(args.memory) or 0
+    )
+    agent = ["agent", "--llm", "x", "--project", str(folder)]
+    assert main(agent) == 0 and main([*agent, "--no-memory"]) == 0
+    assert capsys.readouterr().out.split() == ["deneyim", "None"]

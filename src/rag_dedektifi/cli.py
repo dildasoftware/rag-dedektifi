@@ -34,6 +34,7 @@ from rag_dedektifi.wiki_eval import write_wiki_dataset
 DEFAULT_DATASET = Path("data/ilk-yardim")
 WIKI_DATASET = Path("data/turkce-rag-eval")
 ENGINES = ("bm25", "anlamsal", "hibrit")
+MEMORY = Path("deneyim")
 MODEL_NAMES = ("minilm", "e5-small")
 
 
@@ -234,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     detective.add_argument("--think", action="store_true", help="modelin düşünme modunu açar")
     detective.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     detective.add_argument("--steps", type=int, default=25, help="en çok tur sayısı")
+    detective.add_argument("--no-memory", action="store_true", help="hafızasız çalıştırır")
     simple = commands.add_parser("baseline", help="rastgele, sabit ve UCB yöntemlerini çalıştırır")
     simple.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")
     for command in (detective, simple):
@@ -243,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
             "--experiments", type=int, default=15, help="bütçe: kaç tam deneye yetecek arama"
         )
     study = commands.add_parser("learn", help="bir sistemi ölçüp deneyim hafızasına ekler")
-    study.add_argument("--memory", type=Path, default=Path("deneyim"))
+    study.add_argument("--memory", type=Path, default=MEMORY)
     study.set_defaults(experiments=0)  # öğrenme bütçe harcamaz
     for command, engine in (
         (measure, "bm25"),
@@ -276,6 +278,9 @@ def run(args: argparse.Namespace) -> int:
     if getattr(args, "project", None):
         args.project = load_project(args.project)
         args.dataset = args.project.dataset
+        # Bağlı projelerde ajan, ölçülmüş deneyim varsa onu kullanır (docs/yontem.md).
+        if args.command == "agent" and not args.memory and not args.no_memory:
+            args.memory = MEMORY if MEMORY.is_dir() else None
         if args.command != "connect":
             args.search = args.search or next(iter(args.project.searches))
     if args.command == "connect":

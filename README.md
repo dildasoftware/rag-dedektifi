@@ -16,7 +16,7 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
 | 5a | Başka projelerin gerçek aramasına bağlanma | Dört proje bağlandı |
-| 5b | Deneyim hafızası | Yazıldı; basit yöntemde faydalı, ajana sunuluşu düzeltilecek |
+| 5b | Deneyim hafızası | Az denemede faydalı; bağlı projelerde varsayılan |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
 | 6 | Panel ve sonuçlar | |
 
@@ -87,11 +87,11 @@ uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/turkish-regulatio
 | [İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim) | İlk yardım ve afet | `bm25` (kelime araması kısmı) |
 
 **Deneyim hafızası:** `learn` bir projeyi baştan sona ölçer ve yalnızca oranları saklar; soru veya
-belge saklamaz. Ajan yeni bir projede bu deneyimi ipucu olarak kullanabilir:
+belge saklamaz. Ajan yeni bir projede bu deneyimi ipucu olarak kullanır (`--no-memory` ile kapatılır):
 
 ```bash
 uv run rag-dedektifi learn --project projeler/turkish-regulation-rag
-uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/ilk-yardim-asistani --memory deneyim
+uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/ilk-yardim-asistani
 ```
 
 Yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py`,
@@ -117,7 +117,8 @@ uv run rag-dedektifi evaluate --engine anlamsal --dataset data/turkce-rag-eval
 **Bu proje aramayı ölçer, tıbbi doğruluğu değil. İlk yardım rehberi olarak kullanmayın.
 Acil durumda 112'yi arayın.**
 
-Hata tanımı ve ölçüm kuralları: [docs/yontem.md](docs/yontem.md)
+Hata tanımı ve ölçüm kuralları: [docs/yontem.md](docs/yontem.md) ·
+Benzer çalışmalar: [docs/literatur.md](docs/literatur.md)
 
 ## Lisans
 

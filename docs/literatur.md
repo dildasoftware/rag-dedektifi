@@ -1,0 +1,37 @@
+# Benzer çalışmalar (25 Aralık 2026 taraması)
+
+Tarama web, arXiv ve GitHub aramalarıyla yapıldı; sistematik derleme değildir. "Rastlamadık",
+"yoktur" anlamına gelmez.
+
+| Çalışma | Ne yapıyor? | Bizden farkı |
+|---|---|---|
+| [Agentic AutoRAG](https://arxiv.org/abs/2610.08452) (2026) | LLM ajanı RAG ayarlarını deneyerek seçer; hatayı arama ya da üretim diye ayırır | Kendi bileşenlerinden sistem kurar; hazır sistemi ve yazım hatasını sınamaz |
+| [autoretrieval](https://github.com/daly2211/autoretrieval) | Ajan arama kodunu değiştirir, puanı artıran değişikliği tutar | Hata türü aramaz; ayrı test bölümünden söz etmez |
+| [RAGProbe](https://arxiv.org/abs/2409.19019) (2024) | Belgelerden soru üretip açık kaynak RAG'leri kırar | Sabit senaryolar; ajan ve düzeltme yok |
+| [RARE](https://arxiv.org/abs/2506.00789) (2025) | Soru ve belge bozulmalarına dayanıklılık ölçütü | Ölçüm seti; neden araştırmaz |
+| [Sorgu düzeyinde dayanıklılık](https://arxiv.org/abs/2507.06956) (2025) | Yazım hatasının arama ve üretime etkisi | Sabit deney düzeni |
+| [Giskard](https://github.com/Giskard-AI/giskard-oss) | Ajan ve RAG uygulamalarını tarayan açık kaynak araç | Genel amaçlı |
+| [turkish-rag-benchmark](https://github.com/meryemsakin/turkish-rag-benchmark) | Türkçe bozulma türleri olan ölçüm seti | Gerçek sonuç yayımlanmamış; ajan yok |
+
+**Konumumuz:** hazır bir Türkçe RAG'in gerçek aramasına dışarıdan bağlanan, yazım bozulmalarını
+kontrollü deneylerle ayıran, sorgu tarafında düzeltme sınayan ve bulgusunu bağımsız doğrulayan
+ajan. Bu birleşimin tamamına rastlamadık.
+
+## Tasarımımıza etkileri
+
+- **Basit yöntemi mutlaka karşılaştır.** Sabit seçenek uzayında klasik yöntemlerin LLM ajanlarını
+  geçtiği birden çok çalışmada görüldü
+  ([1](https://www.arxiv.org/pdf/2509.21403), [2](https://arxiv.org/abs/2603.24647),
+  [3](https://arxiv.org/abs/2607.20468)). Bizim UCB sonucumuz bununla uyumlu.
+- **Ajan sonuçlara gerçekten bakıyor mu?** İlk çalışmada geri bildirim karıştırılınca ajanın
+  başarısı değişmedi. Aynı sınavı uygulayacağız.
+- **Hafıza zarar verebilir.** Yanlış yönlendiren hafıza literatürde tanımlı bir sorun
+  ([1](https://arxiv.org/abs/2604.27003), [2](https://arxiv.org/abs/2608.12522)); hedefin kendi
+  kaydını dışarıda bırakma yöntemi orada da kullanılıyor.
+- **Türkçe harfleri geri getirmek silmekten iyi olabilir.** Arslan (2016) bunu klasik Türkçe
+  aramada gösterdi
+  ([makale](https://www.sciencedirect.com/science/article/abs/pii/S0306457315001053)); bizdeki
+  `yazim_duzeltme` ve `ascii_katlama` farkı aynı yönde.
+- **Gerçek kullanıcı hataları.** Hepsiburada'nın çalışmasındaki
+  ([2024](https://aclanthology.org/2024.ecnlp-1.7.pdf)) hata türlerinden marka yazımı, yabancı
+  sözcükler ve okunduğu gibi yazma bizde eksik.

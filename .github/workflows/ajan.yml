@@ -22,7 +22,7 @@ on:
       hafiza:
         description: Deneyim hafızası kapalı ve açık (JSON)
         required: true
-        default: '["", "--memory deneyim"]'
+        default: '["--no-memory", "--memory deneyim"]'
       deneyler:
         description: Bütçe, kaç tam deneye yetecek arama (JSON)
         required: true
@@ -60,7 +60,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run rag-dedektifi connect "$PROJE"
       # Hedefin kendi deneyimi de ölçülür ama yüklenirken elenir (Memory.load).
-      - if: matrix.hafiza != ''
+      - if: matrix.hafiza != '--no-memory'
         run: |
           for p in projeler/*/; do
             uv run rag-dedektifi connect "$p"

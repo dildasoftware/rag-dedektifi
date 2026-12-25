@@ -163,6 +163,25 @@ Hücreler: koşu başına doğrulanan bulgu; parantezde işe yarayan düzeltme b
 - Hafıza aynı bilgiyle basit yönteme zarar vermedi; sorun bilginin kendisinden çok ajana sunuluş
   biçiminde görünüyor.
 
+### Notlar denenince kaybolunca
+
+İlk hafıza sunumu ajanı aynı deneye takıyordu. Notlar yalnızca denenmemiş seçeneklerin yanına
+taşındı ve yarış yeni denemelerle (seed 31-33) yinelendi; her hücre 9 koşu:
+
+| Yöntem | 5 deneylik bütçe | 15 deneylik bütçe |
+|---|---:|---:|
+| Ajan, hafızasız | 1,33 (0/9) | 3,33 (2/9) |
+| Ajan, hafızalı | **2,11** (0/9) | 3,33 (2/9) |
+| UCB | 1,44 (0/9) | **3,89** (7/9) |
+| Adımlı, hafızasız | 1,22 (2/9) | 3,56 (8/9) |
+| Adımlı, hafızalı | 1,67 (3/9) | 3,78 (8/9) |
+| Sabit sıra | 1,00 (0/9) | 3,00 (6/9) |
+
+- **Hafıza artık zarar vermiyor, az denemede yardım ediyor.** Yarıştan önce yazılan ölçüt karşılandı.
+- **Az denemede hafızalı ajan bütün yöntemlerin önünde.** Fark küçük bir örneğe dayanıyor.
+- **Bol denemede UCB hâlâ önde** ve ajan işe yarayan düzeltmeyi bulmakta belirgin biçimde zayıf.
+- Önceki yarışta 4,0 olan hafızasız ajan bu denemelerde 3,33'e indi: seed'in etkisi büyüktür.
+
 ## Bu sonuçların sınırları
 
 - Koşu sayısı az; yöntemler arasındaki küçük farklar kesin değildir.
