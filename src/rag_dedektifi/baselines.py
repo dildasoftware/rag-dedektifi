@@ -129,6 +129,6 @@ def rule_findings(lab: Lab) -> list[Finding]:
     def effect(experiment: Experiment) -> float:
         return experiment.net if experiment.fixes else len(experiment.lost)
 
-    chosen = [e for e in lab.experiments if e.is_notable]
+    chosen = [e for e in lab.measured if e.is_notable]
     chosen.sort(key=lambda e: (-effect(e), len(e.components), e.number))
     return [Finding(e.components, e.fixes, "kuralla yazıldı") for e in chosen[:MAX_FINDINGS]]

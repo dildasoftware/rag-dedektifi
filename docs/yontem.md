@@ -167,6 +167,28 @@ geçerlidir: kendi ölçtüğü kaybı önemsiz olan bir deneyi bulgu diye yazam
 gerçek olan, gereksiz bozulma içermeyen ve düzeltme öneriyorsa düzeltmesi işe yarayan bulgudur.
 Bir bozulmanın kendisi ve düzeltmesi iki ayrı bulgu sayılır.
 
+## Karışık sonuç sınavı
+
+Ajan deney sonuçlarına bakarak mı ilerliyor, yoksa sonuç ne olursa olsun aynı şeyi mi yapıyor?
+Bir çalışmada ([2509.21403](https://www.arxiv.org/pdf/2509.21403)) sonuçlar karıştırılınca dil
+modeli ajanlarının başarısı değişmemişti. Aynı sınavı uyguluyoruz (`--shuffled`):
+
+- **Karışık kol:** Her bozulmanın ve düzeltmenin adı, koşu boyunca sabit bir başkasıyla eşlenir.
+  Ajanın seçtiği deney gerçekten yapılır ve saklanır; ona eşinin sonucu gösterilir.
+- **Kurallı puan:** Bulguları iki kolda da ajan değil, basit yöntemlerin kuralı, gerçek
+  sonuçlardan yazar. Yanlış sonuç gören ajan zaten yanlış bulgu yazar; bizim ölçtüğümüz, *hangi
+  deneyleri seçtiği*.
+- **Sınavın kontrolü:** 15 deneylik bütçede UCB'nin puanı karışık sonuçla yaklaşık 1,4 düşüyor,
+  sonuca bakmayan rastgele yöntemin puanı hiç değişmiyor. 5 deneylik bütçede UCB de değişmiyor
+  (daha ilk turunu bitiremiyor), bu yüzden sınav 15 deneyle yapılır.
+
+**Koşudan önce yazılan karar kuralı.** Hafızasız ajan, üç proje, altı yeni seed (41-46), 18 eşli
+koşu. Fark = gerçek kol eksi karışık kol; aralık, proje içinde yeniden örneklemeyle %95.
+
+- Aralığın altı 0'ın üstündeyse: ajan sonuçları kullanıyor.
+- Aralığın üstü 0,7'nin (UCB etkisinin yarısı) altındaysa: yeterince kullanmıyor.
+- İkisi de doğruysa: kullanıyor ama zayıf. Hiçbiri değilse: karar verilemez, seed eklenir.
+
 ## Bulguların doğrulanması
 
 Kod her bulguyu ajanın görmediği 5 seed ile, bütçe dışında yeniden ölçer:

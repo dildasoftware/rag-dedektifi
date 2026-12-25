@@ -1,6 +1,8 @@
 import pytest
 
-from rag_dedektifi.lab import Finding, FixEffect, Lab, LabError, Verdict
+from rag_dedektifi.baselines import rule_findings
+from rag_dedektifi.lab import Finding, FixEffect, Lab, LabError, ShuffledLab, Verdict
+from rag_dedektifi.variations import COMPONENTS, CONFLICTS
 
 
 def test_only_clean_hits_of_the_exploration_split_are_studied(make_lab):
@@ -117,3 +119,43 @@ def test_verdict_thresholds():
     assert Verdict(40, 9).fix_works is None
     # Çok soru düzelten ama bir o kadarını bozan düzeltme işe yaramıyor sayılır.
     assert Verdict(40, 9, {}, FixEffect(8, 3, 0, 5)).fix_works is False
+
+
+def test_verification_searches_do_not_make_later_experiments_free(make_lab):
+    lab = make_lab()
+    lab.verify(Finding(("ascii",), (), ""), seeds=[1])
+    lab.run(["ascii"])
+    assert lab.spent == 4
+
+
+def test_shuffled_lab_shows_another_result_but_scores_the_real_one(make_lab):
+    honest, lab = make_lab(), make_lab(ShuffledLab)
+    options = [([name], fixes) for name in COMPONENTS for fixes in ([], ["yazim_duzeltme"])]
+    for components, fixes in options:
+        shown, truth = lab.run(components, fixes), honest.run(components, fixes)
+        assert lab.measured[-1] == truth
+        assert (shown.number, shown.components, shown.fixes) == (
+            truth.number,
+            truth.components,
+            truth.fixes,
+        )
+        assert lab.spent == honest.spent  # yanıltma bütçeyi değiştirmez
+    assert any(a.lost != b.lost for a, b in zip(lab.experiments, lab.measured, strict=True))
+    assert rule_findings(lab) == rule_findings(honest)
+
+
+def test_shuffled_names_never_keep_their_own_result(make_lab):
+    swap = make_lab(ShuffledLab)._swap
+    assert set(swap) >= set(COMPONENTS) and sorted(swap) == sorted(swap.values())
+    assert all(name != other for name, other in swap.items())
+    # Birlikte denenebilen her çiftin eşi de birlikte denenebilir.
+    assert {frozenset(swap[n] for n in pair) for pair in CONFLICTS} == set(
+        map(frozenset, CONFLICTS)
+    )
+
+
+def test_shuffled_examples_do_not_reveal_the_swap(make_lab):
+    lab = make_lab(ShuffledLab)
+    name = next(n for n in COMPONENTS if lab.run([n]).lost)
+    number = lab.find([name], []).number
+    assert all(rank is None or rank > 5 for _, _, rank in lab.examples(number))

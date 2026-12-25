@@ -63,7 +63,7 @@ def to_json(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> str:
             {**asdict(f), "dogrulama": asdict(v), "sonuc": verdict_text(f, v)}
             for f, v in zip(run.findings, verdicts, strict=True)
         ],
-        "deneyler": [asdict(e) for e in lab.experiments],
+        "deneyler": [asdict(e) for e in lab.measured],
         "onay_bekleyen_sorgular": run.free_texts,
         "adimlar": [asdict(s) for s in run.steps],
     }
@@ -108,7 +108,7 @@ def to_markdown(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> s
         "| Temizde bozulan |",
         "|---:|---|---|---:|---:|---:|---:|---:|",
     ]
-    for e in lab.experiments:
+    for e in lab.measured:
         effects = (e.recovered, e.newly_lost, e.clean_gained, e.clean_lost)
         extra = [len(ids) for ids in effects] if e.fixes else ["–"] * len(effects)
         cells = [e.number, " + ".join(e.components), " + ".join(e.fixes) or "–", len(e.lost)]

@@ -23,7 +23,7 @@ from rag_dedektifi.external import ExternalError
 from rag_dedektifi.first_aid import fetch_source, write_corpus
 from rag_dedektifi.fixes import FIXES, QUERY_FIXES, with_fixes, with_query_fixes
 from rag_dedektifi.hybrid import HybridSearch
-from rag_dedektifi.lab import Lab
+from rag_dedektifi.lab import Lab, ShuffledLab
 from rag_dedektifi.llm import LLMError, Ollama
 from rag_dedektifi.projects import ProjectError, connect, load_project, open_search
 from rag_dedektifi.report import score, to_json, to_markdown, verdict_name, verdict_text
@@ -95,7 +95,8 @@ def make_lab(dataset: Dataset, args: argparse.Namespace, build: Builder, seed: i
                 systems[key] = with_fixes(dataset.corpus, build, fixes)
         return systems[key]
 
-    return Lab(dataset, system, "kesif", seed, experiments=args.experiments, fixes=allowed)
+    kind = ShuffledLab if getattr(args, "shuffled", False) else Lab
+    return kind(dataset, system, "kesif", seed, experiments=args.experiments, fixes=allowed)
 
 
 def search_kind(args: argparse.Namespace) -> str:
@@ -181,12 +182,13 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
         "llm": llm_details,
         "seed": args.seed,
         "dusunme": args.think,
+        "karisik_sonuc": args.shuffled,
         "hafiza": [f"{e.dataset}/{e.search}" for e in memory.experiences] if memory else [],
     }
     safe_model = re.sub(r"[^\w.-]+", "-", args.llm)  # Windows dosya adında ":" olamaz.
     output = (
         Path("results") / f"ajan-{args.dataset.name}-{name}-{safe_model}{'-think' * args.think}"
-        f"{'-hafiza' * bool(args.memory)}-seed{args.seed}"
+        f"{'-hafiza' * bool(args.memory)}{'-karisik' * args.shuffled}-seed{args.seed}"
     )
     output.parent.mkdir(exist_ok=True)
     for suffix, text in (
@@ -197,6 +199,8 @@ def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
     for finding, verdict in zip(run.findings, verdicts, strict=True):
         print(f"- {' + '.join(finding.components)}: {verdict_text(finding, verdict)}")
     print(f"Puan: {json.dumps(score(verdicts))}")
+    # Yalnızca deney seçimini ölçer: bulguları ajan değil, basit yöntemlerin kuralı yazar.
+    print(f"Kurallı puan: {json.dumps(score([lab.verify(f) for f in rule_findings(lab)]))}")
     print(f"Rapor: {output}.md")
     return int(run.failed)
 
@@ -240,6 +244,11 @@ def main(argv: list[str] | None = None) -> int:
     simple.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")
     for command in (detective, simple):
         command.add_argument("--seed", type=int, default=1)
+        command.add_argument(
+            "--shuffled",
+            action="store_true",
+            help="sınav: yönteme yanlış deneylerin sonucunu gösterir",
+        )
         command.add_argument("--memory", type=Path, help="deneyim hafızası klasörü (önce: learn)")
         command.add_argument(
             "--experiments", type=int, default=15, help="bütçe: kaç tam deneye yetecek arama"

@@ -4,15 +4,16 @@ Ajan da ileride karşılaştıracağımız basit yöntemler de aynı ortamı ve 
 Bütün sayılar burada hesaplanır; dil modeli hiçbir ölçüme karışmaz.
 """
 
+import random
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from statistics import mean
 
 from rag_dedektifi.dataset import Dataset
 from rag_dedektifi.evaluation import Retriever
 from rag_dedektifi.failure import DEFAULT_K, first_relevant_rank
 from rag_dedektifi.fixes import FIXES
-from rag_dedektifi.variations import COMPONENTS, combine, known_words
+from rag_dedektifi.variations import COMPONENTS, CONFLICTS, combine, known_words
 
 VERIFY_SEEDS = range(1001, 1006)
 MIN_LOSS = 0.10  # Bundan küçük kayıp, bu kadar küçük bir sette bulgu sayılmaz.
@@ -129,9 +130,15 @@ class Lab:
         # Temiz ölçüm her yöntem için ortaktır; bütçeden düşmez.
         self.found = [q for q in queries if self._is_found(self._rank((), q.id, q.text))]
         self._missed = [q for q in queries if q not in self.found]
+        self._paid = set(self._ranks)  # yeniden sorulması bedelsiz aramalar
         if not self.found:
             raise LabError("temiz yazımda bulunan soru yok; araştırılacak bir şey kalmıyor")
         self.budget = experiments * len(self.found) if budget is None else budget
+
+    @property
+    def measured(self) -> list[Experiment]:
+        """Deneylerin gerçek sonuçları; puanlama hep bunları kullanır."""
+        return self.experiments
 
     @property
     def remaining(self) -> int:
@@ -152,10 +159,11 @@ class Lab:
 
     def _charge(self, searches: Collection[tuple[tuple[str, ...], str, str]]) -> None:
         """Daha önce yapılmamış aramaları bütçeden düşer; bütçe yetmezse hiç başlamaz."""
-        cost = len(set(searches) - self._ranks.keys())
+        cost = len(set(searches) - self._paid)
         if cost > self.remaining:
             raise LabError(f"bütçe yetmiyor: {cost} arama gerekiyor, {self.remaining} kaldı")
         self.spent += cost
+        self._paid.update(searches)
 
     def _measure(
         self, components: tuple[str, ...], fixes: tuple[str, ...], seed: int, charge: bool
@@ -279,3 +287,60 @@ class Lab:
             clean_lost=mean(len(run.clean_lost) for run in runs),
         )
         return Verdict(len(self.found), full, contributions, effect)
+
+
+class ShuffledLab(Lab):
+    """Yöntemin sonuçlara gerçekten bakıp bakmadığını sınar: ona yanlış deneyin sonucunu gösterir.
+
+    Her bozulmanın ve düzeltmenin adı koşu boyunca sabit bir başkasıyla eşlenir. Seçilen deney
+    gerçekten yapılır, bütçeden düşer ve `measured` içinde saklanır; gösterilen sonuç ise eşinin
+    sonucudur. Yalnızca sınav içindir.
+    """
+
+    def __init__(self, *args, **options) -> None:
+        super().__init__(*args, **options)
+        self._real: list[Experiment] = []
+        rng = random.Random(f"{self.seed}:karışık")
+        pairs = [rng.sample(sorted(pair), 2) for pair in CONFLICTS]
+        single = [name for name in COMPONENTS if not any(name in pair for pair in pairs)]
+        # Birlikte kullanılamayan ikililer birbiriyle eşlenir; yapılabilen her deneyin eşi de
+        # yapılabilir kalır.
+        columns = [*zip(*pairs, strict=True), rng.sample(single, len(single))]
+        columns.append(rng.sample(self.allowed_fixes, len(self.allowed_fixes)))
+        self._swap = {
+            name: column[(i + 1) % len(column)]
+            for column in columns
+            for i, name in enumerate(column)
+        }
+
+    @property
+    def measured(self) -> list[Experiment]:
+        return self._real
+
+    def _source(self, experiment: Experiment) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        """Gösterilen sonucun gerçekte hangi deneyden geldiği."""
+        swapped = (
+            [self._swap[n] for n in names] for names in (experiment.components, experiment.fixes)
+        )
+        return self._names(*swapped)
+
+    def run(self, components: Collection[str], fixes: Collection[str] = ()) -> Experiment:
+        if existing := self.find(components, fixes):
+            return existing
+        real = self._measure(*self._names(components, fixes), self.seed, charge=True)
+        shown = self._measure(*self._source(real), self.seed, charge=False)
+        self._real.append(real)
+        self.experiments.append(replace(shown, components=real.components, fixes=real.fixes))
+        return self.experiments[-1]
+
+    def examples(self, number: int, limit: int = 8) -> list[tuple[str, str, int | None]]:
+        """Metin seçilen deneyden, sıra ise gösterilen sonucun geldiği deneydendir."""
+        experiment = self.get(number)
+        components, fixes = self._source(experiment)
+        rows = []
+        for query in self.found:
+            if query.id in experiment.lost:
+                text = combine(query, experiment.components, self._vocabulary, self.seed)
+                source = combine(query, components, self._vocabulary, self.seed)
+                rows.append((query.id, text, self._rank(fixes, query.id, source)))
+        return rows[:limit]

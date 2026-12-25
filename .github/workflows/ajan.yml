@@ -19,8 +19,8 @@ on:
         description: Düşünme kapalı ve açık (JSON)
         required: true
         default: '[""]'
-      hafiza:
-        description: Deneyim hafızası kapalı ve açık (JSON)
+      kollar:
+        description: Karşılaştırılan ajan seçenekleri (JSON), örneğin hafızasız ve hafızalı
         required: true
         default: '["--no-memory", "--memory deneyim"]'
       deneyler:
@@ -37,7 +37,7 @@ jobs:
         proje: ${{ fromJSON(inputs.projeler) }}
         seed: ${{ fromJSON(inputs.seedler) }}
         dusunme: ${{ fromJSON(inputs.dusunme) }}
-        hafiza: ${{ fromJSON(inputs.hafiza) }}
+        kol: ${{ fromJSON(inputs.kollar) }}
         deneyler: ${{ fromJSON(inputs.deneyler) }}
     runs-on: ubuntu-latest
     timeout-minutes: 200
@@ -60,7 +60,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run rag-dedektifi connect "$PROJE"
       # Hedefin kendi deneyimi de ölçülür ama yüklenirken elenir (Memory.load).
-      - if: matrix.hafiza != '--no-memory'
+      - if: contains(matrix.kol, '--memory')
         run: |
           for p in projeler/*/; do
             uv run rag-dedektifi connect "$p"
@@ -68,7 +68,7 @@ jobs:
           done
       - run: >-
           uv run rag-dedektifi agent --llm "$LLM" --project "$PROJE" --seed "$SEED"
-          --experiments ${{ matrix.deneyler }} ${{ matrix.hafiza }} ${{ matrix.dusunme }}
+          --experiments ${{ matrix.deneyler }} ${{ matrix.kol }} ${{ matrix.dusunme }}
       - run: cat results/ajan-*.md
       - uses: actions/upload-artifact@v4
         if: always()

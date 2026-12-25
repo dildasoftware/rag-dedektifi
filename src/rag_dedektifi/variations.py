@@ -208,7 +208,7 @@ COMPONENTS: dict[str, tuple[Transform, str]] = {
     "kismi_ascii": (ascii_partial, "Türkçe harflerin yaklaşık yarısı ASCII yazılır"),
     "ascii": (ascii_full, "Türkçe harfler hiç kullanılmaz: ş→s, ı→i, ğ→g"),
 }
-_CONFLICTS = ({"buyuk_harf", "kucuk_harf"}, {"ascii", "kismi_ascii"})
+CONFLICTS = ({"buyuk_harf", "kucuk_harf"}, {"ascii", "kismi_ascii"})
 
 
 def _changes(old: str, new: str) -> tuple[tuple[int, str, str], ...]:
@@ -237,7 +237,7 @@ def combine(
     """
     if unknown := set(components) - COMPONENTS.keys():
         raise ValueError(f"bilinmeyen bozulma: {', '.join(sorted(unknown))}")
-    for conflict in _CONFLICTS:
+    for conflict in CONFLICTS:
         if conflict <= set(components):
             raise ValueError(f"birlikte kullanılamaz: {', '.join(sorted(conflict))}")
     text = query.text
