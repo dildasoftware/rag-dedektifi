@@ -67,22 +67,13 @@ def _shuffled(lab: Lab, names: Iterable[str]) -> list[str]:
     return names
 
 
-def system_message(lab: Lab, memory: Memory | None = None) -> str:
+def system_message(lab: Lab) -> str:
     def lines(items: dict[str, str]) -> str:
         return "\n".join(f"- {name}: {text}" for name, text in items.items())
 
     components = {name: COMPONENTS[name][1] for name in _shuffled(lab, COMPONENTS)}
     fixes = {name: lab.fixes[name] for name in _shuffled(lab, lab.allowed_fixes)}
     noise = math.ceil(MIN_EFFECT * len(lab.found))
-    experience = ""
-    if memory and memory.experiences:
-        experience = f"""
-
-ÖNCEKİ DENEYİM
-Daha önce {len(memory.experiences)} başka sistemde ölçülenler, en çok kayıp verenden başlayarak:
-{memory.describe()}
-Bunlar başka sistemlerden gelir, bu sistemde kanıt değildir: umut verenleri önce sına. Orada sorun \
-çıkmayan bir bozulma burada sorun çıkarabilir; onları da atlama."""
     return f"""Sen RAG Dedektifi'sin: Türkçe bir arama sisteminin hatalarını deney yaparak \
 araştıran bir ajansın.
 
@@ -112,7 +103,7 @@ DÜZELTMELER
 {lines(fixes)}
 
 İŞLEMLER
-{lines(_TOOLS)}{experience}"""
+{lines(_TOOLS)}"""
 
 
 def reply_schema(lab: Lab, run: Run, closing: bool = False) -> dict:
@@ -185,7 +176,7 @@ def _describe(experiment: Experiment) -> str:
     return text
 
 
-def _state(lab: Lab, run: Run, left: int, closing: bool) -> str:
+def _state(lab: Lab, run: Run, left: int, closing: bool, memory: Memory | None = None) -> str:
     size = len(lab.found)
     experiments = "\n".join(_describe(e) for e in lab.experiments) or "(henüz yok)"
     findings = (
@@ -203,6 +194,15 @@ def _state(lab: Lab, run: Run, left: int, closing: bool) -> str:
     untried = [name for name in _shuffled(lab, COMPONENTS) if name in lab.untried]
     untried_fixes = _shuffled(lab, lab.allowed_fixes)
     untried_fixes = [name for name in untried_fixes if name in lab.untried_fixes]
+    untried_text = ", ".join(untried)
+    untried_fixes_text = ", ".join(untried_fixes)
+    if memory and memory.experiences:
+        # Deneyim yalnızca burada görünür: seçenek denenince notu da kaybolur, ajan ona takılmaz.
+        untried = memory.order_components(untried)
+        untried_text = "\n".join(f"- {name}: {memory.component_note(name)}" for name in untried)
+        untried_fixes_text = "\n".join(f"- {f}: {memory.fix_note(f)}" for f in untried_fixes)
+        if untried or untried_fixes:
+            untried_fixes_text += "\n(Notlar başka sistemlerden gelir; bu sistemde kanıt değildir.)"
     if closing:
         header = f"""ARAŞTIRMA AŞAMASI BİTTİ. Artık deney yapamazsın. Deneylerin gösterdiği en \
 önemli sonuçları bulgu_yaz ile kaydet: her turda bir bulgu, en çok {left} tur. Sonra bitir."""
@@ -220,10 +220,10 @@ DENEYLER
 {experiments}
 
 HİÇ DENENMEYEN BOZULMALAR
-{", ".join(untried) or "(kalmadı)"}
+{untried_text or "(kalmadı)"}
 
 HİÇ DENENMEYEN DÜZELTMELER
-{", ".join(untried_fixes) or "(kalmadı)"}
+{untried_fixes_text or "(kalmadı)"}
 
 YAZDIĞIN BULGULAR
 {findings}
@@ -325,7 +325,7 @@ def investigate(
 ) -> Run:
     """Önce araştırma, sonra yalnızca bulgu yazılan kısa bir sonuç aşaması yürütür."""
     run = Run()
-    system = system_message(lab, memory)
+    system = system_message(lab)
 
     def phase(limit: int, closing: bool) -> str:
         invalid = idle = 0
@@ -336,7 +336,7 @@ def investigate(
                 choice["properties"]["arac"]["enum"][0]
                 for choice in schema["properties"]["islem"]["anyOf"]
             ]
-            state = _state(lab, run, limit - turn, closing)
+            state = _state(lab, run, limit - turn, closing, memory)
             reply = ask(system, state, schema, RETRY_TEMPERATURE if idle else 0.0)
             step, useful = _take_step(lab, run, reply, allowed, asked_to_quit)
             run.steps.append(step)

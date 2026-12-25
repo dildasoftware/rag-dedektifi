@@ -76,6 +76,11 @@ yol açtığı kayıp ve kayıp varsa her düzeltmenin net etkisi. Saklananlar y
 - **Kayıp çıkmayan bozulmalar da saklanır.** Yoksa hafıza yalnızca kötü haberleri hatırlardı.
 - **Hedefin kendi veri setinden gelen deneyim yüklenmez.** Kontrol kodda ve testlerdedir.
 - **Seed'ler ayrıdır:** öğrenme 2001-2005, doğrulama 1001-1005.
+- **Not, seçenek denenince kaybolur.** İlk sürümde deneyim ajanın sabit yönergesindeydi ve ajan
+  listenin başındaki bozulmaya takılıp aynı deneyi yineliyordu. Artık yalnızca henüz denenmemiş
+  seçeneklerin yanında görünür.
+- **Karar ölçütü yarıştan önce yazıldı:** hafıza, ancak 5 ve 15 deneylik bütçelerin ikisinde de
+  doğrulanan bulgu ortalamasını düşürmez ve en az birinde yükseltirse varsayılan olur.
 - **Hafıza kanıt değildir.** Ajan ipucunu kendi deneyiyle sınamak zorundadır; bulgular yine
   bağımsız doğrulanır.
 - **Aynı hafıza basit yönteme de verilir** (`adimli` ve `adimli-hafiza`). Aralarındaki tek fark

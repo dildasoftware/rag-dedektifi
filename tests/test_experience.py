@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from rag_dedektifi.agent import Run, investigate, reply_schema, system_message
+from rag_dedektifi.agent import Run, investigate, reply_schema
 from rag_dedektifi.baselines import stepwise_policy
 from rag_dedektifi.experience import LEARN_SEEDS, Experience, Memory, learn, save
 from rag_dedektifi.lab import VERIFY_SEEDS
@@ -56,12 +56,10 @@ def test_memory_orders_and_describes_past_results():
     )
     assert memory.order_components(COMPONENTS)[:3] == ["ascii", "komsu_tus", "gundelik"]
     assert memory.order_fixes("ascii", ["y", "z", "x"]) == ["x", "z", "y"]
-    text = memory.describe().splitlines()
-    assert text[0] == (
-        "- ascii: 2 sistemin 2 tanesinde belirgin kayıp (ortalama %20); "
-        "işe yarayan düzeltme: x 2/2 sistemde, y 0/2 sistemde"
-    )
-    assert len(text) == len(COMPONENTS)
+    assert memory.component_note("ascii") == "önceki 2 sistemin 2 tanesinde belirgin kayıp"
+    assert memory.component_note("gundelik") == "önceki 2 sistemin 0 tanesinde belirgin kayıp"
+    assert memory.fix_note("x").endswith("işe yaradığı bozulmalar: ascii (2/2 sistem)")
+    assert memory.fix_note("y") == "önceki sistemlerde işe yaradığı görülmedi"
 
 
 def test_memory_only_changes_the_order_of_the_stepwise_policy(make_lab):
@@ -75,11 +73,35 @@ def test_memory_only_changes_the_order_of_the_stepwise_policy(make_lab):
     assert tested[0] == tested[1]
 
 
-def test_prompt_mentions_experience_only_when_there_is_some(make_lab):
-    lab = make_lab()
-    assert system_message(lab) == system_message(lab, Memory([]))
-    text = system_message(lab, Memory([past("gizli-ad", losses={"ascii": 0.3})]))
-    assert "ÖNCEKİ DENEYİM" in text and "kanıt değildir" in text and "gizli-ad" not in text
+def _states(lab, memory=None):
+    """Ajan sırayla ascii'yi dener, düzeltir ve bitirir; her turda ona gösterilen metni verir."""
+    actions = [
+        '{"arac":"bozulma_dene","bozulmalar":["ascii"]}',
+        '{"arac":"duzeltme_dene","bozulmalar":["ascii"],"duzeltmeler":["yazim_duzeltme"]}',
+        '{"arac":"bitir"}',
+        '{"arac":"bitir"}',
+    ]
+    seen = []
+
+    def ask(system, state, schema, temperature):
+        seen.append(system + state)
+        return Reply(f'{{"hipotez":"h","gerekce":"g","islem":{actions[len(seen) - 1]}}}')
+
+    investigate(lab, ask, memory=memory)
+    return seen
+
+
+def test_experience_disappears_once_an_option_is_tried(make_lab):
+    fixes = {"ascii": {"yazim_duzeltme": 0.3}}
+    states = _states(make_lab(), Memory([past("gizli-ad", losses={"ascii": 0.3}, fixes=fixes)]))
+    note, fix_note = "- ascii: önceki 1 sistemin 1", "- yazim_duzeltme: önceki sistemlerde işe"
+    assert [note in s for s in states[:3]] == [True, False, False]
+    assert [fix_note in s for s in states[:3]] == [True, True, False]
+    assert "kanıt değildir" in states[0] and not any("gizli-ad" in s for s in states)
+
+
+def test_without_experience_the_agent_sees_exactly_the_same_text(make_lab):
+    assert _states(make_lab()) == _states(make_lab(), Memory([]))
 
 
 def test_losses_too_small_to_matter_cannot_become_findings(make_lab):

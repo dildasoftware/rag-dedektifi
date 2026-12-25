@@ -79,23 +79,22 @@ class Memory:
         ]
         return mean(seen) if seen else None
 
-    def describe(self) -> str:
-        """Deneyimin ajana gösterilen özeti, en çok kayıp vermiş bozulmadan başlayarak."""
-        lines = []
+    def component_note(self, name: str) -> str:
+        """Bir bozulmanın geçmişi, ajana gösterilen kısa not olarak."""
+        seen = [e.losses[name] for e in self.experiences if name in e.losses]
+        bad = sum(loss >= MIN_LOSS for loss in seen)
+        return f"önceki {len(seen)} sistemin {bad} tanesinde belirgin kayıp"
+
+    def fix_note(self, fix: str) -> str:
+        """Bir düzeltmenin geçmişte hangi bozulmalarda işe yaradığı."""
+        worked = []
         for name in self.order_components(COMPONENTS):
-            seen = [e.losses[name] for e in self.experiences if name in e.losses]
-            bad = sum(loss >= MIN_LOSS for loss in seen)
-            text = f"- {name}: {len(seen)} sistemin {bad} tanesinde belirgin kayıp"
-            text += f" (ortalama %{100 * self.loss(name):.0f})"
-            effects = {}
-            for e in self.experiences:
-                for fix, net in e.fixes.get(name, {}).items():
-                    effects.setdefault(fix, []).append(net >= MIN_EFFECT)
-            if bad and effects:
-                tried = [f"{f} {sum(ok)}/{len(ok)} sistemde" for f, ok in effects.items()]
-                text += "; işe yarayan düzeltme: " + ", ".join(tried)
-            lines.append(text)
-        return "\n".join(lines)
+            nets = [e.fixes[name][fix] for e in self.experiences if fix in e.fixes.get(name, {})]
+            if good := sum(net >= MIN_EFFECT for net in nets):
+                worked.append(f"{name} ({good}/{len(nets)} sistem)")
+        if not worked:
+            return "önceki sistemlerde işe yaradığı görülmedi"
+        return "önceki sistemlerde işe yaradığı bozulmalar: " + ", ".join(worked)
 
     def order_components(self, names: Collection[str]) -> list[str]:
         """En çok kayıp vermiş olandan en aza; eşitlikte verilen sıra korunur."""
