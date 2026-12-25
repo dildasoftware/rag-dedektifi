@@ -71,6 +71,22 @@ asistanında da anlamsal kısım henüz bağlanmadı. Sonuçlar bu yüzden proje
 
 Bozulma sayıları 10 tekrarın ortalaması; düzeltmeler 5 yeni seed ile doğrulandı.
 
+### Modelli arama daha dayanıklı
+
+`turkish-regulation-rag` projesinin asıl araması (`bge-m3` + yeniden sıralama) da GitHub Actions'ta
+ölçüldü. Düzgün yazımda projenin yayımladığı sonucu aynen verdi (Bulma@5 0,913; MRR@10 0,783).
+
+| Aynı 46 soru | Kelime araması | Modelli arama |
+|---|---:|---:|
+| Düzgün yazımda bulunan | 36 | 42 |
+| Türkçe harfsiz yazım: kayıp | 11 | 3 |
+| Büyük harf: kayıp | 0 | 4 |
+| Mobil yazım: kayıp | 16,4 | 5 |
+| Bütün bozuk yazımlarda bulma | %69 | %88 |
+
+Modelli arama 1, kelime araması 10 tekrar ile ölçüldü. Modelli aramada tek başına hiçbir bozulma
+%10 eşiğini geçmedi; UCB yöntemi yalnızca birleşik bir bozulmada doğrulanmış kayıp buldu.
+
 ## Bu sonuçların sınırları
 
 - Koşu sayısı az; yöntemler arasındaki küçük farklar kesin değildir.
