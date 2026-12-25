@@ -119,6 +119,30 @@ projeden kuruldu. Hücreler: doğrulanan bulgu ortalaması, 20 tekrar.
   sorun hiç görülmediği için hafıza onu en sona atıyor. Bol bütçede sonuç kötüleşiyor.
 - Yalnızca üç proje var ve ikisi aynı alandan. Bu bir ön sonuçtur.
 
+## Hafızalı ajan yarışı
+
+Aynı üç proje, yeni denemeler (seed 21-23), bu kez "önemsiz deney bulgu olamaz" kuralıyla.
+Hücreler: koşu başına doğrulanan bulgu; parantezde işe yarayan düzeltme bulan koşular.
+
+| Yöntem | 5 deneylik bütçe | 15 deneylik bütçe |
+|---|---:|---:|
+| Ajan, hafızasız | 1,11 (0/9) | 4,00 (5/8) |
+| Ajan, hafızalı | 1,56 (0/9) | 2,22 (3/9) |
+| UCB | 1,44 (0/9) | 4,22 (6/9) |
+| Adımlı, hafızasız | 1,00 (0/9) | 3,78 (8/9) |
+| Adımlı, hafızalı | 1,78 (3/9) | 3,78 (7/9) |
+| Sabit sıra | 1,22 (0/9) | 3,11 (5/9) |
+| Rastgele | 1,22 (1/9) | 2,56 (3/9) |
+
+- **Hafızasız ajan ilk kez sabit sırayı geçti ve UCB'ye yaklaştı.** Önceki 1,4'ten farkın en olası
+  nedeni yeni bulgu kuralı: ajan sonuç turlarını artık kayıpsız deneylere harcamıyor. Seed'ler de
+  farklı olduğu için bu, kontrollü bir karşılaştırma değildir.
+- **Hafıza bu haliyle ajana zarar veriyor.** Bol bütçede 4 civarından 2 civarına düşürdü. Ajan
+  hafızadaki ilk bozulmaya takılıp aynı deneyi yeniden seçiyor. En kötüsü, diğerlerine benzemeyen
+  ilk yardım asistanında oldu.
+- Hafıza aynı bilgiyle basit yönteme zarar vermedi; sorun bilginin kendisinden çok ajana sunuluş
+  biçiminde görünüyor.
+
 ## Bu sonuçların sınırları
 
 - Koşu sayısı az; yöntemler arasındaki küçük farklar kesin değildir.

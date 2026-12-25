@@ -16,7 +16,7 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
 | 5a | Başka projelerin gerçek aramasına bağlanma | Üç proje bağlandı |
-| 5b | Deneyim hafızası | Yazıldı; ajanla sınanıyor |
+| 5b | Deneyim hafızası | Yazıldı; basit yöntemde faydalı, ajana sunuluşu düzeltilecek |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
 | 6 | Panel ve sonuçlar | |
 
