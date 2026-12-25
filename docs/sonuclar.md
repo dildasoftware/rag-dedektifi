@@ -72,6 +72,26 @@ asistanında da anlamsal kısım henüz bağlanmadı. Sonuçlar bu yüzden proje
 
 Bozulma sayıları 10 tekrarın ortalaması; düzeltmeler 5 yeni seed ile doğrulandı.
 
+### Güvenlik kuralı yazım hatasını cezalandırabiliyor
+
+Proje C (yazılım notları, 81 soru, belge düzeyinde) düzgün yazımda bütün soruları buluyor; Türkçe
+harfsiz ve büyük harfli yazımda hiç kayıp vermiyor. Ama tek bir harf hatası, soruların yaklaşık
+%56-64'ünü kaybettiriyor (5 seed ortalaması).
+
+Nedeni araştırıldı: proje, kısa bir soruda bilmediği bir kelime görünce konuyu yabancı sayıp hiç
+sonuç döndürmüyor. Kural kapatılınca aynı bozuk sorulardaki kayıp (tek seed):
+
+| Bozulma | Kural açık | Kural kapalı |
+|---|---:|---:|
+| Harf eksik | 42 | 14 |
+| Harf yer değiştirme | 59 | 17 |
+| Komşu tuş | 41 | 15 |
+| Boşluk eksik | 25 | 14 |
+
+Kural uydurma cevapları önlemek için var; kapatmak çözüm değildir. Sorguyu önce yazım düzeltmeden
+geçirmek harf hatalarında net %48-59 kazandırdı. Projenin hazır cevap (SSS) katmanı ölçülmedi;
+uygulamanın tamamında kayıp daha düşük olabilir.
+
 ### Modelli arama daha dayanıklı
 
 Proje A'nın asıl araması (`bge-m3` + yeniden sıralama) da GitHub Actions'ta

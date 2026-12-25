@@ -61,7 +61,8 @@ program olarak çalışır. Ona yalnızca soru gönderilir, sıralı parça kiml
 - **Bağlantı doğrulanır.** `turkish-regulation-rag` projesinin kendi yayımladığı BM25 sonucu, 46
   sorunun hepsinde ilk 5 listesiyle birebir aynı çıktı. İlk yardım asistanında köprü ile
   doğrudan çağrı 42 sorunun hepsinde, `bogazici-regulation-assistant` ise yayımlanan sonuçla 26
-  sorunun hepsinde aynı ilk doğru sırayı verdi.
+  sorunun hepsinde aynı ilk doğru sırayı verdi. `yerel-rag-asistani` doğrudan çağrıyla 81 sorunun
+  hepsinde aynı ilk 5 belgeyi verdi; bu projede etiketler belge düzeyindedir.
 - **Etiketler projenindir.** Biz onaylamadığımız için `kontrol_edildi` sayılır ve sonuçlar
   geçicidir. Bölümler projenin kendi geliştirme / kilitli ayrımını izler;
   projede bölüm yoksa her üçüncü soru `test` olur.

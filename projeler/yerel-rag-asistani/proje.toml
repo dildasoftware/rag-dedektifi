@@ -1,0 +1,11 @@
+# Yazılım ve yapay zekâ notları. Lisans: MIT. Doğru cevaplar belge düzeyinde işaretli.
+kaynak = "https://github.com/HuseyincanErgin/yerel-rag-asistani"
+commit = "68c17017743b9a3f2249196248908acada900216"
+veri = "data/yerel-rag-asistani"
+
+[aramalar]
+# Projenin varsayılan, model gerektirmeyen biçimi. Hazır cevap (SSS) katmanı ölçülmez.
+bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "python", "{proje}/arama.py"]
+
+[turler]
+bm25 = "kelime"
