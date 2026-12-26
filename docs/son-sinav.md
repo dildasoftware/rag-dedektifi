@@ -1,6 +1,7 @@
 # Son sınav
 
 Bu sınav bir kez yapılır. Kuralları Dilara 26 Aralık 2026'da, koşudan önce onayladı.
+Sınavın çalıştığı sürüm: `08f26c1`.
 
 ## Neden gerekli?
 

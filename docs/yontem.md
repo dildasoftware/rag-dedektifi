@@ -291,6 +291,8 @@ yalnızca belge ve soruları kullanılır. **Kurallar koşudan önce, 26 Aralık
   etkilenmiyor; hibritte listelerden biri sağlam kalıyor.
 - **Sınır:** MiniLM uzun metnin yalnızca başını okur. Bu, düzgün yazımdaki isabeti düşürür; kayıp
   oranı aynı sistemin kendi düzgün sonucuna göre hesaplanır.
+- **Sonuç:** iki kural da karşılandı; ikisi de katkı veriyor, modelin payı çok daha büyük
+  ([sonuclar.md](sonuclar.md)).
 
 ## Karışık sonuç sınavı
 

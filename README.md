@@ -25,6 +25,8 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 
 - `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
   10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
+- **Büyük harf kaybını en çok model belirliyor:** sekiz veri setinde MiniLM soruların ortalama
+  %72'sini, bge-m3 %7'sini kaybetti. Kelime araması eklemek kaybı azaltıyor (ikisi de p = 0,008).
 - **Türkçe harfsiz yazım** ("yanik") kelime aramasında yedi projenin beşinde, modelli aramada altı
   sistemin dördünde soruların %10'undan fazlasını kaybettiriyor.
 - **Deneyim hafızası kelime aramasında işe yarıyor:** az deneme hakkı varken yedi projenin

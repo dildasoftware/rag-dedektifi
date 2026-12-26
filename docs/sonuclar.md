@@ -323,10 +323,8 @@ sütunu net etki, düzgün yazımda kazanılan ve bozulan sorular dahil):
 | E: hibrit (qwen3-embedding 0.6b + sözcük örtüşmesi) | %15,2 (bizim BM25) | **%0** | %0 | ölçülmedi (kayıp yok) |
 | F: anlamsal (bge-m3) + yeniden sıralayıcı | %30,6 | %7,1 | %9,5 | %+5 |
 
-- **Büyük harf açığının nedeni belli değil.** İlk iki sistemden "anlamsal aramanın en büyük açığı
-  büyük harf" sonucunu çıkarmıştık; sonrakiler bunu doğrulamadı. bge-m3 hibritte az kaybediyor
-  (C, D: %2,6 ve %3,9), kelime araması olmadan (F) %9,5 kaybediyor. Yani dayanıklılık modelden de
-  hibritteki kelime aramasından da gelebilir. Ayırmak için aynı veride tek tek değiştirmek gerekir.
+- **Bu tablo tek başına büyük harfin nedenini göstermez:** sistemler hem model hem veri bakımından
+  farklı. Neden ayrı bir deneyle arandı ("Büyük harf kaybı nereden geliyor?").
 - **Türkçe harflerin eksikliği altı sistemin dördünde %10'un üstünde kayıp veriyor.** Yazım
   düzeltme bu dördünde artı net etki verdi (%+18, %+6, %+10, %+12).
 - **Altı sistemin beşinde** modelli aramanın `ascii` kaybı aynı sorulardaki kelime aramasından küçük;
@@ -361,6 +359,30 @@ Altı sistemin 120 yarış işinin hepsi tamamlandı (seçiciler 30, ajan 8 seed
 - **Taban etkisi:** İki sistemde 5 deneyde doğrulanacak hata neredeyse çıkmıyor (UCB 0,00 ve 0,07).
   Yöntemler orada ayrışamıyor. Kural sonuca bakılıp değiştirilmedi, bu sistemler çıkarılmadı.
 - **Dil modelinin üstünlüğü yine kanıtlanmadı.** İki sınavda da yön artı, p 0,125.
+
+## Büyük harf kaybı nereden geliyor?
+
+Aynı sekiz veri setinde, kendi arama kodumuzla, her seferinde tek parça değiştirildi. Kurallar
+koşudan önce [yontem.md](yontem.md) içinde yazıldı. Hücreler: düzgün yazımda bulunan soruların
+büyük harfle kaybolan oranı, sekiz setin ortalaması.
+
+| Model | Yalnızca anlamsal | Kelime araması eklenince (hibrit) |
+|---|---:|---:|
+| MiniLM | **%71,6** | %39,0 |
+| bge-m3 | %7,3 | %2,3 |
+
+| Soru | Ortalama fark | Sekiz setin kaçında artı? | p |
+|---|---:|---:|---:|
+| 1. Kelime araması koruyor mu? | +18,8 puan | 8 | 0,008 |
+| 2. Model fark ediyor mu? | +64,4 puan | 8 | 0,008 |
+
+- **İki etken de geçerli (Holm düzeltmesiyle), ama asıl belirleyici model.** MiniLM kullanan bir
+  sistemde kelime araması eklemek kaybı azaltıyor, bitirmiyor.
+- **Kelime aramasının payı ortalamadır.** bge-m3'te üç sette kayıp zaten sıfırdı; orada
+  eklenecek bir koruma yok.
+- **Sınır:** iki model sınandı; sonuç "bütün küçük modeller" için genellenemez. Kelime aramamız
+  Türkçe küçültme yapıyor; yapmayan bir kelime araması aynı korumayı vermeyebilir.
+- İlk koşudaki son iş süre sınırına takıldı, sonuca bakılmadan bütün deney yinelendi.
 
 ## Türkçe harfleri silmek mi, geri getirmek mi?
 
