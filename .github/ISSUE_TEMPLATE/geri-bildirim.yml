@@ -1,0 +1,33 @@
+name: Aracı denedim
+description: Kendi projenizde ya da hazır örnekte denediyseniz nasıl gittiğini anlatın
+title: "[Deneme] "
+body:
+  - type: markdown
+    attributes:
+      value: Takıldığınız her yer işimize yarar. **Gizli belge, soru ya da API anahtarı paylaşmayın.**
+  - type: dropdown
+    id: asama
+    attributes:
+      label: Nereye kadar gelebildiniz?
+      options:
+        - Kuramadım
+        - Hazır örneği çalıştırdım (demo)
+        - Kendi projemde check çalıştı
+        - Kendi projemde inspect rapor yazdı
+    validations:
+      required: true
+  - type: textarea
+    id: takilma
+    attributes:
+      label: Nerede takıldınız ya da ne anlaşılmadı?
+      description: Ekranda bir hata yazdıysa kopyalayın.
+  - type: textarea
+    id: rapor
+    attributes:
+      label: Rapor işinize yaradı mı?
+      description: Bildiğiniz bir sorunu mu buldu, yeni bir şey mi gösterdi, yanlış bir şey mi söyledi?
+  - type: input
+    id: ortam
+    attributes:
+      label: Ortam
+      placeholder: Windows 11, Python 3.12; projem bge-m3 + Chroma kullanıyor

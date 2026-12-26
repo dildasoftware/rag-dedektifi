@@ -28,6 +28,10 @@ class ExternalError(RuntimeError):
     """Dış arama başlatılamadı, durdu veya anlaşmaya uymayan bir cevap verdi."""
 
 
+class SearchLimitReached(ExternalError):
+    """Kullanıcının koyduğu arama sınırı doldu; projeye yeni arama gönderilmedi."""
+
+
 class ExternalSearch:
     """Dış projenin aramasını, kendi aramalarımızla aynı `search` işleviyle sunar."""
 
@@ -40,6 +44,7 @@ class ExternalSearch:
         timeout: float = TIMEOUT,
     ) -> None:
         self._known = frozenset(known_ids)
+        self.max_searches: int | None = None  # ücretli servis kullanan projeler için kesin sınır
         self._waits = [timeout, first_timeout]
         # Aynı metin farklı koşularda yinelenir; bütçeyi Lab sayar, burası yalnızca süre kazandırır.
         self._seen: dict[tuple[str, int], list[tuple[str, float]]] = {}
@@ -82,6 +87,8 @@ class ExternalSearch:
             raise ExternalError("dış arama kapalı")
         if (query, limit) in self._seen:
             return list(self._seen[query, limit])
+        if self.max_searches is not None and self.search_count >= self.max_searches:
+            raise SearchLimitReached(f"arama sınırı doldu ({self.max_searches})")
         line = self._ask({"soru": query, "limit": limit})
         self._seen[query, limit] = self._parse(line)[:limit]
         return list(self._seen[query, limit])
@@ -120,7 +127,9 @@ class ExternalSearch:
     def _reply(self, line: bytes) -> dict:
         reply = json.loads(line)
         if "hata" in reply:
-            raise self._fail(f"dış arama hata verdi: {reply['hata']}")
+            closed = any(sign in reply["hata"] for sign in ("refused", "10061"))
+            hint = "\nProjenizin servisi açık mı?" if closed else ""
+            raise self._fail(f"dış arama hata verdi: {reply['hata']}{hint}")
         return reply
 
     def _parse(self, line: bytes) -> list[tuple[str, float]]:

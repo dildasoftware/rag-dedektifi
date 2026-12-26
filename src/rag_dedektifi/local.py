@@ -19,6 +19,7 @@ from rag_dedektifi.dataset import Dataset, Passage, Query
 from rag_dedektifi.external import ExternalSearch
 
 FOLDER = "dedektif"
+EXAMPLE = Path(__file__).with_name("ornek")
 RUNNER = Path(__file__).with_name("kosucu.py")
 MIN_FOUND = 20  # bundan az soruda tek bir soru bile %5'ten fazla eder
 MIN_PASSAGES = 34  # ilk 5'e rastgele parça koymak soruların en çok %15'ini bulsun
@@ -65,6 +66,13 @@ def create(project: Path) -> list[Path]:
             path.write_text(content, encoding="utf-8")
             created.append(path)
     return created
+
+
+def copy_example(target: Path) -> None:
+    """Hazır örnek projeyi yazar: kurgusal kütüphane kuralları, basit bir arama, 27 soru."""
+    if target.exists():
+        raise LocalError(f"{target} zaten var; başka bir klasör adı verin")
+    shutil.copytree(EXAMPLE, target, ignore=shutil.ignore_patterns("__pycache__"))
 
 
 def find_python(project: Path) -> str:

@@ -29,7 +29,7 @@ from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_d
 from rag_dedektifi.evaluation import Retriever, evaluate
 from rag_dedektifi.exam import measure
 from rag_dedektifi.experience import Memory, learn, save
-from rag_dedektifi.external import ExternalError
+from rag_dedektifi.external import ExternalError, SearchLimitReached
 from rag_dedektifi.failure import DEFAULT_K, first_relevant_rank
 from rag_dedektifi.first_aid import fetch_source, write_corpus
 from rag_dedektifi.fixes import FIXES, QUERY_FIXES, with_fixes, with_query_fixes
@@ -37,7 +37,14 @@ from rag_dedektifi.hybrid import HybridSearch
 from rag_dedektifi.lab import Lab, LabError, ShuffledLab, Verdict
 from rag_dedektifi.llm import LLMError, Ollama
 from rag_dedektifi.local import FOLDER as LOCAL_FOLDER
-from rag_dedektifi.local import LocalError, build_dataset, create, is_local, open_local
+from rag_dedektifi.local import (
+    LocalError,
+    build_dataset,
+    copy_example,
+    create,
+    is_local,
+    open_local,
+)
 from rag_dedektifi.local import warnings as quality_notes
 from rag_dedektifi.plain_report import plain_report, user_findings
 from rag_dedektifi.projects import ProjectError, connect, load_project, open_search
@@ -132,7 +139,7 @@ def run_check(dataset: Dataset, args: argparse.Namespace) -> int:
     print(
         f"İnceleme genelde {15 * found}-{35 * found} arama yapar (yaklaşık "
         f"{max(1, round(35 * found * seconds / 60))} dakika). Aramanız ücretli bir servis "
-        "kullanıyorsa önce maliyetini hesaplayın."
+        f"kullanıyorsa sınır koyun: --max-searches {max(500, 10 * total)}"
     )
     print(f"Sıradaki adım: rag-dedektifi inspect {args.project}")
     return 0
@@ -140,14 +147,30 @@ def run_check(dataset: Dataset, args: argparse.Namespace) -> int:
 
 def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
     """Dil modeli kullanmadan araştırır ve sade raporu projenin `dedektif` klasörüne yazar."""
+    limit = args.max_searches
+    if limit is not None and limit < 5 * len(dataset.queries):
+        raise LocalError(
+            f"--max-searches en az {5 * len(dataset.queries)} olmalı (soru sayısının 5 katı); "
+            "daha azıyla anlamlı bir sonuç çıkmaz"
+        )
+    args.opened.max_searches = limit
     _, build = engine_builder(args)
     lab = make_lab(dataset, args, build, args.seed)
-    print(f"{len(lab.found)} soruyla {args.experiments} deney yapılıyor...", flush=True)
+    if limit is not None:  # kalan aramaların en az üçte biri doğrulamaya kalır
+        lab.budget = min(lab.budget, 2 * (limit - args.opened.search_count) // 3)
+    print(f"{len(lab.found)} soruyla, en çok {lab.budget} arama ile deneniyor...", flush=True)
     ucb_policy(lab, random.Random(args.seed))
-    findings = user_findings(lab)
-    print(f"{len(findings)} bulgu yeni denemelerle sınanıyor...", flush=True)
-    verdicts = [lab.verify(finding) for finding in findings]
+    planned, findings, verdicts = user_findings(lab), [], []
+    print(f"{len(planned)} bulgu yeni denemelerle sınanıyor...", flush=True)
     notes = quality_notes(len(lab.found), dataset)
+    try:
+        for finding in planned:
+            verdicts.append(lab.verify(finding))
+            findings.append(finding)
+    except SearchLimitReached:
+        left = "; ".join(verdict_name(finding) for finding in planned[len(findings) :])
+        notes.append(f"Arama sınırı ({limit}) dolduğu için sınanamayanlar: {left}.")
+        print(f"DİKKAT {notes[-1]}")
     output = args.project / LOCAL_FOLDER / "rapor.md"
     output.write_text(plain_report(args.dataset.name, lab, findings, verdicts, notes), "utf-8")
     for finding, verdict in zip(findings, verdicts, strict=True):
@@ -387,10 +410,18 @@ def main(argv: list[str] | None = None) -> int:
     inspect = commands.add_parser("inspect", help="kendi projenizi inceler ve rapor yazar")
     for command in (start, check, inspect):
         command.add_argument("project", type=Path, help="projenizin ana klasörü")
-    inspect.add_argument("--seed", type=int, default=1)
-    inspect.add_argument(
-        "--experiments", type=int, default=15, help="bütçe: kaç tam deneye yetecek arama"
-    )
+    demo = commands.add_parser("demo", help="hazır bir örnek projeyi yazar ve inceler")
+    demo.add_argument("project", type=Path, nargs="?", default=Path("rag-dedektifi-ornek"))
+    for command in (inspect, demo):
+        command.add_argument("--seed", type=int, default=1)
+        command.add_argument(
+            "--experiments", type=int, default=15, help="bütçe: kaç tam deneye yetecek arama"
+        )
+        command.add_argument(
+            "--max-searches",
+            type=int,
+            help="projeye en çok kaç arama gitsin (ücretli servis)",
+        )
     corpus = commands.add_parser("corpus", help="ilk yardım belgelerinden corpus.jsonl üretir")
     corpus.add_argument("--source", type=Path, help="belgelerin yerel kopyası (yoksa indirilir)")
     wiki = commands.add_parser("wiki", help="Vikipedi tabanlı ikinci veri setini indirir")
@@ -474,6 +505,11 @@ def run(args: argparse.Namespace) -> int:
             print(f"Oluşturuldu: {path}")
         print(f"İki dosyayı doldurun, sonra: rag-dedektifi check {args.project}")
         return 0
+    if args.command == "demo":
+        copy_example(args.project)
+        print(f"Örnek proje yazıldı: {args.project}")
+        args.python = sys.executable  # örnek hiçbir paket istemez
+        args.command = "inspect"
     if args.command in ("check", "inspect") or is_local(getattr(args, "project", None)):
         if args.command in ("connect", "learn", "exam"):
             raise LocalError(f"{args.command} komutu kendi projeniz için gerekmez")

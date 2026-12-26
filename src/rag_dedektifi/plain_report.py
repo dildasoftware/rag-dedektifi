@@ -78,8 +78,8 @@ def plain_report(
         if examples := _examples(lab, finding):
             lines += ["Kaybolan sorulardan örnekler:", "", *examples, ""]
     lines += ["## Düzeltme önerileri", ""]
-    if weak:
-        lines += [f"Düzeltmeler en büyük {min(len(weak), FIXED_WEAKNESSES)} açıkta sınandı.", ""]
+    if tested := len({f.components for f, _ in pairs if f.fixes}):
+        lines += [f"Düzeltmeler en büyük {tested} açıkta sınandı.", ""]
     for fix, advice in FIX_ADVICE.items():
         if works := [(f, v) for f, v in fixed if f.fixes == (fix,)]:
             lines += [f"**{fix}:** {advice}", ""]

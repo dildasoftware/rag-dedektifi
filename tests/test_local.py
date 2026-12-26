@@ -190,3 +190,37 @@ def test_unconfirmed_loss_is_not_called_harmless(make_lab):
 def test_runner_needs_only_the_standard_library():
     source = local.RUNNER.read_text(encoding="utf-8")
     assert "rag_dedektifi" not in source.replace("Anlaşma: external.py", "")
+
+
+def test_search_limit_is_never_exceeded(project, capsys):
+    counter = "\nimport pathlib\ndef ara(soru, limit):\n    with open('sayac.txt', 'a') as d:\n"
+    counter += "        d.write('x')\n    return bul(soru)[:limit]\n"
+    fill(project, questions(), BRIDGE + counter)
+    assert run("inspect", project, "--max-searches", "250") == 0
+    assert (project / "sayac.txt").stat().st_size <= 250
+    out = capsys.readouterr().out
+    report = (project / "dedektif" / "rapor.md").read_text(encoding="utf-8")
+    assert "Arama sınırı (250) dolduğu için sınanamayanlar" in out
+    assert "Arama sınırı (250) dolduğu için sınanamayanlar" in report
+    assert "DOĞRULANDI" in report  # sınıra kadar yapılanlar boşa gitmez
+    assert run("inspect", project, "--max-searches", "50") == 1
+    assert "en az 120 olmalı" in capsys.readouterr().err
+
+
+def test_demo_runs_without_any_setup(tmp_path, capsys):
+    target = tmp_path / "ornek"
+    assert main(["demo", str(target)]) == 0
+    assert "- ascii: DOĞRULANDI" in capsys.readouterr().out
+    assert (target / "dedektif" / "rapor.md").exists()
+    assert not (local.EXAMPLE / "dedektif" / "rapor.md").exists()  # paketin içi kirlenmez
+    assert main(["demo", str(target)]) == 1
+    assert "zaten var" in capsys.readouterr().err
+
+
+def test_closed_service_gives_a_hint(project, capsys):
+    bridge = (
+        BRIDGE + "\ndef ara(soru, limit):\n    raise ConnectionRefusedError('Connection refused')"
+    )
+    fill(project, questions(), bridge)
+    assert run("check", project) == 1
+    assert "servisi açık mı" in capsys.readouterr().err

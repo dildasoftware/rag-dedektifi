@@ -1,0 +1,28 @@
+soru,dogru
+Üye olmak için hangi belgeler gerekir?,uyelik-1
+Üyelik ücretli mi?,uyelik-2
+Küçük çocukların üyeliğini kim yapar?,uyelik-3
+Aynı anda kaç kitap ödünç alabilirim?,odunc-1
+Ödünç süresi kaç gün?,odunc-2
+Sözlükler ödünç verilir mi?,odunc-3
+Geç getirilen kitap için ne kadar ödenir?,gecikme-1
+Hastalık raporum var gecikme bedeli öder miyim?,gecikme-3
+Kaybolan kitabın yerine ne yapmalıyım?,kayip-1
+Islanan kitabı nereye bildirmeliyim?,kayip-2
+Üye kartı kayboldu yenisi ne zaman hazır olur?,kayip-3
+Hafta içi kaçta açılıyor?,saat-1
+Pazar günleri açık mı?,saat-2
+Sınav haftalarında salon kaça kadar açık?,saat-3
+Salona yiyecek sokabilir miyim?,salon-2
+Çalışma odası en az kaç kişi için ayrılır?,oda-1
+Çalışma odasına geç kalırsak ne olur?,oda-3
+Bilgisayarları kaç saat kullanabilirim?,bilgisayar-1
+Çıktı almak kaç kuruş?,bilgisayar-2
+Kablosuz ağ şifresi nerede yazıyor?,bilgisayar-3
+Eski dergileri bağışlayabilir miyim?,bagis-2
+Masal saati hangi gün?,cocuk-1
+Görme engelliler için sesli kitap var mı?,engelli-1
+Tekerlekli sandalye girişi nerede?,engelli-2
+Yazar söyleşileri ne zaman yapılıyor?,etkinlik-1
+Etkinliklere nasıl kayıt olurum?,etkinlik-2
+Kitap kulübü hangi akşam toplanıyor?,etkinlik-3
