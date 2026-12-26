@@ -17,3 +17,21 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run pytest
+
+  # Yeni kullanıcının yolu: paketi kur, örneği çalıştır, kendi projesini bağla.
+  kurulum:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build --out-dir paket
+      - shell: bash
+        run: |
+          uv tool install --python ${{ matrix.python }} paket/*.whl
+          echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
+      - run: uv run --no-project --python ${{ matrix.python }} betikler/kurulum_dene.py

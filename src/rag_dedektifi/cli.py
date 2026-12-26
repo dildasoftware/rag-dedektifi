@@ -12,6 +12,7 @@ from collections import Counter
 from collections.abc import Callable, Collection, Mapping
 from contextlib import ExitStack
 from functools import partial
+from importlib.metadata import version
 from pathlib import Path
 from statistics import mean
 
@@ -60,6 +61,7 @@ from rag_dedektifi.stress import stress_repeated
 from rag_dedektifi.text import ANALYZERS
 from rag_dedektifi.wiki_eval import write_wiki_dataset
 
+DIST = "rag-dedektifi"
 DEFAULT_DATASET = Path("data/ilk-yardim")
 WIKI_DATASET = Path("data/turkce-rag-eval")
 ENGINES = ("bm25", "anlamsal", "hibrit")
@@ -413,6 +415,7 @@ def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="rag-dedektifi")
+    parser.add_argument("--version", action="version", version=f"rag-dedektifi {version(DIST)}")
     commands = parser.add_subparsers(dest="command", required=True)
     # Kendi projesini sınayan kullanıcının üç adımı.
     start = commands.add_parser("init", help="kendi projeniz için doldurulacak iki dosyayı açar")
