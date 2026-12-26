@@ -48,7 +48,14 @@ from rag_dedektifi.local import (
 from rag_dedektifi.local import warnings as quality_notes
 from rag_dedektifi.plain_report import plain_report, user_findings
 from rag_dedektifi.projects import ProjectError, connect, load_project, open_search
-from rag_dedektifi.report import score, to_json, to_markdown, verdict_name, verdict_text
+from rag_dedektifi.report import (
+    findings_json,
+    score,
+    to_json,
+    to_markdown,
+    verdict_name,
+    verdict_text,
+)
 from rag_dedektifi.stress import stress_repeated
 from rag_dedektifi.text import ANALYZERS
 from rag_dedektifi.wiki_eval import write_wiki_dataset
@@ -175,11 +182,12 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
         print(f"DİKKAT {notes[-1]}")
     output = args.project / LOCAL_FOLDER / "rapor.md"
     output.write_text(plain_report(args.dataset.name, lab, findings, verdicts, notes), "utf-8")
+    output.with_suffix(".json").write_text(findings_json(findings, verdicts), "utf-8")
     for finding, verdict in zip(findings, verdicts, strict=True):
         if verdict.is_confirmed:
             print(f"- {verdict_name(finding)}: {verdict_text(finding, verdict)}")
     print(f"Projenizde {args.opened.search_count} arama yapıldı")
-    print(f"Rapor: {output}")
+    print(f"Rapor: {output} (programlar için: {output.with_suffix('.json').name})")
     return 0
 
 

@@ -52,6 +52,22 @@ def verdict_text(finding: Finding, verdict: Verdict) -> str:
     return text
 
 
+def findings_json(findings: list[Finding], verdicts: list[Verdict]) -> str:
+    """Kullanıcı raporundaki bulguların programla okunan hâli; oranlar 0-1 arasında."""
+    rows = [
+        {
+            "bozulma": list(finding.components),
+            "duzeltme": list(finding.fixes),
+            "karar": verdict_text(finding, verdict).split(":")[0],
+            "kayip": verdict.loss / verdict.total,
+            "duzeltme_ise_yariyor": verdict.fix_works,
+            "duzeltme_net": verdict.fix.net / verdict.total if verdict.fix else None,
+        }
+        for finding, verdict in zip(findings, verdicts, strict=True)
+    ]
+    return json.dumps(rows, ensure_ascii=False, indent=2)
+
+
 def to_json(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> str:
     content = {
         **details,

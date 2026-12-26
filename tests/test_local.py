@@ -93,7 +93,7 @@ def test_check_then_inspect(project, capsys):
     assert "Bütün harfler küçük yazılır (0 / 24 kayıp)" in report
     # Yalnızca kullanıcının klasörüne yazılır.
     names = {p.name for p in (project / "dedektif").iterdir()} - {"__pycache__"}
-    assert names == {"arama.py", "sorular.csv", "rapor.md"}
+    assert names == {"arama.py", "sorular.csv", "rapor.md", "rapor.json"}
 
 
 def test_few_questions_are_warned_before_measuring(project, capsys):

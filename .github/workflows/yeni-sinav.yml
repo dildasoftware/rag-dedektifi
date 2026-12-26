@@ -1,0 +1,71 @@
+# Sınavın 2. bölümü: hiç görülmemiş projeler. Kurallar docs/son-sinav.md içinde.
+# Gerçek adaylarla yalnızca kurallar onaylandıktan sonra, BİR KEZ çalıştırılır.
+# Varsayılan `ornek`, aracın kendi kurgusal projesidir: yanlışlıkla başlatmak sınavı harcamaz.
+name: Yeni proje sınavı
+on:
+  workflow_dispatch:
+    inputs:
+      adaylar:
+        description: sinav/ altındaki klasör adları (JSON listesi); ornek = prova
+        required: true
+        default: '["ornek"]'
+      sayi:
+        description: Kararda beklenen proje sayısı
+        required: true
+        default: '1'
+permissions:
+  contents: read
+jobs:
+  olcum:
+    strategy:
+      fail-fast: false
+      matrix:
+        aday: ${{ fromJSON(inputs.adaylar) }}
+        is: [test, 611, 612, 613, 614, 615]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      ADAY: ${{ matrix.aday }}
+      IS: ${{ matrix.is }}
+      PROJE: dis/sinav-${{ matrix.aday }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # dış projenin kodu depo anahtarını göremesin
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - id: model
+        if: matrix.aday != 'ornek'
+        run: echo "ad=$(sed -n 's/^ollama = "\(.*\)"/\1/p' "sinav/$ADAY/aday.toml")" >> "$GITHUB_OUTPUT"
+      - if: steps.model.outputs.ad != ''
+        uses: ./.github/actions/ollama
+        with:
+          modeller: ${{ steps.model.outputs.ad }}
+      - if: matrix.aday != 'ornek'
+        run: uv run python betikler/sinav_hazirla.py "$ADAY"
+      - if: matrix.aday == 'ornek'
+        run: mkdir -p dis && uv run rag-dedektifi demo "$PROJE"
+      - run: uv run python betikler/yeni_sinav.py ayir "$PROJE"
+      - run: mkdir cikti
+      - if: matrix.is == 'test'
+        run: uv run python betikler/yeni_sinav.py olc "$PROJE" cikti/test.json
+      - if: matrix.is != 'test'
+        run: uv run rag-dedektifi inspect "$PROJE" --seed "$IS" && cp "$PROJE/dedektif/rapor.json" cikti/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.aday }}-${{ matrix.is }}
+          path: cikti/
+
+  # Bir iş bile düşerse çalışmaz; düşen iş yinelenince (Re-run failed jobs) sonuç yazılır.
+  karar:
+    needs: olcum
+    runs-on: ubuntu-latest
+    env:
+      SAYI: ${{ inputs.sayi }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: olcum
+      - run: uv run --locked python betikler/yeni_sinav.py karar olcum "$SAYI"
