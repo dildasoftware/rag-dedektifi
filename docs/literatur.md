@@ -52,5 +52,5 @@ ajan. Bu birleşimin tamamına rastlamadık.
   ([2024](https://aclanthology.org/2024.ecnlp-1.7.pdf)) hata türlerinden okunduğu gibi yazma ve
   çift ünsüzle başlayan yabancı sözcükler eklendi (`okundugu_gibi`). Araya ünlü ekleme kuralı
   Ekiyor'un (2009) örneklerine dayanır
-  ([makale](https://tdkbelleten.gov.tr/tam-metin-pdf/838/tur)). Marka yazımı eksik: bağlı
-  projelerin sorularında marka adı neredeyse yok.
+  ([makale](https://tdkbelleten.gov.tr/tam-metin-pdf/838/tur)). Marka yazımı eksik. İlaç adları
+  içeren bir proje bağlandığı için artık sınanabilir.

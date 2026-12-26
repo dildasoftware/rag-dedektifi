@@ -15,7 +15,7 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 2 | Türkçe varyasyon üretici | Tamam |
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
-| 5a | Başka projelerin gerçek aramasına bağlanma | Yedi proje bağlandı (altı alan) |
+| 5a | Başka projelerin gerçek aramasına bağlanma | Sekiz proje bağlandı (yedi alan) |
 | 5b | Deneyim hafızası | Kelime aramasında az denemede faydalı (7 / 7 proje); modelli aramada kanıtlanmadı |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
 | 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |
@@ -25,7 +25,8 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 
 - `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
   10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
-- **Türkçe harfsiz yazım** ("yanik") yedi projenin beşinde soruların %10'undan fazlasını kaybettiriyor.
+- **Türkçe harfsiz yazım** ("yanik") kelime aramasında yedi projenin beşinde, modelli aramada altı
+  sistemin dördünde soruların %10'undan fazlasını kaybettiriyor.
 - **Deneyim hafızası kelime aramasında işe yarıyor:** az deneme hakkı varken yedi projenin
   yedisinde daha çok hata buldurdu (p = 0,016). Modelli aramada (altı sistem) kanıtlanmadı
   (p = 0,125).
@@ -88,15 +89,16 @@ uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/turkish-regulatio
 | Proje | Konu | Bağlanan arama |
 |---|---|---|
 | [turkish-regulation-rag](https://github.com/SETOsfk/turkish-regulation-rag) (MIT) | KVKK ve bankacılık mevzuatı | `bm25`, `anlamsal`, `son` |
-| [bogazici-regulation-assistant](https://github.com/fzorbozan/bogazici-regulation-assistant) (MIT) | Boğaziçi Üniversitesi yönetmelikleri | `bm25` |
+| [bogazici-regulation-assistant](https://github.com/fzorbozan/bogazici-regulation-assistant) (MIT) | Boğaziçi Üniversitesi yönetmelikleri | `bm25`, `hibrit` |
 | [yerel-rag-asistani](https://github.com/HuseyincanErgin/yerel-rag-asistani) (MIT) | Yazılım ve yapay zekâ notları | `bm25` |
 | [turkish-rag-eval](https://github.com/RizgarOzan/turkish-rag-eval) (MIT, metin CC BY-SA 4.0) | Türkçe Vikipedi | `bm25`, `hibrit` |
 | [consultqa](https://github.com/ozlemhakdagli/consultqa) (Apache-2.0) | Yazılım sürüm notları | `bm25`, `hibrit` |
 | [telcoai-enterprise-agent](https://github.com/GokceKahraman/telcoai-enterprise-agent) (MIT) | Telekom müşteri desteği (kurgusal) | `kelime`, `anlamsal` |
 | [İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim) | İlk yardım ve afet | `bm25` (kelime araması kısmı) |
+| [ilacasistani](https://github.com/sudenurozturkk/ilacasistani) (lisans dosyası yok; sahibinin izniyle) | İlaç prospektüsleri | `hibrit`; Node.js ve Ollama ister |
 
-**Deneyim hafızası:** `learn` bir projeyi baştan sona ölçer ve yalnızca oranları saklar; soru veya
-belge saklamaz. `--memory` verilirse ajan yeni bir projede bu deneyimi ipucu olarak görür:
+**Deneyim hafızası** (kelime aramasında önerilir): `learn` bir projeyi baştan sona ölçer ve
+yalnızca oranları saklar; soru veya belge saklamaz. `--memory` verilirse ajan yeni bir projede bu deneyimi ipucu olarak görür:
 
 ```bash
 uv run rag-dedektifi learn --project projeler/turkish-regulation-rag
@@ -104,10 +106,10 @@ uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/ilk-yardim-asista
   --memory deneyim
 ```
 
-Yeni proje eklemek için `projeler/` altında üç küçük dosya yeter (kabul ölçütleri:
-[docs/yontem.md](docs/yontem.md)): `proje.toml`, `veri.py`,
-`arama.py`. **Bağlanan projenin kodu bilgisayarınızda çalışır; yalnızca okuyup güvendiğiniz
-projeleri bağlayın.** Projelerin kodu ve belgeleri bu depoya kopyalanmaz.
+Yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py` ve
+`arama.py` (Node.js projesinde `arama.mjs`). Kabul ölçütleri: [docs/yontem.md](docs/yontem.md).
+**Bağlanan projenin kodu bilgisayarınızda çalışır; yalnızca okuyup güvendiğiniz projeleri
+bağlayın.** Projelerin kodu ve belgeleri bu depoya kopyalanmaz.
 
 ## Veri
 

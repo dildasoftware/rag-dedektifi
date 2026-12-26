@@ -63,8 +63,13 @@ program olarak çalışır. Ona yalnızca soru gönderilir, sıralı parça kiml
   doğrudan çağrı 42 sorunun hepsinde, `bogazici-regulation-assistant` ise yayımlanan sonuçla 26
   sorunun hepsinde aynı ilk doğru sırayı verdi. `yerel-rag-asistani` doğrudan çağrıyla 81 sorunun
   hepsinde aynı ilk 5 belgeyi verdi; bu projede etiketler belge düzeyindedir.
-- **Etiketler projenindir.** Biz onaylamadığımız için `kontrol_edildi` sayılır ve sonuçlar
-  geçicidir. Bölümler projenin kendi geliştirme / kilitli ayrımını izler;
+- **Sonradan bağlananlar da doğrulandı.** Doğrudan çağrıyla aynı: `turkish-rag-eval` (`bm25` 57,
+  `hibrit` 58 soruda), `consultqa` `bm25`, `ilacasistani` (106 sorgu, sahte gömme sunucusuyla).
+  Yayımlanan sıralamayla aynı: `telcoai-enterprise-agent` `kelime` (54 soru). Yayımlanan ya da
+  projenin kendi hesapladığı ortalama puanla aynı: `telcoai-enterprise-agent` `anlamsal`,
+  `consultqa` `hibrit`, `bogazici-regulation-assistant` `hibrit`.
+- **Etiketler projenindir** (`ilk-yardim` ve `ilacasistani` dışında). Biz onaylamadığımız için
+  `kontrol_edildi` sayılır ve sonuçlar geçicidir. Bölümler projenin kendi geliştirme / kilitli ayrımını izler;
   projede bölüm yoksa her üçüncü soru `test` olur.
 
 ### Bir proje ne zaman kabul edilir?
@@ -81,9 +86,10 @@ program olarak çalışır. Ona yalnızca soru gönderilir, sıralı parça kiml
 
 `ilacasistani` etiketli soru içermiyor; 53 soruyu biz yazdık. Her soru, cevabın geçtiği ifadeyi
 taşır ve `veri.py` bu ifadenin o bölümde bulunduğunu denetler. Soruları 26 Aralık 2026'da
-Dilara topluca onayladı; ilk ölçüm bu onaydan sonra yapıldı. Bu proje, soruda ilaç adı görünce aramayı o ilacın 5 bölümüne daraltıp
-ilk 3'ünü veriyor. Düzgün yazımdaki isabetin büyük kısmı bu yüzden şansla da gelebilir; projeler
-arasında düz isabet değil, bozulmanın yol açtığı kayıp karşılaştırılmalı.
+Dilara topluca onayladı; ilk ölçüm bu onaydan sonra yapıldı.
+
+Bu proje, soruda ilaç adı görünce aramayı o ilacın 5 bölümüne daraltıp ilk 3'ünü veriyor. Düzgün
+yazımdaki isabetin büyük kısmı bu yüzden şansla da gelebilir; projeler arasında düz isabet değil, bozulmanın yol açtığı kayıp karşılaştırılmalı.
 
 ## Deneyim hafızası
 
@@ -132,7 +138,7 @@ bir arama sağladığı gösterilmiştir:
   Metin modele olduğu gibi verilir; küçük harfe çevrilmez, katlanmaz.
 - `hibrit`: İkisinin ilk 50 sonucunu Reciprocal Rank Fusion (k=60) ile birleştirir.
 
-Modeller sabit sürümle yüklenir. Varsayılan `e5-small`; `minilm` karşılaştırma için duruyor.
+Modeller sabit sürümle yüklenir. Varsayılan `e5-small`; `minilm` ve `bge-m3` karşılaştırma için duruyor.
 `e5-small` ölçümü iki ayrı makinede çalıştırıldı ve aynı değerleri verdi.
 
 ## Yazım varyasyonları
@@ -337,3 +343,4 @@ bölümüyle son karşılaştırmada yapılır.
 - Eşleştirmeleri tek kişi onayladı; ikinci bir insanla uyum ölçülmedi.
 - `test` bölümündeki sorular, hazırlık sırasında ilk yardım asistanında bir kez denendi.
   Ayrı test verisi bu yüzden tam olarak "hiç görülmemiş" değildir.
+- Bazı köprüler doğrulanırken projenin bütün soruları, `test` bölümü dahil, düzgün yazımıyla arandı.
