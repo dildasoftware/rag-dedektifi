@@ -3,6 +3,9 @@
 Bu sınav bir kez yapılır. Kuralları Dilara 26 Aralık 2026'da, koşudan önce onayladı.
 Sınavın çalıştığı sürüm: `08f26c1`.
 
+**Sonuç: iki ölçü de geçti** (8 projenin 8'inde artı, p = 0,008). Ayrıntı ve sınırlar:
+[sonuclar.md](sonuclar.md). 2. bölüm, yani yeni projeler, henüz yapılmadı.
+
 ## Neden gerekli?
 
 Bütün bulgular `kesif` sorularında bulundu ve aynı sorularda doğrulandı. Büyük harf ve tam ASCII

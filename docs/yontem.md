@@ -26,7 +26,8 @@ bakmadan, bütün sorulardan üretilen aynı varyasyonların ne kadarında doğr
 ## Veri bölümleri
 
 - `kesif`: Ajan burada deney yapar ve düzeltme arar.
-- `test`: Yalnızca son ölçümde kullanılır.
+- `test`: Yalnızca son ölçümde kullanılır. 26 Aralık 2026'daki [son sınavda](son-sinav.md)
+  kullanıldı; artık "görülmemiş" sayılmaz.
 
 Bir varyasyon her zaman kaynak sorusunun bölümünde kalır.
 

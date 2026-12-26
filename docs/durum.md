@@ -37,6 +37,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 ## Bilinen açıklar ve teknik borç
 
+- Aracın başarısı bağlı projelerin yeni sorularında kanıtlı, hiç görmediği projelerde değil.
+- `test` bölümü kullanıldı. Bundan sonraki iddialar için yeni soru ya da yeni proje gerekir.
 - Modelli aramada ne hafızanın ne dil modelinin üstünlüğü kanıtlı.
 - Ajan az bütçeyi düzeltmelere harcayabiliyor; 5 deneyde önerilmez.
 - İki proje tavan etkisi yüzünden yöntemleri ayırt etmiyor.
@@ -46,20 +48,21 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Eş anlamlı ifade, kelime sırası ve Türkçe-İngilizce karışık sorgular henüz üretilmiyor; bunlar
   anlamı değiştirebileceği için insan onayı ister.
 
-## Sıradaki görev: son sınav
+## Sıradaki görev: son sınavın 2. bölümü için yeni projeler bulmak
 
-Aracın bildirdiği açıklar hiç kullanılmamış sorularda da var mı? Kurallar ve sistemler
-[son-sinav.md](son-sinav.md) içinde. Sınav 26 Aralık 2026'da `08f26c1` sürümüyle başlatıldı.
+Araç, bağlı projelerin yeni sorularında sınandı ve geçti. Hiç görmediği projelerde ne yapacağı
+bilinmiyor. İki aday ayrıldı; p < 0,05 için en az altı proje gerekiyor.
 
 Kabul ölçütleri:
 
-1. Kurallar koşudan önce yazıldı ve Dilara onayladı.
-2. Kod önce uydurma verilerle, sonra `kesif` sorularında prova edildi.
-3. 13 sistemin 26 işi tamamlanmadan sonuç okunmaz.
-4. Sınavdan sonra eşik, yöntem ya da bozulma sonuca göre değiştirilmez.
-5. Sonuç, olumsuz da olsa `sonuclar.md` içinde.
+1. En az altı aday, [yontem.md](yontem.md) içindeki proje ölçütlerini karşılıyor.
+2. En az dört farklı alan; bağlı projelerin belgelerini kullanan aday alınmaz.
+3. Adaylarda yalnızca lisans, kod, soru sayısı ve düzgün yazım denetlenir. Hiçbir bozuk yazım
+   denenmez.
+4. Sınavın kuralları, bütün adaylar belli olduktan sonra ve koşudan önce yazılır.
+5. Yeterli aday çıkmazsa bu yazılır; ölçüt gevşetilmez.
 
-Önceki görev (büyük harf kaybının nedeni) bitti: asıl belirleyici model, kelime araması da koruyor.
+Önceki görev (son sınavın 1. bölümü) bitti: iki ölçü de geçti.
 
 `turkish-rag-eval` hibritinin eksik karşılaştırması da yapıldı: köprü, projenin kendi arayüzüyle 58
 sorunun 58'inde aynı ilk 10 parçayı veriyor. Projenin yayımladığı sonuçla 58 sorunun 56'sı aynı;

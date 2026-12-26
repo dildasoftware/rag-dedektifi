@@ -17,12 +17,16 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 4 | Ajan | Tamam |
 | 5a | Başka projelerin gerçek aramasına bağlanma | Sekiz proje bağlandı (yedi alan) |
 | 5b | Deneyim hafızası | Kelime aramasında az denemede faydalı (7 / 7 proje); modelli aramada kanıtlanmadı |
-| 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
+| 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | Tamam |
 | 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |
+| 5e | Son sınav: hiç kullanılmamış sorular | Geçti; hiç görülmemiş projelerle sınav bekliyor |
 | 6 | Panel ve sonuçlar | |
 
 ## İlk sonuçlar
 
+- **Bulduğu açıklar yeni sorularda da çıkıyor.** Kuralları önceden yazılmış, bir kez yapılan sınavda
+  sekiz projenin sekizinde bildirilen açıklar ötekilerden çok kaybettirdi, önerilen düzeltmeler de
+  işe yaradı (ikisi de p = 0,008). Projeler yeni değildi; yanlış alarmlar da oldu.
 - `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
   10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
 - **Büyük harf kaybını en çok model belirliyor:** sekiz veri setinde MiniLM soruların ortalama

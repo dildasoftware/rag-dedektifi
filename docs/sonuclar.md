@@ -1,6 +1,28 @@
-# Ara sonuçlar (25 Aralık 2026)
+# Sonuçlar (26 Aralık 2026)
 
-Bütün ölçümler `kesif` bölümünde yapıldı. `test` bölümüyle son ölçüm henüz yapılmadı.
+"Son sınav" dışındaki bütün ölçümler `kesif` bölümünde yapıldı.
+
+## Son sınav: açıklar yeni sorularda da var mı?
+
+**Evet.** Araç `kesif` sorularında araştırdı; bildirdikleri, daha önce hiç bozuk yazımla sorulmamış
+`test` sorularında ölçüldü. Kurallar koşudan önce yazıldı, sınav bir kez yapıldı
+([son-sinav.md](son-sinav.md)). 13 sistem, sekiz proje, 26 işin 26'sı tamam.
+
+| Ölçü | Ortalama | Projelere göre | Kaç projede artı? | p |
+|---|---:|---:|---:|---:|
+| 1. Bildirilen açıkların kaybı eksi bildirilmeyenlerinki | +17,2 puan | +2,4 ile +59,1 | 8 / 8 | 0,008 |
+| 2. Önerilen düzeltmelerin net etkisi | +26,9 puan | +3,2 ile +61,1 | 8 / 8 | 0,008 |
+
+- **Ortalamayı bir proje yükseltiyor.** En yüksek değer çıkarılınca ilk ölçü yaklaşık +11 puan.
+- **Açık bulmadığı sistemde gerçekten açık yoktu:** bir modelli aramada araç hiçbir koşuda bulgu
+  yazmadı; `test` sorularında da 11 bozulmanın hiçbiri kayıp vermedi.
+- **Yanlış alarm da var:** bir hibrit aramada büyük harf 10 koşunun 10'unda bildirildi, `test`
+  bölümünde bulunan 18 soruda hiç kayıp vermedi. Rastgele harf hataları da birkaç sistemde bazı
+  koşularda bildirildi ama yeni sorularda %5'in altında kaldı.
+- **Ne kanıtlanmadı:** sorular yeni, projeler yeni değil. Aracın hiç görmediği bir projede ne
+  yapacağı ayrı bir sınav ister. İlk ölçü bildirilenleri ötekilerin ortalamasıyla karşılaştırır;
+  bildirilen her açığın tek tek doğru olduğunu göstermez.
+- `test` soruları bundan sonra "görülmemiş" sayılmaz.
 
 ## Arama yöntemleri
 
