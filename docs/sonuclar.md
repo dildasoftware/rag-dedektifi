@@ -321,12 +321,12 @@ sütunu net etki, düzgün yazımda kazanılan ve bozulan sorular dahil):
 | C: hibrit (bge-m3 + BM25) | %19,3 | **%12,1** | %2,6 | ölçülmedi (kayıp eşiğin altında) |
 | D: hibrit (bge-m3 + BM25) | %16,0 | **%11,5** | %3,9 | ölçülmedi (kayıp eşiğin altında) |
 | E: hibrit (qwen3-embedding 0.6b + sözcük örtüşmesi) | %15,2 (bizim BM25) | **%0** | %0 | ölçülmedi (kayıp yok) |
-| F: anlamsal + yeniden sıralayıcı | %30,6 | %7,1 | %9,5 | %+5 |
+| F: anlamsal (bge-m3) + yeniden sıralayıcı | %30,6 | %7,1 | %9,5 | %+5 |
 
-- **Büyük harf açığı modele bağlı görünüyor.** İlk iki sistemden "anlamsal aramanın en büyük açığı
-  büyük harf" sonucunu çıkarmıştık; sonraki iki sistem bunu doğrulamadı. MiniLM ve `e5-small`
-  zorlanıyor, bge-m3'lü iki hibrit az etkileniyor. Hibritteki kelime araması da büyük harfi telafi
-  ediyor olabilir. Sistemler hem model hem veri bakımından farklı; nedeni ayırmak için aynı veride modelleri değiştirmek gerekir.
+- **Büyük harf açığının nedeni belli değil.** İlk iki sistemden "anlamsal aramanın en büyük açığı
+  büyük harf" sonucunu çıkarmıştık; sonrakiler bunu doğrulamadı. bge-m3 hibritte az kaybediyor
+  (C, D: %2,6 ve %3,9), kelime araması olmadan (F) %9,5 kaybediyor. Yani dayanıklılık modelden de
+  hibritteki kelime aramasından da gelebilir. Ayırmak için aynı veride tek tek değiştirmek gerekir.
 - **Türkçe harflerin eksikliği altı sistemin dördünde %10'un üstünde kayıp veriyor.** Yazım
   düzeltme bu dördünde artı net etki verdi (%+18, %+6, %+10, %+12).
 - **Altı sistemin beşinde** modelli aramanın `ascii` kaybı aynı sorulardaki kelime aramasından küçük;
