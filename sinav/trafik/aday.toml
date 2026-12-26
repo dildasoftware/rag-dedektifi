@@ -1,0 +1,7 @@
+# Trafik hukuku: Karayolları Trafik Kanunu maddeleri. Lisans: Apache-2.0
+# Projenin kelime araması. Varsayılan hibriti ayrı bir Qdrant sunucusu istediği için kullanılmadı.
+kaynak = "https://github.com/aliosmankaya/hybrid-legal-retriever"
+commit = "58799da74edc0767532183ddb9c751bfa119f7c9"
+tur = "kelime"
+paketler = ["rank-bm25"]
+hazirla = []

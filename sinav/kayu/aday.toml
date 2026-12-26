@@ -1,0 +1,7 @@
+# Kayseri Üniversitesi yönetmelikleri. Lisans: MIT. Parça = belge sayfası, projenin ölçümü gibi.
+# Projenin dört aşamalı araması, dil modeli (Gemini) çevirisi olmadan.
+kaynak = "https://github.com/erimlers/kayu-rag"
+commit = "cb950e2ac0e09859750695925d1879a36b690011"
+tur = "hibrit"
+paketler = ["pymupdf", "numpy", "sentence-transformers"]
+hazirla = [["asistan/indeksle.py"]]

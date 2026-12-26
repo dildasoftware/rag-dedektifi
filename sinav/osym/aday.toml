@@ -1,0 +1,7 @@
+# ÖSYM sınav kılavuzları. Lisans: MIT. Parça = kılavuz sayfası, etiketler gibi.
+# Projenin BM25 ayarı. Varsayılanı (e5-large + büyük yeniden sıralayıcı) ekran kartsız çok yavaş.
+kaynak = "https://github.com/yusufcanzdemir/turkish-rag-docqa"
+commit = "62d6ddeab1a752b6ed99a8855129459626f27310"
+tur = "kelime"
+paketler = ["pymupdf==1.28.2", "pyyaml==6.0.3", "snowballstemmer==3.1.1", "chromadb==1.5.9", "numpy"]
+hazirla = [["{aday}/indir.py"], ["scripts/ingest.py", "--config", "configs/bm25_snowball.yaml"], ["scripts/build_chunks.py", "--config", "configs/bm25_snowball.yaml"]]

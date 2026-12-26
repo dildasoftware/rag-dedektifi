@@ -1,0 +1,7 @@
+# Örnek kişisel notlar. Lisans: MIT. Parça = not dosyası, etiketler gibi.
+# Projenin varsayılan araması: bge-m3 + sorudan belge adı tespiti.
+kaynak = "https://github.com/furkancol10/turkish-notes-rag"
+commit = "1d458207e06607d6f42b4a5b0ce24d273aacbdbb"
+tur = "anlamsal"
+paketler = ["beautifulsoup4", "chromadb", "numpy", "ollama", "pymupdf", "python-docx", "pyyaml", "sentence-transformers"]
+hazirla = [["-c", "from src.pipeline import build_index; print(build_index().summary())"]]

@@ -1,0 +1,28 @@
+# Elle başlatılır: sınav adaylarını bağlar ve yalnızca düzgün yazımla dener.
+name: Sınav adayları
+on:
+  workflow_dispatch:
+    inputs:
+      adaylar:
+        description: sinav/ altındaki klasör adları (JSON listesi)
+        required: true
+        default: '["trafik", "osym", "vergi", "kap", "kayu", "notlar"]'
+permissions:
+  contents: read
+jobs:
+  bagla:
+    strategy:
+      fail-fast: false
+      matrix:
+        aday: ${{ fromJSON(inputs.adaylar) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ADAY: ${{ matrix.aday }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # dış projenin kodu depo anahtarını göremesin
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run python betikler/sinav_hazirla.py "$ADAY"

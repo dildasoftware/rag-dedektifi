@@ -1,0 +1,7 @@
+# Borsa şirketlerinin yıllık raporları (KAP). Lisans: MIT. Parça = rapor sayfası, etiketler gibi.
+# Projenin varsayılan araması: BM25 + bge-m3 + yeniden sıralayıcı + şirket adına göre daraltma.
+kaynak = "https://github.com/emrtunali/kap-analyst"
+commit = "dc934aa18610a95d83655c4c9c1a38951a3ac10e"
+tur = "hibrit"
+paketler = ["pymupdf", "numpy", "httpx", "pydantic", "anthropic", "sentence-transformers"]
+hazirla = [["-m", "kap_analyst", "download"], ["-m", "kap_analyst", "index"]]

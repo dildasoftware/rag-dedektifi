@@ -1,0 +1,6 @@
+# KDV ve Kurumlar Vergisi kanunları. Lisans: MIT. Projenin varsayılan araması: e5-small + BM25.
+kaynak = "https://github.com/theoktay/rag-from-scratch"
+commit = "816cb178282668a3206da5d55d3bc5094ad39106"
+tur = "hibrit"
+paketler = ["numpy", "pypdf", "rank-bm25==0.2.2", "scikit-learn", "sentence-transformers"]
+hazirla = [["-m", "rag", "download"], ["-m", "rag", "ingest"]]
