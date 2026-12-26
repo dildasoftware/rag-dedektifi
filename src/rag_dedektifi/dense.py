@@ -16,6 +16,7 @@ class ModelSpec:
     revision: str  # Sabit sürüm: model güncellenirse sonuçlar sessizce değişmez.
     query_prefix: str = ""
     passage_prefix: str = ""
+    batch_size: int = 32
 
 
 MODELS = {
@@ -31,7 +32,8 @@ MODELS = {
         passage_prefix="passage: ",
     ),
     # Lisans MIT. Bağlı projelerin çoğunun kullandığı model.
-    "bge-m3": ModelSpec("BAAI/bge-m3", "5617a9f61b028005a4858fdac845db406aefb181"),
+    # 8192 token okur; uzun makaleler büyük gruplarla belleği doldurup saatler sürdü.
+    "bge-m3": ModelSpec("BAAI/bge-m3", "5617a9f61b028005a4858fdac845db406aefb181", batch_size=1),
 }
 
 
@@ -42,7 +44,9 @@ def load_encoder(spec: ModelSpec) -> Encoder:
     except ImportError as error:
         raise SystemExit("Anlamsal arama için önce: uv sync --extra anlamsal") from error
     model = SentenceTransformer(spec.name, revision=spec.revision, device="cpu")
-    return lambda texts: model.encode(list(texts), show_progress_bar=False)
+    return lambda texts: model.encode(
+        list(texts), batch_size=spec.batch_size, show_progress_bar=False
+    )
 
 
 def _unit(vectors: np.ndarray) -> np.ndarray:

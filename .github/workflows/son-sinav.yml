@@ -1,0 +1,105 @@
+# Elle başlatılır. `test` bölümüyle yalnızca BİR KEZ çalıştırılır; kurallar docs/son-sinav.md içinde.
+# Varsayılan bölüm `kesif`: yanlışlıkla başlatmak ayrılmış soruları harcamaz.
+name: Son sınav
+on:
+  workflow_dispatch:
+    inputs:
+      bolum:
+        description: kesif = prova, test = gerçek sınav (bir kez)
+        required: true
+        default: kesif
+        type: choice
+        options: [kesif, test]
+      sistemler:
+        description: Sistemler (JSON)
+        required: true
+        default: >-
+          [{"proje": "ilk-yardim-asistani", "arama": "bm25"},
+          {"proje": "bogazici-regulation-assistant", "arama": "bm25"},
+          {"proje": "consultqa", "arama": "bm25"},
+          {"proje": "telcoai-enterprise-agent", "arama": "kelime"},
+          {"proje": "turkish-rag-eval", "arama": "bm25"},
+          {"proje": "turkish-regulation-rag", "arama": "bm25"},
+          {"proje": "yerel-rag-asistani", "arama": "bm25"},
+          {"proje": "bogazici-regulation-assistant", "arama": "hibrit"},
+          {"proje": "consultqa", "arama": "hibrit"},
+          {"proje": "telcoai-enterprise-agent", "arama": "anlamsal"},
+          {"proje": "turkish-rag-eval", "arama": "hibrit"},
+          {"proje": "turkish-regulation-rag", "arama": "son"},
+          {"proje": "ilacasistani", "arama": "hibrit", "gomme": "qwen3-embedding:0.6b"}]
+      bloklar:
+        description: Her sayı, ardışık 5 seed'in ilki (JSON)
+        required: true
+        default: "[601, 606]"
+permissions:
+  contents: read
+jobs:
+  # Hafızayı yalnızca kelime araması kullanır; hepsi `kesif` sorularında, tek işte öğrenilir.
+  ogren:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # dış projenin kodu depo anahtarını göremesin
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: |
+          for sistem in ilk-yardim-asistani:bm25 bogazici-regulation-assistant:bm25 consultqa:bm25 \
+            telcoai-enterprise-agent:kelime turkish-rag-eval:bm25 turkish-regulation-rag:bm25 \
+            yerel-rag-asistani:bm25; do
+            uv run rag-dedektifi connect "projeler/${sistem%%:*}"
+            uv run rag-dedektifi learn --project "projeler/${sistem%%:*}" --search "${sistem##*:}"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deneyim
+          path: deneyim/
+
+  sinav:
+    needs: ogren
+    strategy:
+      fail-fast: false
+      matrix:
+        sistem: ${{ fromJSON(inputs.sistemler) }}
+        blok: ${{ fromJSON(inputs.bloklar) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PROJE: projeler/${{ matrix.sistem.proje }}
+      ARAMA: ${{ matrix.sistem.arama }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - if: matrix.sistem.gomme
+        uses: ./.github/actions/ollama
+        with:
+          modeller: ${{ matrix.sistem.gomme }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: deneyim
+          path: deneyim
+      - run: uv sync --locked
+      - run: uv run rag-dedektifi connect "$PROJE"
+      - run: >-
+          uv run rag-dedektifi exam --project "$PROJE" --search "$ARAMA" --memory deneyim
+          --split ${{ inputs.bolum }} --experiments 15 --seed ${{ matrix.blok }} --repeats 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sinav-${{ matrix.sistem.proje }}-${{ matrix.sistem.arama }}-${{ matrix.blok }}
+          path: results/
+
+  # Bir iş bile düşerse çalışmaz; düşen iş yinelenince (Re-run failed jobs) sonuç yazılır.
+  karar:
+    needs: sinav
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sinav-*
+          path: olcum
+      - run: uv run --locked python betikler/son_sinav.py olcum 13

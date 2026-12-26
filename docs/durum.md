@@ -65,4 +65,4 @@ Kabul ölçütleri:
 sorunun 58'inde aynı ilk 10 parçayı veriyor. Projenin yayımladığı sonuçla 58 sorunun 56'sı aynı;
 nDCG@10 0,614, yayımlanan 0,613. İki sorudaki farkın nedeni araştırılmadı.
 
-Sonra: tek seferlik [son sınav](son-sinav.md). Kuralları taslak; onaylanmadan çalıştırılmaz.
+Sonra: tek seferlik [son sınav](son-sinav.md). Kuralları onaylandı.

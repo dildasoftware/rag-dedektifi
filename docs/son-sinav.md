@@ -1,6 +1,6 @@
-# Son sınav (TASLAK, onay bekliyor)
+# Son sınav
 
-Bu sınav bir kez yapılır. Kurallar onaylanmadan hiçbir `test` sorusu bozuk yazımla aranmayacak.
+Bu sınav bir kez yapılır. Kuralları Dilara 26 Aralık 2026'da, koşudan önce onayladı.
 
 ## Neden gerekli?
 
@@ -34,6 +34,20 @@ bir sette eşiği yalnızca %56 olasılıkla geçer. Doğru bulgular da kalırd�
 - **Karar:** iki ölçü için kesin Wilcoxon işaretli sıra testi ve Holm düzeltmesi. Ortalama artı ve
   p sınırın altındaysa "yeni sorularda da geçerli" yazılır; değilse "kanıtlanmadı".
 - Dil modelli ajan bu kararın dışındadır: önerilen yöntem değil.
+
+Koşudan önce netleştirilen ayrıntılar (onaylanan kuralları değiştirmez):
+
+- **Sistemler (13):** yedi projenin kelime araması ve altı projenin modelli araması.
+- **Bildirilen açık:** aracın yazdığı tek bozulmalı, düzeltmesiz bulgu. Kendi doğrulamasını geçmemiş
+  bulgular da sayılır; onları elemek sonucu olduğundan iyi gösterirdi.
+- **Bildirilmeyenler:** 11 bozulmanın kalanı. Kayıp, `test` bölümünde düzgün yazımda bulunan soruların
+  oranıdır; rastgele bozulmalar 5 seed'in (1001-1005) ortalamasıdır.
+- **Düzeltmenin net etkisi:** bozuk yazımda düzelen eksi bozulan, artı düzgün yazımda kazanılan eksi
+  kaybedilen; aynı paydaya oranla.
+- **Hafıza** yalnızca diğer projelerin `kesif` sorularından gelir.
+- **Kod sınandı:** uydurma verilerle. Benzetimde, yalnızca gürültü varken ilk ölçü %0,7, gerçek
+  açıklar varken %97 oranında geçti (1000'er deneme; gerçek veriden daha düzenli olabilir).
+- **Prova** `kesif` sorularında, iki sistemle ve başka seed ile yapılır.
 
 ## 2. bölüm: hiç görülmemiş projeler
 

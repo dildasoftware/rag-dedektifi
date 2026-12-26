@@ -26,6 +26,7 @@ from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.compare import RUNS, compare, load_scores, record_run, signed_rank_p
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
 from rag_dedektifi.evaluation import Retriever, evaluate
+from rag_dedektifi.exam import measure
 from rag_dedektifi.experience import Memory, learn, save
 from rag_dedektifi.external import ExternalError
 from rag_dedektifi.first_aid import fetch_source, write_corpus
@@ -82,8 +83,10 @@ def engine_builder(args: argparse.Namespace) -> tuple[str, Builder]:
     return name, lambda corpus: HybridSearch(keyword(corpus), semantic(corpus))
 
 
-def make_lab(dataset: Dataset, args: argparse.Namespace, build: Builder, seed: int) -> Lab:
-    """Ajan ve basit yöntemler için aynı deney ortamı. `test` bölümüne dokunmaz."""
+def make_lab(
+    dataset: Dataset, args: argparse.Namespace, build: Builder, seed: int, split: str = "kesif"
+) -> Lab:
+    """Ajan ve basit yöntemler için aynı deney ortamı. `test` bölümünü yalnızca sınav açar."""
     # Hafızadaki düzeltmeler hep sorgu tarafında ölçülür; hafızayla çalışan da öyle ölçmeli.
     query_only = args.project or args.memory
     if query_only:
@@ -98,13 +101,16 @@ def make_lab(dataset: Dataset, args: argparse.Namespace, build: Builder, seed: i
         key = tuple(fixes)
         if key not in systems:
             if query_only:
-                systems[key] = with_query_fixes(dataset.corpus, build(dataset.corpus), fixes)
+                # Sorgu düzeltmesi dizini değiştirmez; belgeler bir kez işlenir.
+                if "dizin" not in args:
+                    args.dizin = build(dataset.corpus)
+                systems[key] = with_query_fixes(dataset.corpus, args.dizin, fixes)
             else:
                 systems[key] = with_fixes(dataset.corpus, build, fixes)
         return systems[key]
 
     kind = ShuffledLab if getattr(args, "shuffled", False) else Lab
-    return kind(dataset, system, "kesif", seed, experiments=args.experiments, fixes=allowed)
+    return kind(dataset, system, split, seed, experiments=args.experiments, fixes=allowed)
 
 
 def search_kind(args: argparse.Namespace) -> str:
@@ -205,6 +211,33 @@ def run_baselines(dataset: Dataset, args: argparse.Namespace) -> int:
     return 0
 
 
+def run_exam(dataset: Dataset, args: argparse.Namespace) -> int:
+    """`kesif` sorularında araştırır, bildirdiklerini `--split` sorularında ölçer.
+
+    Sonucu ekrana yazmaz: bütün işler bitmeden kimse görmesin (docs/son-sinav.md).
+    """
+    name, build = engine_builder(args)
+    memory = load_memory(args.dataset.name, args)
+    # Hafızayı yalnızca kelime araması kullanır; modelli aramada önerilen yöntem düz UCB'dir.
+    use_memory = search_kind(args) == "kelime"
+    if use_memory and not (memory and memory.experiences):
+        print("HATA kelime aramasında deneyim hafızası gerekli", file=sys.stderr)
+        return 1
+    findings = {}
+    for seed in range(args.seed, args.seed + args.repeats):
+        lab = make_lab(dataset, args, build, seed)
+        ucb_policy(lab, random.Random(seed), memory if use_memory else None)
+        findings[seed] = rule_findings(lab)
+    result = measure(make_lab(dataset, args, build, 0, args.split), findings)
+    head = {"veri_seti": args.dataset.name, "arama": name, "bolum": args.split}
+    head["yontem"] = "ucb-hafiza" if use_memory else "ucb"
+    output = Path("results") / f"sinav-{args.dataset.name}-{name}-{args.split}-{args.seed}.json"
+    output.parent.mkdir(exist_ok=True)
+    output.write_text(json.dumps({**head, **result}, ensure_ascii=False, indent=2), "utf-8")
+    print(f"Ölçüm bitti: {output}")
+    return 0
+
+
 def run_agent(dataset: Dataset, args: argparse.Namespace) -> int:
     """Ajanı çalıştırır, bulgularını doğrular ve raporu yazar. `test` bölümüne dokunmaz."""
     llm = Ollama(args.llm, args.seed, args.ollama_url, args.think)
@@ -295,16 +328,21 @@ def main(argv: list[str] | None = None) -> int:
     versus.add_argument("first")
     versus.add_argument("second")
     versus.add_argument("--runs", type=Path, nargs="+", default=[RUNS], help="koşu dosyaları")
-    for command in (detective, simple):
+    final = commands.add_parser("exam", help="bildirilen açıkları başka bir soru bölümünde ölçer")
+    final.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")
+    # `test` bir kez kullanılabilir; bu yüzden varsayılan değildir.
+    final.add_argument("--split", choices=SPLITS, default="kesif")
+    for command in (detective, simple, final):
         command.add_argument("--seed", type=int, default=1)
+        command.add_argument("--memory", type=Path, help="deneyim hafızası klasörü (önce: learn)")
+        command.add_argument(
+            "--experiments", type=int, default=15, help="bütçe: kaç tam deneye yetecek arama"
+        )
+    for command in (detective, simple):
         command.add_argument(
             "--shuffled",
             action="store_true",
             help="sınav: yönteme yanlış deneylerin sonucunu gösterir",
-        )
-        command.add_argument("--memory", type=Path, help="deneyim hafızası klasörü (önce: learn)")
-        command.add_argument(
-            "--experiments", type=int, default=15, help="bütçe: kaç tam deneye yetecek arama"
         )
     study = commands.add_parser("learn", help="bir sistemi ölçüp deneyim hafızasına ekler")
     study.add_argument("--memory", type=Path, default=MEMORY)
@@ -315,6 +353,7 @@ def main(argv: list[str] | None = None) -> int:
         (detective, "anlamsal"),
         (simple, "anlamsal"),
         (study, "bm25"),
+        (final, "bm25"),
     ):
         command.add_argument("--engine", choices=ENGINES, default=engine)
         command.add_argument("--model", choices=MODEL_NAMES, default="e5-small")
@@ -325,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
     link.add_argument("project", type=Path, help="örneğin projeler/turkish-regulation-rag")
     for command in (measure, strain):
         command.add_argument("--split", choices=SPLITS, default="kesif")
-    for command in (corpus, validate, review, measure, strain, detective, simple, study):
+    for command in (corpus, validate, review, measure, strain, detective, simple, study, final):
         command.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     args = parser.parse_args(argv)
     with ExitStack() as args.resources:
@@ -373,6 +412,8 @@ def run(args: argparse.Namespace) -> int:
         return 0
     if args.command == "agent":
         return run_agent(dataset, args)
+    if args.command == "exam":
+        return run_exam(dataset, args)
     if args.command == "learn":
         return run_learn(dataset, args)
     if args.command == "baseline":
