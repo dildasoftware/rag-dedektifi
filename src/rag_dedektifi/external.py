@@ -5,6 +5,9 @@ değişmez. Aradaki köprü, satır başına bir JSON konuşur:
 
     giden: {"soru": "yanığa ne yapılır", "limit": 10}
     gelen: {"sonuclar": [["parça kimliği", 0.83], ...]}   ya da   {"hata": "mesaj"}
+
+Kullanıcının kendi projesinde ilk satır {"parcalar": true} olur; cevap da
+{"parcalar": {"parça kimliği": "metin", ...}}.
 """
 
 import json
@@ -79,10 +82,30 @@ class ExternalSearch:
             raise ExternalError("dış arama kapalı")
         if (query, limit) in self._seen:
             return list(self._seen[query, limit])
+        line = self._ask({"soru": query, "limit": limit})
+        self._seen[query, limit] = self._parse(line)[:limit]
+        return list(self._seen[query, limit])
+
+    def passages(self) -> dict[str, str]:
+        """Projenin bütün parçaları; bundan sonra yalnızca bu kimlikler kabul edilir."""
+        line = self._ask({"parcalar": True})
+        try:
+            passages = dict(self._reply(line)["parcalar"])
+        except (ValueError, KeyError, TypeError) as error:
+            raise self._fail(f"dış aramanın cevabı anlaşılamadı: {line[:200]!r}") from error
+        self._known = frozenset(passages)
+        return passages
+
+    @property
+    def search_count(self) -> int:
+        """Projeye gerçekten gönderilen arama sayısı."""
+        return len(self._seen)
+
+    def _ask(self, request: dict) -> bytes:
         wait = self._waits.pop() if len(self._waits) > 1 else self._waits[0]
         try:
             # json.dumps ASCII üretir: iki tarafın karakter kodlaması farklı olsa da bozulmaz.
-            self._process.stdin.write(json.dumps({"soru": query, "limit": limit}).encode() + b"\n")
+            self._process.stdin.write(json.dumps(request).encode() + b"\n")
             self._process.stdin.flush()
             line = self._lines.get(timeout=wait)
         except OSError:
@@ -92,14 +115,17 @@ class ExternalSearch:
         if line is None:
             self._process.wait(timeout=10)
             raise self._fail(f"dış arama durdu:\n{self._log_tail()}")
-        self._seen[query, limit] = self._parse(line)[:limit]
-        return list(self._seen[query, limit])
+        return line
+
+    def _reply(self, line: bytes) -> dict:
+        reply = json.loads(line)
+        if "hata" in reply:
+            raise self._fail(f"dış arama hata verdi: {reply['hata']}")
+        return reply
 
     def _parse(self, line: bytes) -> list[tuple[str, float]]:
         try:
-            reply = json.loads(line)
-            if "hata" in reply:
-                raise self._fail(f"dış arama hata verdi: {reply['hata']}")
+            reply = self._reply(line)
             rows = [(str(passage_id), float(score)) for passage_id, score in reply["sonuclar"]]
         except (ValueError, KeyError, TypeError) as error:
             raise self._fail(f"dış aramanın cevabı anlaşılamadı: {line[:200]!r}") from error

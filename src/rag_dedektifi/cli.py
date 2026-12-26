@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from collections import Counter
 from collections.abc import Callable, Collection, Mapping
 from contextlib import ExitStack
@@ -29,11 +30,16 @@ from rag_dedektifi.evaluation import Retriever, evaluate
 from rag_dedektifi.exam import measure
 from rag_dedektifi.experience import Memory, learn, save
 from rag_dedektifi.external import ExternalError
+from rag_dedektifi.failure import DEFAULT_K, first_relevant_rank
 from rag_dedektifi.first_aid import fetch_source, write_corpus
 from rag_dedektifi.fixes import FIXES, QUERY_FIXES, with_fixes, with_query_fixes
 from rag_dedektifi.hybrid import HybridSearch
-from rag_dedektifi.lab import Lab, ShuffledLab, Verdict
+from rag_dedektifi.lab import Lab, LabError, ShuffledLab, Verdict
 from rag_dedektifi.llm import LLMError, Ollama
+from rag_dedektifi.local import FOLDER as LOCAL_FOLDER
+from rag_dedektifi.local import LocalError, build_dataset, create, is_local, open_local
+from rag_dedektifi.local import warnings as quality_notes
+from rag_dedektifi.plain_report import plain_report, user_findings
 from rag_dedektifi.projects import ProjectError, connect, load_project, open_search
 from rag_dedektifi.report import score, to_json, to_markdown, verdict_name, verdict_text
 from rag_dedektifi.stress import stress_repeated
@@ -52,6 +58,8 @@ Builder = Callable[[Mapping[str, Passage]], Retriever]
 
 def engine_builder(args: argparse.Namespace) -> tuple[str, Builder]:
     """Seçilen aramayı kuran işlevi, sonuç dosyasında kullanılacak adıyla birlikte verir."""
+    if getattr(args, "opened", None):  # kullanıcının kendi projesi
+        return "yerel", lambda corpus: args.opened
     if args.project:
         opened: list[Retriever] = []
 
@@ -81,6 +89,73 @@ def engine_builder(args: argparse.Namespace) -> tuple[str, Builder]:
         return f"anlamsal-{args.model}", semantic
     name = f"hibrit-{args.analyzer}-{args.model}"
     return name, lambda corpus: HybridSearch(keyword(corpus), semantic(corpus))
+
+
+def open_user_project(args: argparse.Namespace) -> Dataset:
+    """Kullanıcının kendi projesini başlatır, parçalarını ve sorularını okur."""
+    folder = args.project.resolve()
+    if getattr(args, "memory", None):
+        raise LocalError("deneyim hafızası kendi projenizde henüz kullanılamıyor")
+    search = open_local(folder, args.python)
+    args.opened = args.resources.enter_context(search)
+    args.search, args.dataset = "ara", Path(folder.name)
+    return build_dataset(search.passages(), folder / LOCAL_FOLDER / "sorular.csv")
+
+
+def run_check(dataset: Dataset, args: argparse.Namespace) -> int:
+    """Bağlantıyı düzgün yazılmış sorularla dener; bozuk yazım kullanmaz."""
+    started = time.monotonic()
+    missed = []
+    for query in dataset.queries.values():
+        ranking = [passage_id for passage_id, _ in args.opened.search(query.text, limit=10)]
+        rank = first_relevant_rank(ranking, dataset.qrels[query.id])
+        if rank is None or rank > DEFAULT_K:
+            missed.append(query)
+    total, found = len(dataset.queries), len(dataset.queries) - len(missed)
+    seconds = (time.monotonic() - started) / total
+    print(f"Bağlantı çalışıyor: {len(dataset.corpus)} parça, {total} soru")
+    print(f"Düzgün yazımda doğru parçası ilk 5'te olan soru: {found} / {total}")
+    print(f"Bir arama yaklaşık {seconds:.2f} saniye sürüyor")
+    for query in missed[:3]:
+        correct = ", ".join(sorted(dataset.qrels[query.id]))
+        print(f"  Bulunamadı: {query.text} (beklenen: {correct})")
+    if not found:
+        print(
+            "HATA hiçbir sorunun doğru parçası bulunamadı. ara() ile parcalar() aynı kimlikleri "
+            "kullanıyor mu, sorular.csv doğru parçaları gösteriyor mu?",
+            file=sys.stderr,
+        )
+        return 1
+    for note in quality_notes(found, dataset):
+        print(f"DİKKAT {note}")
+    # Denediğimiz üç projede inceleme, bulunan soru başına 14-35 arama yaptı.
+    print(
+        f"İnceleme genelde {15 * found}-{35 * found} arama yapar (yaklaşık "
+        f"{max(1, round(35 * found * seconds / 60))} dakika). Aramanız ücretli bir servis "
+        "kullanıyorsa önce maliyetini hesaplayın."
+    )
+    print(f"Sıradaki adım: rag-dedektifi inspect {args.project}")
+    return 0
+
+
+def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
+    """Dil modeli kullanmadan araştırır ve sade raporu projenin `dedektif` klasörüne yazar."""
+    _, build = engine_builder(args)
+    lab = make_lab(dataset, args, build, args.seed)
+    print(f"{len(lab.found)} soruyla {args.experiments} deney yapılıyor...", flush=True)
+    ucb_policy(lab, random.Random(args.seed))
+    findings = user_findings(lab)
+    print(f"{len(findings)} bulgu yeni denemelerle sınanıyor...", flush=True)
+    verdicts = [lab.verify(finding) for finding in findings]
+    notes = quality_notes(len(lab.found), dataset)
+    output = args.project / LOCAL_FOLDER / "rapor.md"
+    output.write_text(plain_report(args.dataset.name, lab, findings, verdicts, notes), "utf-8")
+    for finding, verdict in zip(findings, verdicts, strict=True):
+        if verdict.is_confirmed:
+            print(f"- {verdict_name(finding)}: {verdict_text(finding, verdict)}")
+    print(f"Projenizde {args.opened.search_count} arama yapıldı")
+    print(f"Rapor: {output}")
+    return 0
 
 
 def make_lab(
@@ -306,6 +381,16 @@ def main(argv: list[str] | None = None) -> int:
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="rag-dedektifi")
     commands = parser.add_subparsers(dest="command", required=True)
+    # Kendi projesini sınayan kullanıcının üç adımı.
+    start = commands.add_parser("init", help="kendi projeniz için doldurulacak iki dosyayı açar")
+    check = commands.add_parser("check", help="kendi projenizin bağlantısını dener")
+    inspect = commands.add_parser("inspect", help="kendi projenizi inceler ve rapor yazar")
+    for command in (start, check, inspect):
+        command.add_argument("project", type=Path, help="projenizin ana klasörü")
+    inspect.add_argument("--seed", type=int, default=1)
+    inspect.add_argument(
+        "--experiments", type=int, default=15, help="bütçe: kaç tam deneye yetecek arama"
+    )
     corpus = commands.add_parser("corpus", help="ilk yardım belgelerinden corpus.jsonl üretir")
     corpus.add_argument("--source", type=Path, help="belgelerin yerel kopyası (yoksa indirilir)")
     wiki = commands.add_parser("wiki", help="Vikipedi tabanlı ikinci veri setini indirir")
@@ -360,6 +445,8 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--analyzer", choices=ANALYZERS, default="ilk5")
         command.add_argument("--project", type=Path, help="dış proje klasörü (önce: connect)")
         command.add_argument("--search", help="dış projenin arama biçimi (varsayılan: ilki)")
+    for command in (check, inspect, measure, strain, detective, simple):
+        command.add_argument("--python", help="projenizin Python'u (varsayılan: kendisi bulur)")
     link = commands.add_parser("connect", help="bir dış projeyi indirir ve sorularını hazırlar")
     link.add_argument("project", type=Path, help="örneğin projeler/turkish-regulation-rag")
     for command in (measure, strain):
@@ -370,12 +457,27 @@ def main(argv: list[str] | None = None) -> int:
     with ExitStack() as args.resources:
         try:
             return run(args)
-        except (ExternalError, ProjectError, subprocess.CalledProcessError) as error:
+        except (
+            ExternalError,
+            LabError,
+            LocalError,
+            ProjectError,
+            subprocess.CalledProcessError,
+        ) as error:
             print(f"HATA {error}", file=sys.stderr)
             return 1
 
 
 def run(args: argparse.Namespace) -> int:
+    if args.command == "init":
+        for path in create(args.project):
+            print(f"Oluşturuldu: {path}")
+        print(f"İki dosyayı doldurun, sonra: rag-dedektifi check {args.project}")
+        return 0
+    if args.command in ("check", "inspect") or is_local(getattr(args, "project", None)):
+        if args.command in ("connect", "learn", "exam"):
+            raise LocalError(f"{args.command} komutu kendi projeniz için gerekmez")
+        return run_measurement(open_user_project(args), args)
     if getattr(args, "project", None):
         args.project = load_project(args.project)
         args.dataset = args.project.dataset
@@ -410,6 +512,15 @@ def run(args: argparse.Namespace) -> int:
         args.output.write_text(review_page(dataset), encoding="utf-8")
         print(f"Onay listesi: {args.output}")
         return 0
+    return run_measurement(dataset, args)
+
+
+def run_measurement(dataset: Dataset, args: argparse.Namespace) -> int:
+    """Veri seti hazır olan komutlar."""
+    if args.command == "check":
+        return run_check(dataset, args)
+    if args.command == "inspect":
+        return run_inspect(dataset, args)
     if args.command == "agent":
         return run_agent(dataset, args)
     if args.command == "exam":

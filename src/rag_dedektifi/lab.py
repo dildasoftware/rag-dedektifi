@@ -233,6 +233,13 @@ class Lab:
             clean_gained=tuple(i for i in missed if i not in still_missed) if fixes else (),
         )
 
+    def lost_examples(self, components: Collection[str], seed: int) -> list[tuple[str, str]]:
+        """Kaybolan sorular, (düzgün yazım, bozuk yazım) olarak. Rapor içindir, bütçe dışıdır."""
+        chosen, _ = self._names(components, ())
+        texts = self._corrupted(chosen, seed)
+        lost = self._measure(chosen, (), seed, charge=False).lost
+        return [(self._dataset.queries[i].text, texts[i]) for i in lost]
+
     @property
     def untried_fixes(self) -> list[str]:
         tried = {name for e in self.experiments for name in e.fixes}

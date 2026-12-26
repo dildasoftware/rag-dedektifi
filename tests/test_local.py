@@ -1,0 +1,192 @@
+import sys
+from pathlib import Path
+
+import pytest
+
+from rag_dedektifi import local
+from rag_dedektifi.cli import main
+from rag_dedektifi.lab import Finding, Verdict
+from rag_dedektifi.local import LocalError, build_dataset, find_python
+from rag_dedektifi.plain_report import plain_report, user_findings
+
+# Projenin kendi modülü `arama` adını taşıyor: dedektif/arama.py onu gölgelememeli.
+MODULE = """
+from dataclasses import dataclass
+
+@dataclass
+class Parca:
+    kimlik: int
+    metin: str
+
+KELIMELER = "çığlık söğüt ırmak güğüm ölçü dağcı üşüme bağcı şarkı öğüt ışık çözüm".split()
+PARCALAR = [Parca(n, f"{k} {'ğışçö'[n % 5]}{k}") for n, k in enumerate(KELIMELER * 3)]
+PARCALAR = [Parca(p.kimlik, f"{p.metin} konu{p.kimlik}") for p in PARCALAR]
+
+def bul(soru):
+    print("proje ekrana yazıyor")
+    kelimeler = set(soru.split())
+    puan = {p.kimlik: len(kelimeler & set(p.metin.split())) for p in PARCALAR}
+    return [k for k in sorted(puan, key=lambda k: -puan[k]) if puan[k]]
+"""
+BRIDGE = """
+from arama import PARCALAR, bul
+
+def parcalar():
+    return {p.kimlik: p.metin for p in PARCALAR}
+
+def ara(soru, limit):
+    return bul(soru)[:limit]
+"""
+
+
+@pytest.fixture
+def project(tmp_path):
+    folder = tmp_path / "projem"
+    folder.mkdir()
+    (folder / "arama.py").write_text(MODULE, encoding="utf-8")
+    assert main(["init", str(folder)]) == 0
+    return folder
+
+
+def fill(folder, questions, bridge=BRIDGE):
+    (folder / "dedektif" / "arama.py").write_text(bridge, encoding="utf-8")
+    (folder / "dedektif" / "sorular.csv").write_text(questions, encoding="utf-8")
+
+
+def run(command, folder, *extra):
+    return main([command, str(folder), "--python", sys.executable, *extra])
+
+
+def questions(count=24):
+    words = "çığlık söğüt ırmak güğüm ölçü dağcı üşüme bağcı şarkı öğüt ışık çözüm".split()
+    rows = [f"{words[n % 12]} {'ğışçö'[n % 5]}{words[n % 12]},{n}" for n in range(count)]
+    return "\n".join(["soru,dogru", *rows])
+
+
+def test_init_never_overwrites(project, capsys):
+    fill(project, "soru,dogru\nbenim sorum,1")
+    assert main(["init", str(project)]) == 0
+    assert "benim sorum" in (project / "dedektif" / "sorular.csv").read_text("utf-8")
+    assert main(["init", str(project / "yok")]) == 1
+    assert "diye bir klasör yok" in capsys.readouterr().err
+
+
+def test_templates_say_what_to_fill(project, capsys):
+    assert run("check", project) == 1
+    assert "parcalar() işlevini doldurun" in capsys.readouterr().err
+
+
+def test_check_then_inspect(project, capsys):
+    fill(project, questions())
+    assert run("check", project) == 0
+    out = capsys.readouterr().out
+    assert "36 parça, 24 soru" in out and "24 / 24" in out and "DİKKAT" not in out
+    assert run("inspect", project) == 0
+    assert "- ascii: DOĞRULANDI" in capsys.readouterr().out
+    report = (project / "dedektif" / "rapor.md").read_text(encoding="utf-8")
+    assert "### Türkçe harfler hiç kullanılmaz" in report
+    assert "“çığlık ğçığlık” → “ciglik gciglik”" in report
+    assert "**yazim_duzeltme:**" in report and "**kucuk_harfe_cevir:**" in report
+    assert "ş→s, ı→i, ğ→g: ortalama 24 kaybın 24 tanesi geri geldi, 0 soru bozuldu." in report
+    assert "- kucuk_harfe_cevir: Türkçe harfler hiç" in report  # işe yaramayan da yazılır
+    assert "### İki kelime bitişik" in report  # "Iki" değil
+    assert "Bütün harfler küçük yazılır (0 / 24 kayıp)" in report
+    # Yalnızca kullanıcının klasörüne yazılır.
+    names = {p.name for p in (project / "dedektif").iterdir()} - {"__pycache__"}
+    assert names == {"arama.py", "sorular.csv", "rapor.md"}
+
+
+def test_few_questions_are_warned_before_measuring(project, capsys):
+    fill(project, questions(5))
+    assert run("check", project) == 0
+    assert "DİKKAT Düzgün yazımda bulunan soru 5; en az 20" in capsys.readouterr().out
+
+
+def test_wrong_labels_are_noticed(project, capsys):
+    fill(project, "soru,dogru\nkonu3 konu4 konu5 konu6 konu7,20")
+    assert run("check", project) == 1
+    assert "aynı kimlikleri" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("bridge", "message"),
+    [
+        ("def ara(soru, limit): return []", "şu işlev yok: parcalar"),
+        ("import olmayan_paket", "No module named 'olmayan_paket'"),
+        (BRIDGE.replace("bul(soru)[:limit]", "['x9']"), "veri setinde olmayan parça kimliği: 'x9'"),
+        (BRIDGE.replace("{p.kimlik: p.metin for p in PARCALAR}", "{}"), "hiç metin döndürmedi"),
+    ],
+)
+def test_broken_bridge_explains_itself(project, capsys, bridge, message):
+    fill(project, questions(), bridge)
+    assert run("check", project) == 1
+    assert message in capsys.readouterr().err
+
+
+def test_commands_that_do_not_apply(project, capsys):
+    fill(project, questions())
+    assert main(["learn", "--project", str(project)]) == 1
+    assert main(["baseline", "--project", str(project), "--memory", "deneyim"]) == 1
+    assert "henüz kullanılamıyor" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ("question,answer\na,b", "şu sütun yok: dogru, soru"),
+        ("soru,dogru\n", "boş. Her satıra(.|\n)*yanik-1"),
+        ("soru,dogru\nyanık?,yanik-2", "satır 2(.|\n)*'yanik-2' yok; şunu mu.*'yanik-1'"),
+        ("soru,dogru\nyanık?,", "satır 2: soru ya da doğru parça boş"),
+        ("soru,dogru\nyanık?,yanik-1\nyanık?,sok", "satır 3: bu soru satır 2 ile aynı"),
+        ("soru,dogru\nyanık, su mu?,yanik-1", "satır 2: fazladan ayırıcı(.|\n)*çift tırnak"),
+    ],
+)
+def test_question_file_errors_show_the_line(tmp_path, content, message):
+    path = tmp_path / "sorular.csv"
+    path.write_text(content, encoding="utf-8")
+    with pytest.raises(LocalError, match=message):
+        build_dataset({"yanik-1": "yanık", "sok": "şok"}, path)
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig", "cp1254"])
+def test_excel_files_are_read(tmp_path, encoding):
+    path = tmp_path / "sorular.csv"
+    path.write_bytes("soru;dogru\r\nYanığa ne yapılır?;yanik | sok\r\n;\r\n".encode(encoding))
+    dataset = build_dataset({"yanik": "a", "sok": "b"}, path)
+    assert [q.text for q in dataset.queries.values()] == ["Yanığa ne yapılır?"]
+    assert list(dataset.qrels.values()) == [frozenset({"yanik", "sok"})]
+
+
+def test_python_of_the_project_is_preferred(tmp_path, monkeypatch):
+    monkeypatch.setenv("VIRTUAL_ENV", sys.prefix)  # `uv run` bizim ortamımızı açık gösterir
+    assert not find_python(tmp_path).startswith(str(tmp_path))
+    for folder in (".venv", "acik"):
+        (tmp_path / folder / "bin").mkdir(parents=True)
+        (tmp_path / folder / "bin" / "python").touch()
+    assert Path(find_python(tmp_path)) == tmp_path / ".venv" / "bin" / "python"
+    monkeypatch.setenv("VIRTUAL_ENV", str(tmp_path / "acik"))
+    assert Path(find_python(tmp_path)) == tmp_path / "acik" / "bin" / "python"
+
+
+def test_report_keeps_single_weaknesses_and_fixes(make_lab):
+    lab = make_lab()
+    lab.run(["ascii"])
+    lab.run(["ascii", "gundelik"])  # ascii tek başına yeterli: ayrıca yazılmaz
+    lab.run(["noktalamasiz"])
+    fixes = [Finding(("ascii",), (fix,)) for fix in lab.allowed_fixes]
+    assert user_findings(lab) == [Finding(("ascii",)), *fixes]
+
+
+def test_unconfirmed_loss_is_not_called_harmless(make_lab):
+    lab = make_lab()
+    lab.run(["ascii"])
+    report = plain_report("x", lab, [Finding(("ascii",))], [Verdict(4, 0.2)], ["az soru"])
+    quiet = report.split("## Belirgin açık görülmeyen yazımlar")[1]
+    assert "yeni denemelerde doğrulanmayanlar\n\n- Türkçe harfler hiç" in report
+    assert "Türkçe harfler hiç" not in quiet.split("Bütçe")[0]
+    assert "> **Dikkat:** az soru" in report
+
+
+def test_runner_needs_only_the_standard_library():
+    source = local.RUNNER.read_text(encoding="utf-8")
+    assert "rag_dedektifi" not in source.replace("Anlaşma: external.py", "")

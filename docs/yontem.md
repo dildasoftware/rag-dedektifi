@@ -92,6 +92,20 @@ Dilara topluca onayladı; ilk ölçüm bu onaydan sonra yapıldı.
 Bu proje, soruda ilaç adı görünce aramayı o ilacın 5 bölümüne daraltıp ilk 3'ünü veriyor. Düzgün
 yazımdaki isabetin büyük kısmı bu yüzden şansla da gelebilir; projeler arasında düz isabet değil, bozulmanın yol açtığı kayıp karşılaştırılmalı.
 
+### Kullanıcının kendi projesi
+
+`init`, `check` ve `inspect` komutları (`local.py`, `plain_report.py`) aynı deney ortamını kullanır:
+
+- **Yöntem `ucb`.** Dil modeli ve hafıza kullanılmaz; hafıza yalnızca bağlı projelerde ölçüldü.
+- **Bulgu seçimi yarışlardakinden farklı:** en güçlü 6 deney yerine, kaybı %10'u geçen bütün tekil
+  bozulmalar yazılır. İlk denemede 6 sınırını ikili bileşimler doldurmuş, %34 kaybettiren bir açık
+  "görülmedi" listesine düşmüştü.
+- **Düzeltmeler en büyük üç açıkta ayrıca sınanır.** Bütçe hepsine yetmeyebiliyor.
+- **Bütün sorular keşifte kullanılır;** ayrı bir `test` bölümü yoktur. SINIRDA etiketi ve yeni
+  seed'ler bir ölçüde korur, bağımsız soruyla sınamanın yerini tutmaz.
+- **Denetim:** iki bağlı proje bu yolla da bağlandı. Sıralamalar eski köprüyle 243 / 243 ve 162 / 162
+  sorguda aynı çıktı (düzgün, büyük harfli ve Türkçe harfsiz yazım).
+
 ## Deneyim hafızası
 
 `learn` komutu bir sistemi araştırma bütçesi dışında, baştan sona ölçer: her bozulmanın tek başına

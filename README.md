@@ -6,6 +6,50 @@ Kullanıcılar "Kanama nasıl durdurulur?" yerine "kanamayı durduramıyom" yaza
 aynı anlama gelen böyle yazımlarda doğru bilgiyi kaçıran sistemi bulmayı, nedenini deneylerle
 araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığını ölçmeyi hedefler.
 
+## Kendi projenizde deneyin
+
+Türkçe belgelerde arama yapan herhangi bir Python projesiyle çalışır. Yapay zekâ modeli, hesap ya da
+API anahtarı istemez; [uv](https://docs.astral.sh/uv/) ve git yeter.
+
+```bash
+uv tool install git+https://github.com/dildasoftware/rag-dedektifi
+cd projem
+rag-dedektifi init .      # doldurulacak iki dosyayı açar: dedektif/arama.py ve dedektif/sorular.csv
+rag-dedektifi check .     # bağlantıyı düzgün yazılmış sorularla dener
+rag-dedektifi inspect .   # inceler, dedektif/rapor.md dosyasını yazar
+```
+
+**1. `dedektif/arama.py`** projenizin aramasını çağırır:
+
+```python
+from benim_projem import retriever  # kendi modülünüz
+
+
+def parcalar():
+    return {p.id: p.text for p in retriever.chunks}  # aranan bütün parçalar
+
+
+def ara(soru, limit):
+    return [p.id for p in retriever.search(soru, top_k=limit)]  # en iyiden başlayarak
+```
+
+**2. `dedektif/sorular.csv`** düzgün yazılmış sorular ve cevabın bulunduğu parçalar. Excel'de de
+açılır; en az 20-30 soru önerilir:
+
+```csv
+soru,dogru
+Yanığa ne yapılır?,yanik-1
+"Burkulan bileğe buz mu, sıcak mı konur?",burkulma-2|burkulma-3
+```
+
+Rapor; hangi yazımların soru kaybettirdiğini gerçek örneklerle, hangi düzeltmenin kaç soruyu geri
+getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
+
+- **Belge ve sorularınız bilgisayarınızda kalır.** Araç hiçbir yere veri göndermez. Kendi aramanız bir
+  API çağırıyorsa o çağrılar sürer: inceleme genelde soru başına 15-35 arama yapar.
+- Projenizin paketleri kendi ortamından (`.venv`) kullanılır; bulunamazsa `--python` ile gösterin.
+- Projenizin koduna dokunulmaz; yalnızca `dedektif/` klasörüne yazılır.
+
 ## Durum
 
 | Adım | İçerik | Durum |
@@ -16,6 +60,7 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
 | 5a | Başka projelerin gerçek aramasına bağlanma | Sekiz proje bağlandı (yedi alan) |
+| 5a+ | Kendi projesini kolay bağlama: `init`, `check`, `inspect` | Tamam |
 | 5b | Deneyim hafızası | Kelime aramasında az denemede faydalı (7 / 7 proje); modelli aramada kanıtlanmadı |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | Tamam |
 | 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |
@@ -83,10 +128,9 @@ uv run rag-dedektifi baseline    # karşılaştırılan basit yöntemler; Ollama
 uv run rag-dedektifi compare ajan ucb   # kaydedilen koşuları karşılaştırır
 ```
 
-## Başka bir RAG projesini test etmek
+## Bağladığımız projeler
 
-Ajan yalnızca buradaki aramaları değil, hazır bir projenin **gerçek aramasını** da sınayabilir.
-Proje kendi ortamında ayrı bir program olarak çalışır; koduna dokunulmaz.
+Aracı geliştirirken ve sınarken kullandığımız, sabit sürümle indirilen açık kaynak projeler:
 
 ```bash
 uv run rag-dedektifi connect projeler/turkish-regulation-rag             # indirir
@@ -114,7 +158,7 @@ uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/ilk-yardim-asista
   --memory deneyim
 ```
 
-Yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py` ve
+Bu listeye yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py` ve
 `arama.py` (Node.js projesinde `arama.mjs`). Kabul ölçütleri: [docs/yontem.md](docs/yontem.md).
 **Bağlanan projenin kodu bilgisayarınızda çalışır; yalnızca okuyup güvendiğiniz projeleri
 bağlayın.** Projelerin kodu ve belgeleri bu depoya kopyalanmaz.
