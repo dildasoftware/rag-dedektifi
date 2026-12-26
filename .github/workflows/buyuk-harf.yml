@@ -22,8 +22,8 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked --extra anlamsal
-      - if: matrix.veri != 'ilk-yardim'
-        run: uv run rag-dedektifi connect "projeler/$VERI"
+      # İlk yardım veri setini ilk-yardim-asistani projesi hazırlar.
+      - run: uv run rag-dedektifi connect "projeler/${VERI/%ilk-yardim/ilk-yardim-asistani}"
       - run: |
           for arama in anlamsal hibrit; do
             uv run rag-dedektifi learn --dataset "data/$VERI" --engine "$arama" --model "$MODEL"
