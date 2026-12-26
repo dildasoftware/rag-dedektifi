@@ -32,15 +32,21 @@ def test_learning_and_verification_never_share_a_seed():
 
 
 def test_target_never_sees_its_own_dataset_and_prefers_its_kind(tmp_path):
-    for row in (past("hedef"), past("a"), past("b", "anlamsal")):
+    for row in (past("hedef"), past("a"), past("b", "anlamsal"), past("c", "hibrit")):
         save(row, tmp_path)
 
     def seen(target, kind):
         return [e.dataset for e in Memory.load(tmp_path, target, kind).experiences]
 
     assert seen("hedef", "kelime") == ["a"]
-    assert seen("hedef", "anlamsal") == ["b"]
-    assert seen("hedef", "hibrit") == ["a", "b"]  # aynı türden deneyim yoksa hepsi
+    assert seen("hedef", "anlamsal") == ["b", "c"]  # modelli aramalar birbirinden öğrenir
+    assert seen("b", "hibrit") == ["c"]
+    assert seen("a", "kelime") == ["hedef"]
+
+
+def test_memory_falls_back_to_other_kinds(tmp_path):
+    save(past("a"), tmp_path)
+    assert [e.dataset for e in Memory.load(tmp_path, "hedef", "hibrit").experiences] == ["a"]
 
 
 def test_memory_orders_and_describes_past_results():

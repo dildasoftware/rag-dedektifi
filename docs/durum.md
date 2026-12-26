@@ -28,6 +28,9 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Model eğitimi ertelendi | Kayıpların çoğu eğitimsiz düzeltmeyle geri geliyor | Düzeltmelerin yetmediği bir hata türü |
 | Boğaziçi hibritinde yeniden sıralayıcı kapalı | CPU'da çok yavaş; kapatmak projenin kendi seçeneği | GPU'lu ölçüm |
 | İlaç projesi Ollama ile ölçülür | Projenin Foundry Local'ı yerine aynı adlı model; paketleme farklı, sonuç bire bir aynı olmayabilir | Foundry Local ile doğrulama |
+| Modelli aramalar ortak hafıza kullanır | Tek örnekten öğrenen hafıza güvenilmezdi | Türler arasında ters etki görülmesi |
+| Yinelenen aramalar bellekten cevaplanır | Doğrulama hep aynı metinleri sorar; bütçe hesabı değişmez | Aynı soruya farklı cevap veren bir proje |
+| Tek yarış iş akışı (`yaris.yml`) | Eskisi her işte bütün projeleri yeniden öğreniyordu | – |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
 ## Bilinen açıklar ve teknik borç
@@ -39,31 +42,21 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Eş anlamlı ifade, kelime sırası ve Türkçe-İngilizce karışık sorgular henüz üretilmiyor; bunlar
   anlamı değiştirebileceği için insan onayı ister.
 
-## Sıradaki görev: anlamsal aramalar
+## Sıradaki görev: hafıza ve ajan, modelli aramalarda
 
-Bağlı projelerin kendi modelli aramalarını da ölçmek. Çoğu gerçek RAG bunu kullanıyor ve açıkları
-kelime aramasından farklı; büyük harf kaybı gömme modeline göre %3 ile %96 arasında değişti.
-
-Durum:
-
-| Sistem | Bağlı | Köprü doğrulandı | Ölçüldü |
-|---|---|---|---|
-| `turkish-regulation-rag` | evet | evet | evet |
-| `turkish-rag-eval` hibrit | evet | parça düzeyi eksik | evet |
-| `consultqa` hibrit | evet | evet | evet |
-| `telcoai-enterprise-agent` anlamsal | evet | evet | evet |
-| `bogazici-regulation-assistant` hibrit | evet | evet, projenin kendi değerlendirmesiyle | evet |
-| `ilacasistani` hibrit | evet | 106 / 106 sorguda aynı sıra (sahte gömmeyle) | evet, 33 soruyla |
+Kelime aramasında kanıtlanan hafıza, projelerin modelli aramasında da işe yarıyor mu? Dil modeli
+burada UCB'yi geçiyor mu? Kurallar [yontem.md](yontem.md) içinde, "Aynı sınav, modelli aramalarda".
 
 Kabul ölçütleri:
 
-1. En az altı projenin **kendi** anlamsal ya da hibrit araması bağlı; projenin seçtiği model, sabit
-   sürümle.
-2. Her köprü, projenin yayımladığı sonuçla ya da doğrudan çağrıyla aynı sıralamayı veriyor.
-3. Her sistemde düzgün yazımda bulunan en az 20 soru.
-4. Kelime ve anlamsal aramanın açıkları aynı sorularda yan yana raporlanıyor.
-5. Hafıza ve ajan için aynı iki kural, yeni seed'lerle, koşudan önce yazılıp uygulanıyor.
-6. Testler geçiyor, ücretli servis kullanılmıyor.
+1. Kurallar ve seed'ler ilk koşudan önce depoda.
+2. Altı sistemin altısında da bütün koşular tamam; eksik koşu varsa sonuç yazılmaz.
+3. Hiçbir hedef kendi veri setinin deneyimini görmüyor (kodda ve testte).
+4. Kullanılan sürümler sabit, ücretli servis yok, başka projelerin kodu değişmiyor.
+5. Sonuç, olumsuz da olsa `sonuclar.md` içinde; karar tablosu ona göre güncel.
 
-Sonra: finans alanından bir proje; etiketi olmayan projelere insan onaylı soru taslağı; `test` bölümü
-ve hiç dokunulmamış sınav projeleriyle tek seferlik son ölçüm.
+Önceki görev (altı modelli aramayı bağlayıp ölçmek) bitti. Açık kalan: `turkish-rag-eval` hibritinin
+parça düzeyinde yayımlanmış sonucuyla karşılaştırması.
+
+Sonra: finans alanından bir proje; `test` bölümü ve hiç dokunulmamış sınav projeleriyle tek seferlik
+son ölçüm.

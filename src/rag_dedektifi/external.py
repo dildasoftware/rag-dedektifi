@@ -38,6 +38,8 @@ class ExternalSearch:
     ) -> None:
         self._known = frozenset(known_ids)
         self._waits = [timeout, first_timeout]
+        # Aynı metin farklı koşularda yinelenir; bütçeyi Lab sayar, burası yalnızca süre kazandırır.
+        self._seen: dict[tuple[str, int], list[tuple[str, float]]] = {}
         self._log = tempfile.TemporaryFile()
         # Bizim sanal ortamımız dış projeye sızmasın.
         env = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
@@ -75,6 +77,8 @@ class ExternalSearch:
     def search(self, query: str, limit: int = 10) -> list[tuple[str, float]]:
         if self._process.stdin.closed:
             raise ExternalError("dış arama kapalı")
+        if (query, limit) in self._seen:
+            return list(self._seen[query, limit])
         wait = self._waits.pop() if len(self._waits) > 1 else self._waits[0]
         try:
             # json.dumps ASCII üretir: iki tarafın karakter kodlaması farklı olsa da bozulmaz.
@@ -88,7 +92,8 @@ class ExternalSearch:
         if line is None:
             self._process.wait(timeout=10)
             raise self._fail(f"dış arama durdu:\n{self._log_tail()}")
-        return self._parse(line)[:limit]
+        self._seen[query, limit] = self._parse(line)[:limit]
+        return list(self._seen[query, limit])
 
     def _parse(self, line: bytes) -> list[tuple[str, float]]:
         try:

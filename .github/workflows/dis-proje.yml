@@ -32,7 +32,6 @@ jobs:
     env:
       PROJE: projeler/${{ inputs.proje }}
       ARAMA: ${{ inputs.arama }}
-      GOMME: ${{ inputs.gomme }}
       DOGRULAMA: ${{ inputs.dogrulama }}
     steps:
       - uses: actions/checkout@v4
@@ -40,12 +39,9 @@ jobs:
           persist-credentials: false # dış projenin kodu depo anahtarını göremesin
       - uses: astral-sh/setup-uv@v5
       - if: inputs.gomme != ''
-        run: |
-          curl -fsSL https://ollama.com/install.sh | sh
-          sleep 3
-          curl -s 127.0.0.1:11434/api/version || nohup ollama serve > serve.log 2>&1 &
-          for i in $(seq 60); do curl -s 127.0.0.1:11434/api/version && break; sleep 2; done
-          ollama pull "$GOMME" 2>/dev/null
+        uses: ./.github/actions/ollama
+        with:
+          modeller: ${{ inputs.gomme }}
       - run: uv sync --locked
       - run: uv run rag-dedektifi connect "$PROJE"
       - run: uv run rag-dedektifi ${{ matrix.olcum }} --project "$PROJE" --search "$ARAMA"

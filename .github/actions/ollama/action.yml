@@ -1,0 +1,19 @@
+name: Ollama
+description: Ollama'yı kurar, başlatır ve modelleri indirir
+inputs:
+  modeller:
+    description: Boşlukla ayrılmış model adları
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MODELLER: ${{ inputs.modeller }}
+      run: |
+        curl -fsSL https://ollama.com/install.sh | sh
+        # Bazı makinelerde systemd çalışmaz ve kurulum Ollama'yı başlatamaz.
+        sleep 3
+        curl -s 127.0.0.1:11434/api/version || nohup ollama serve > serve.log 2>&1 &
+        for i in $(seq 60); do curl -s 127.0.0.1:11434/api/version && break; sleep 2; done
+        for model in $MODELLER; do ollama pull "$model" 2>/dev/null; done

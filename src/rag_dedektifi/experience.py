@@ -62,11 +62,12 @@ class Memory:
     def load(cls, folder: Path, target: str, kind: str) -> "Memory":
         """Hedefin kendi veri setinden gelen hiçbir deneyim yüklenmez: o, kopya çekmek olurdu.
 
-        Aynı türde (kelime, anlamsal...) deneyim varsa yalnızca onlar kullanılır.
+        Kelime araması yalnızca kelime aramalarından, modelli arama (anlamsal ya da hibrit)
+        yalnızca modelli aramalardan öğrenir; hiç yoksa hepsi kullanılır.
         """
         rows = [Experience(**json.loads(p.read_text("utf-8"))) for p in sorted(folder.glob("*"))]
         others = [row for row in rows if row.dataset != target]
-        return cls([row for row in others if row.kind == kind] or others)
+        return cls([r for r in others if (r.kind == "kelime") == (kind == "kelime")] or others)
 
     def loss(self, component: str) -> float:
         """Bu bozulmanın önceki sistemlerdeki ortalama kayıp oranı."""

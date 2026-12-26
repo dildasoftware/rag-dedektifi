@@ -1,0 +1,153 @@
+# Elle başlatılır: yöntemleri bağlı projelerin gerçek aramasında yarıştırır.
+# Her sistem bir kez öğrenilir; hedefin kendi deneyimi yüklenirken elenir (Memory.load).
+name: Yarış
+on:
+  workflow_dispatch:
+    inputs:
+      sistemler:
+        description: Sistemler (JSON). gomme, projenin istediği Ollama embedding modelidir
+        required: true
+        default: >-
+          [{"proje": "turkish-regulation-rag", "arama": "son"},
+          {"proje": "bogazici-regulation-assistant", "arama": "hibrit"},
+          {"proje": "turkish-rag-eval", "arama": "hibrit"},
+          {"proje": "consultqa", "arama": "hibrit"},
+          {"proje": "telcoai-enterprise-agent", "arama": "anlamsal"},
+          {"proje": "ilacasistani", "arama": "hibrit", "gomme": "qwen3-embedding:0.6b"}]
+      bloklar:
+        description: Dil modelsiz yöntemler. Her sayı, ardışık 5 seed'in ilki (JSON)
+        required: true
+        default: "[501, 506, 511, 516, 521, 526]"
+      deneyler:
+        description: Dil modelsiz yöntemlerin bütçeleri (JSON)
+        required: true
+        default: "[5, 15]"
+      ajan_seedleri:
+        description: Ajanın seed'leri, 15 deney (JSON). Boş liste ajanı atlar
+        required: true
+        default: "[]"
+      llm:
+        description: Ajanın Ollama modeli
+        required: true
+        default: gemma4:e4b
+permissions:
+  contents: read
+jobs:
+  ogren:
+    strategy:
+      fail-fast: false
+      matrix:
+        sistem: ${{ fromJSON(inputs.sistemler) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PROJE: projeler/${{ matrix.sistem.proje }}
+      ARAMA: ${{ matrix.sistem.arama }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # dış projenin kodu depo anahtarını göremesin
+      - uses: astral-sh/setup-uv@v5
+      - if: matrix.sistem.gomme
+        uses: ./.github/actions/ollama
+        with:
+          modeller: ${{ matrix.sistem.gomme }}
+      - run: uv sync --locked
+      - run: uv run rag-dedektifi connect "$PROJE"
+      - run: uv run rag-dedektifi learn --project "$PROJE" --search "$ARAMA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deneyim-${{ matrix.sistem.proje }}
+          path: deneyim/
+
+  secici:
+    needs: ogren
+    strategy:
+      fail-fast: false
+      matrix:
+        sistem: ${{ fromJSON(inputs.sistemler) }}
+        blok: ${{ fromJSON(inputs.bloklar) }}
+        deneyler: ${{ fromJSON(inputs.deneyler) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PROJE: projeler/${{ matrix.sistem.proje }}
+      ARAMA: ${{ matrix.sistem.arama }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - if: matrix.sistem.gomme
+        uses: ./.github/actions/ollama
+        with:
+          modeller: ${{ matrix.sistem.gomme }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deneyim-*
+          path: deneyim
+          merge-multiple: true
+      - run: uv sync --locked
+      - run: uv run rag-dedektifi connect "$PROJE"
+      - run: >-
+          uv run rag-dedektifi baseline --project "$PROJE" --search "$ARAMA" --memory deneyim
+          --methods ucb ucb-hafiza --experiments ${{ matrix.deneyler }}
+          --seed ${{ matrix.blok }} --repeats 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kosu-secici-${{ strategy.job-index }}
+          path: results/
+
+  ajan:
+    needs: ogren
+    if: inputs.ajan_seedleri != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        sistem: ${{ fromJSON(inputs.sistemler) }}
+        seed: ${{ fromJSON(inputs.ajan_seedleri) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PROJE: projeler/${{ matrix.sistem.proje }}
+      ARAMA: ${{ matrix.sistem.arama }}
+      LLM: ${{ inputs.llm }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - uses: ./.github/actions/ollama
+        with:
+          modeller: ${{ inputs.llm }} ${{ matrix.sistem.gomme }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deneyim-*
+          path: deneyim
+          merge-multiple: true
+      - run: uv sync --locked
+      - run: uv run rag-dedektifi connect "$PROJE"
+      - run: >-
+          uv run rag-dedektifi agent --llm "$LLM" --project "$PROJE" --search "$ARAMA"
+          --memory deneyim --experiments 15 --seed ${{ matrix.seed }}
+      - run: cat results/ajan-*.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kosu-ajan-${{ strategy.job-index }}
+          path: results/
+
+  karsilastir:
+    needs: [secici, ajan]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kosu-*
+          path: kosular
+      - run: uv sync --locked
+      - run: |
+          uv run rag-dedektifi compare ucb-hafiza ucb --runs kosular/*/kosular.jsonl
+          uv run rag-dedektifi compare ajan-hafiza ucb --runs kosular/*/kosular.jsonl

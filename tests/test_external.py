@@ -45,6 +45,22 @@ calistir(ara)
     assert search.search("başka") == []
 
 
+def test_repeated_search_is_answered_from_the_first_result(start):
+    code = """
+sayac = []
+def ara(soru, limit):
+    sayac.append(soru)
+    return [("yanik", len(sayac))]
+calistir(ara)
+"""
+    search = start(code)
+    first = search.search("x")
+    first.clear()  # çağıranın listeyi değiştirmesi saklanan cevabı bozmamalı
+    assert search.search("x") == [("yanik", 1.0)]
+    assert search.search("y") == [("yanik", 2.0)]
+    assert search.search("x", limit=3) == [("yanik", 3.0)]
+
+
 def test_project_modules_are_importable(start, tmp_path):
     (tmp_path / "projenin_modulu.py").write_text("KIMLIK = 'sok'", encoding="utf-8")
     code = "from projenin_modulu import KIMLIK\ncalistir(lambda soru, limit: [(KIMLIK, 1)])"

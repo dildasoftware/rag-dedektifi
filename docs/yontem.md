@@ -249,6 +249,24 @@ Testin verebileceği en küçük p değeri proje sayısına bağlıdır:
 - Projelerin ikisi aynı alandan ve hepsinde kelime araması ölçülüyor; sonuç anlamsal aramaya
   genellenemez.
 
+### Aynı sınav, modelli aramalarda
+
+Altı projenin kendi modelli araması. **Kurallar koşudan önce, 26 Aralık 2026'da yazıldı**; seed'ler
+daha önce hiç kullanılmadı:
+
+- **Hafıza:** `ucb-hafiza` ile `ucb`, seed 501-530. 5 deneyde ortalama fark artı ve p < 0,05, 15
+  deneyde ortalama fark en az -0,1 ise hafıza modelli aramada da önerilir. Altı projeyle p < 0,05
+  ancak hafıza altısında da öndeyse çıkar. Tek bütçeye bakılır; iki bütçeden iyi olanı seçmek şans
+  eseri başarıyı kolaylaştırırdı.
+- **Dil modeli:** `ajan-hafiza` ile `ucb`, seed 501-508, 15 deney. Ortalama fark artı ve p < 0,05 ise
+  modelli aramada bol bütçede seçimi dil modeli yapar.
+- **Hafızanın kaynağı:** modelli aramalar (anlamsal ve hibrit) birbirinden öğrenir; her hedef diğer
+  beş projeyi görür. Ayrı tutulsalardı iki anlamsal sistemin her biri tek bir örnekten öğrenirdi.
+- **Sonuç ne olursa olsun yayımlanır,** seed eklenmez.
+- **Bilinen sınır:** projelerin beşi kelime araması sınavında da vardı; bu sınav yeni projelere
+  değil, aynı tür projelerin başka aramalarına bakıyor. Sistemlerin tek tek kayıpları da bu kurallar
+  yazılırken biliniyordu; yöntemlerin puanları bilinmiyordu.
+
 ## Karışık sonuç sınavı
 
 Ajan deney sonuçlarına bakarak mı ilerliyor, yoksa sonuç ne olursa olsun aynı şeyi mi yapıyor?
