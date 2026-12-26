@@ -103,8 +103,13 @@ yazımdaki isabetin büyük kısmı bu yüzden şansla da gelebilir; projeler ar
 - **Düzeltmeler en büyük üç açıkta ayrıca sınanır.** Bütçe hepsine yetmeyebiliyor.
 - **Bütün sorular keşifte kullanılır;** ayrı bir `test` bölümü yoktur. SINIRDA etiketi ve yeni
   seed'ler bir ölçüde korur, bağımsız soruyla sınamanın yerini tutmaz.
+- **Arama sınırı:** `--max-searches` arama gönderilmeden önce denetlenir ve aşılmaz. Kalan aramaların
+  en az üçte biri doğrulamaya ayrılır; sınır dolunca sınanamayan bulgular raporda adıyla yazılır.
+- **Sayfa ya da belge düzeyinde etiketler:** `parcalar()` aynı kimliği birden çok kez verebilir;
+  metinler birleştirilir. Aramada yinelenen kimliğin en üstteki sırası geçerlidir.
 - **Denetim:** iki bağlı proje bu yolla da bağlandı. Sıralamalar eski köprüyle 243 / 243 ve 162 / 162
-  sorguda aynı çıktı (düzgün, büyük harfli ve Türkçe harfsiz yazım).
+  sorguda aynı çıktı (düzgün, büyük harfli ve Türkçe harfsiz yazım). Node.js ile yazılmış bir proje
+  de HTTP üzerinden 106 / 106 aynı sıralamayı verdi; bu denemede embedding sunucusu taklitti.
 
 ## Deneyim hafızası
 

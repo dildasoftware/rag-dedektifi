@@ -55,25 +55,62 @@ Koşudan önce netleştirilen ayrıntılar (onaylanan kuralları değiştirmez):
 
 ## 2. bölüm: hiç görülmemiş projeler
 
-Birinci bölüm yeni **soruları** sınar, yeni **projeleri** değil. p < 0,05 için en az altı yeni proje
-gerekir. 26 Aralık 2026'da lisanslı ve soru dosyası olan 86 proje tarandı; belgesi, soruları ve
-arama kodu okunan adaylardan altısı kâğıt üzerinde uygun:
+Birinci bölüm yeni **soruları** sınar, yeni **projeleri** değil. 26 Aralık 2026'da lisanslı ve soru
+dosyası olan projeler tarandı; sekiz aday, kullanıcıların izleyeceği yolla (`dedektif/` klasörü ve
+`check`) bağlandı. Dosyaları [sinav/](../sinav) içinde. **Yalnızca düzgün yazım denendi**, projelerin
+koduna dokunulmadı, sürümleri sabit:
 
-| Aday | Alan | Etiketli Türkçe soru | Belge |
-|---|---|---:|---|
-| [hybrid-legal-retriever](https://github.com/aliosmankaya/hybrid-legal-retriever) | Trafik hukuku | 90 | depoda, 262 parça |
-| [turkish-rag-docqa](https://github.com/yusufcanzdemir/turkish-rag-docqa) | Sınav kılavuzları | 123 | ÖSYM'den indirilir |
-| [rag-from-scratch](https://github.com/theoktay/rag-from-scratch) | Vergi hukuku | 46 | mevzuat.gov.tr'den indirilir |
-| [kap-analyst](https://github.com/emrtunali/kap-analyst) | Şirket mali raporları | 76 | KAP'tan indirilir |
-| [kayu-rag](https://github.com/erimlers/kayu-rag) | Üniversite yönetmelikleri | 120 | depoda, 20 PDF |
-| [turkish-notes-rag](https://github.com/furkancol10/turkish-notes-rag) | Kişisel notlar | 28 (ek sette 26) | depoda, 38 not |
+| Aday | Alan | Arama | Parça | Düzgün yazımda bulunan |
+|---|---|---|---:|---:|
+| [hybrid-legal-retriever](https://github.com/aliosmankaya/hybrid-legal-retriever) | Trafik hukuku | kelime | 262 | 77 / 90 |
+| [rag-from-scratch](https://github.com/theoktay/rag-from-scratch) | Vergi hukuku | hibrit | 429 | 38 / 46 |
+| [mevzuat-rag](https://github.com/kavunHasan/mevzuat-rag) | Borçlar, iş, tüketici hukuku | hibrit, yeniden sıralamalı | 978 | 64 / 64 |
+| [kap-analyst](https://github.com/emrtunali/kap-analyst) | Şirket mali raporları | hibrit, yeniden sıralamalı | 286 | 73 / 76 |
+| [kayu-rag](https://github.com/erimlers/kayu-rag) | Üniversite yönetmelikleri | hibrit, yeniden sıralamalı | 139 | 118 / 120 |
+| [turkish-notes-rag](https://github.com/furkancol10/turkish-notes-rag) | Kişisel notlar | anlamsal | 38 | 49 / 50 |
+| [rag-tr](https://github.com/hekimcan206/rag-tr) | Kurgusal belediye, şirket, ev aleti | hibrit | 191 | 185 / 186 |
+| [dodi](https://github.com/sude398/dodi) | Ansiklopedi, ders kitabı, gezi, haber | hibrit | 1052 | 265 / 286 |
 
-- **Hiçbiri henüz çalıştırılmadı.** Kesin kabul, köprü kurulup düzgün yazımla denendikten sonra.
-  Bozuk yazım sınavdan önce denenmez.
-- **Elenenler:** iki şirket politikası projesi (32 parça; en az 34 gerekiyor) ve belgeleri bağlı bir
-  projeyle örtüşen bir bankacılık projesi. Ölçüt gevşetilmedi.
-- Bir aday düşerse yerine yenisi, sınav başlamadan önce ve aynı ölçütlerle seçilir.
-- Bu bölümün kuralları ayrıca yazılıp onaya sunulacak.
+- **Bağlantılar doğru mu?** Aynı ölçüyü yayımlayan iki projede sonuç bire bir tuttu: `kap-analyst`
+  0,961 (73 / 76) ve `rag-tr` 0,995 (185 / 186). `dodi`'de parça sayısı aynı (1052); proje ilk 5'i
+  yayımlamıyor, bizim %93'ümüz onun ilk 3 (%88) ve ilk 6 (%94) sonuçlarının arasında.
+- **Küçük `test` bölümleri:** `rag-from-scratch` ve `turkish-notes-rag`'da yalnızca 15-16 soru
+  ayrılacak; tek soru %6-7 eder. Kurgusal örnekle yapılan provada 9 `test` sorusu, keşifte
+  doğrulanan bir açığı göstermedi. Karar bu yüzden tek projeye değil, sekizine birden bakar.
+- **Soru çıkarılan projeler:** `mevzuat-rag`'dan cevabı KVKK'da olan 25 soru, `dodi`'den üç Vikipedi
+  konusu (Ankara Muharebesi, Fotosentez, Van Gölü); bu belgeler bağlı projelerde de var. `rag-tr`
+  her bilgiyi üç biçimde soruyor; yalnızca günlük dille yazılanlar alındı.
+- **Düşen aday, ÖSYM kılavuzları (turkish-rag-docqa):** ÖSYM'nin sitesi, GitHub'ın sunucularına PDF
+  yerine bir web sayfası gönderiyor. Engeli dolanmadık.
+- **Elenenler:** iki şirket politikası projesi (32 parça; en az 34 gerekiyor), belgeleri bağlı bir
+  projeyle örtüşen bir bankacılık projesi, yalnızca 20 cevaplı sorusu olan (ikiye bölününce yetmeyen) bir sağlık projesi, ürün
+  verisi ve etiketleri depoda olmayan bir ürün arama projesi. Ölçüt gevşetilmedi.
+- **Sınır:** üç aday hukuk metni, soruların bir kısmını yapay zekâ yazmış ve hepsi GitHub'da ölçüm
+  yayımlayan özenli projeler. Sonuç bütün Türkçe projeleri temsil etmez.
+
+### Kurallar (TASLAK: Dilara onaylamadan koşulmaz)
+
+- **Soru bölümü:** her projede sorular, metinlerinin özetine (md5) göre sıralanır; ilk üçte biri
+  `test`. Bu sorular aracın okuduğu dosyadan çıkarılır; araç onları göremez.
+- **Yöntem: kullanıcının çalıştırdığı `inspect` komutunun kendisi,** varsayılan ayarlarla (`ucb`, 15
+  deney, hafıza yok). 1. bölüm yarış düzenini sınamıştı; insanların kullanacağı yol bu.
+- **Beş koşu:** seed 611-615. Karar projeler üzerinden verildiği için daha çok seed yeni bilgi
+  katmaz, yalnızca saatler ekler.
+- **Bildirilen açık:** raporda DOĞRULANDI ya da SINIRDA yazan tek bozulma. DOĞRULANMADI yazanlar
+  bildirilmemiş sayılır, çünkü kullanıcı onları öyle okur.
+- **Ana ölçü, açıklar:** bildirilen bozulmaların `test` kaybı eksi bildirilmeyenlerinki; kaybın
+  hesabı 1. bölümle aynı. Projeler üzerinde kesin Wilcoxon, iki yönlü, sınır 0,05.
+- **İkinci ölçü, düzeltmeler:** raporda "işe yarıyor" yazan düzeltmelerin `test` sorularındaki net
+  etkisi. Yalnızca ana ölçü geçerse sınanır; bu sabit sıra yanlış alarm oranını %5'te tutar.
+- **SINIRDA etiketi:** iki etiketin `test` sorularında en az %5 kayıp verme oranı yan yana yazılır.
+  Karar değil, betimleme: bulgu sayısı az olacak.
+- **Bulgu çıkmayan proje** ölçüye girmez, sayısı yazılır. Altıdan az proje kalırsa sınav geçilemez.
+- **Ne kadar sağlam?** Sekiz projenin sekizi artıysa p = 0,008; en küçük fark ters çıkarsa 0,016,
+  ikinci en küçük ters çıkarsa 0,023. Altı projede tek bir ters sonuç bile sınavı düşürürdü (0,062);
+  aday sayısı bu yüzden sekize çıkarıldı.
+- **Kod sınandı:** uydurma verilerle ve aracın kendi kurgusal örneğiyle. Araç rastgele açık
+  bildirseydi sınavı geçme oranı 400 denemede %5'in altında kaldı.
+- Yarıda kalan ya da eksik ölçümde karar yazılmaz.
 
 ## Ortak kurallar
 

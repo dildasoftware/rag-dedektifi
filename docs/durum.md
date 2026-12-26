@@ -10,6 +10,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - 11 bozulma, dış projelerde 2 düzeltme sınanabiliyor.
 - Kelime aramasında önerilen seçici `ucb-hafiza`, modelli aramada `ucb`. İkisi de dil modeli
   kullanmaz.
+- Hiç görülmemiş sekiz proje kolay yolla bağlandı, yalnızca düzgün yazımla denendi
+  ([sinav/](../sinav)). Sınavın kuralları taslak, onay bekliyor.
 - Tek ajan var: kod kısa liste çıkarır, dil modeli seçer. UCB'nin kelime aramasında 7 projenin
   5'inde, modelli aramada 6 sistemin 5'inde önünde; ikisinde de fark kesin değil.
 
@@ -33,9 +35,17 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Modelli aramalar ortak hafıza kullanır | Tek örnekten öğrenen hafıza güvenilmezdi | Türler arasında ters etki görülmesi |
 | Yinelenen aramalar bellekten cevaplanır | Doğrulama hep aynı metinleri sorar; bütçe hesabı değişmez | Aynı soruya farklı cevap veren bir proje |
 | Tek yarış iş akışı (`yaris.yml`) | Eskisi her işte bütün projeleri yeniden öğreniyordu | – |
-| Kullanıcı iki dosya doldurur (`arama.py`, `sorular.csv`) | Üç dosya ve köprü anlaşması yeni kullanıcı için ağırdı | Python dışı projelerden talep gelmesi |
+| Kullanıcı iki dosya doldurur (`arama.py`, `sorular.csv`) | Üç dosya ve köprü anlaşması yeni kullanıcı için ağırdı | Kullanıcıların takıldığı yerlerin bildirilmesi |
 | `inspect` dil modeli istemez | Önerilen seçici zaten dil modelsiz; kurulum kısalır | Dil modelinin üstünlüğünün kanıtlanması |
 | Az soruya dayanan bulgu SINIRDA yazılır | 36 soruda 4 kayıp, yeni 18 soruda çıkmadı; araç ikisini ayırmıyordu | Yeni projelerde etiketin işe yaramadığının görülmesi |
+| `--max-searches` aşılmaz bir sınırdır | Ücretli aramada sürpriz fatura olmasın; sınır arama gönderilmeden önce denetlenir | – |
+| `demo` komutu ve geri bildirim formu | Aracı bizden başka kimse denemedi; ilk deneme tek komut olmalı | – |
+| Python dışı projeler HTTP ile bağlanır | Gerçek bir Node.js projesinde 106 sorgunun 106'sında aynı sıralama; ayrı köprü gerekmedi | HTTP sunamayan bir proje |
+| `parcalar()` aynı kimlikli çiftleri birleştirir | Sekiz adayın üçünde etiketler sayfa ya da madde düzeyindeydi | – |
+| Yeni proje sınavı `inspect` komutunu sınar | Kullanıcı bu yolu izliyor; yarış düzeni 1. bölümde sınandı | – |
+| Sınavda sekiz proje | Altı projede tek bir ters sonuç sınavı düşürürdü (p = 0,062) | – |
+| `inspect` ayrıca `rapor.json` yazar | Sınav ve başka programlar sonucu metinden ayıklamasın | – |
+| ÖSYM projesi sınavdan çıktı | Belgeler GitHub'ın sunucularına verilmiyor; engel dolanılmaz | Belgelerin açıkça sunulması |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
 ## Bilinen açıklar ve teknik borç
@@ -48,29 +58,25 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Adsızlık kısmi: bağlı projelerin adı ve kayıp oranları herkese açık GitHub Actions kayıtlarında
   birlikte görünüyor; tablolardaki soru sayılarından da tahmin edilebilir.
 - `inspect` bütün soruları keşifte kullanır; kullanıcı sonucunu ayrı sorularla sınamıyor.
-- `init` yolu yalnızca Python köprüsü ister; Node.js gibi projeler HTTP üzerinden bağlanmalı.
+- Aracı henüz geliştirenler dışında kimse denemedi.
+- Yeniden sıralayıcılı aramalar CPU'da soru başına 2-5 saniye sürüyor; inceleme saatler alabilir.
 - `mypy` bağlı değil; denemede yalnızca tür açıklaması düzeyinde uyarılar verdi.
 - Eş anlamlı ifade, kelime sırası ve Türkçe-İngilizce karışık sorgular henüz üretilmiyor; bunlar
   anlamı değiştirebileceği için insan onayı ister.
 
-## Sıradaki görev: altı adayı kolay yolla bağlamak
+## Sıradaki görev: yeni proje sınavını bir kez yapmak
 
-Son sınavın 2. bölümü için. Adaylar [son-sinav.md](son-sinav.md) içinde; hiçbiri henüz çalıştırılmadı.
+[son-sinav.md](son-sinav.md) içindeki taslak kurallar Dilara onaylayınca.
 
 Kabul ölçütleri:
 
-1. Altı adayın her biri `init` / `check` yoluyla bağlanır; kodu okunur, değiştirilmez, sürümü
-   sabitlenir.
-2. Her birinde düzgün yazımda bulunan en az 20 soru, en az 34 parça var. Karşılamayan elenir, yerine
-   aynı ölçütlerle yenisi aranır.
-3. Yalnızca düzgün yazım denenir; `inspect` ya da bozuk yazım hiçbir adayda çalıştırılmaz.
-4. Bağlanırken yaşanan her zorluk aracı düzeltmek için not edilir.
-5. Sınavın kuralları (ölçüler, seed'ler, soru bölümü, SINIRDA etiketinin sınanması) koşudan önce
-   yazılır ve onaya sunulur.
+1. Onay, koşudan önce ve kuralların bütünü için alınır; sınavın çalıştığı sürüm yazılır.
+2. Sekiz projenin beş koşusu ve `test` ölçümleri tamamlanmadan sonuç okunmaz.
+3. Sınav bir kez yapılır. Teknik nedenle düşen iş aynı seed ile yinelenir.
+4. Sonuç olumsuz da olsa README ve [sonuclar.md](sonuclar.md) içine yazılır; projelerin zayıflığı
+   adıyla yazılmaz.
 
-Önceki görev (kendi projesini kolay bağlama) bitti. README'deki adımlar, GitHub'dan kurulan araçla
-boş bir ortamda baştan sona denendi.
-
-`turkish-rag-eval` hibritinin eksik karşılaştırması da yapıldı: köprü, projenin kendi arayüzüyle 58
-sorunun 58'inde aynı ilk 10 parçayı veriyor. Projenin yayımladığı sonuçla 58 sorunun 56'sı aynı;
-nDCG@10 0,614, yayımlanan 0,613. İki sorudaki farkın nedeni araştırılmadı.
+Önceki görev (adayları kolay yolla bağlamak) bitti. Yaşanan zorluklar ve karşılıkları: sayfa
+düzeyinde etiketler (`parcalar()` artık çift kabul ediyor), yavaş aramalar (`check` süre aralığı ve
+sınır öneriyor), indirilemeyen belgeler (aday değişti), altı projenin kırılgan istatistiği (sekize
+çıkarıldı).
