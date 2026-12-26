@@ -26,7 +26,8 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 
 - **Bulduğu açıklar yeni sorularda da çıkıyor.** Kuralları önceden yazılmış, bir kez yapılan sınavda
   sekiz projenin sekizinde bildirilen açıklar ötekilerden çok kaybettirdi, önerilen düzeltmeler de
-  işe yaradı (ikisi de p = 0,008). Projeler yeni değildi; yanlış alarmlar da oldu.
+  işe yaradı (ikisi de p = 0,008). Projeler yeni değildi. Az soruya
+  dayanan bir bulgu tutmadı; araç artık böyle bulguları "SINIRDA" diye işaretliyor.
 - `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
   10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
 - **Büyük harf kaybını en çok model belirliyor:** sekiz veri setinde MiniLM soruların ortalama
@@ -48,6 +49,7 @@ ve gerekçesini yazar; kod deneyi yapar. Sınırlı bir arama bütçesi vardır,
 yetmeyince araştırma biter.
 
 - **Kararı dil modeli verir, sayıları kod hesaplar.** Deneyi yapılmamış bulgu kabul edilmez.
+- **Az soruya dayanan bulgu ayrı işaretlenir.** "SINIRDA" yazıyorsa daha çok soruyla sınayın.
 - **Her bulgu bağımsız sınanır.** Kod, bulguyu ajanın görmediği yeni bozulmalarla yeniden ölçer.
 - **Test soruları ajana hiç gösterilmez.**
 

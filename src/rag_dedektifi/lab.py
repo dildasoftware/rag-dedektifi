@@ -13,6 +13,7 @@ from rag_dedektifi.dataset import Dataset
 from rag_dedektifi.evaluation import Retriever
 from rag_dedektifi.failure import DEFAULT_K, first_relevant_rank
 from rag_dedektifi.fixes import FIXES
+from rag_dedektifi.metrics import wilson_interval
 from rag_dedektifi.variations import COMPONENTS, CONFLICTS, combine, known_words
 
 VERIFY_SEEDS = range(1001, 1006)
@@ -89,6 +90,14 @@ class Verdict:
     @property
     def is_real(self) -> bool:
         return self.loss >= MIN_LOSS * self.total
+
+    @property
+    def is_certain(self) -> bool:
+        """Soru sayısı yeterli mi: güven aralığının altı bile etkili sayılacak kadar büyük mü?
+
+        Yalnızca raporda uyarı içindir; puanı ve deney seçimini değiştirmez.
+        """
+        return wilson_interval(self.loss, self.total)[0] >= MIN_EFFECT
 
     @property
     def is_confirmed(self) -> bool:

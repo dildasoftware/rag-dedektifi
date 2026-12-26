@@ -2,6 +2,7 @@ import pytest
 
 from rag_dedektifi.baselines import rule_findings
 from rag_dedektifi.lab import Finding, FixEffect, Lab, LabError, ShuffledLab, Verdict
+from rag_dedektifi.report import score, verdict_text
 from rag_dedektifi.variations import COMPONENTS, CONFLICTS
 
 
@@ -134,3 +135,18 @@ def test_shuffled_names_never_keep_their_own_result(make_lab):
     assert {frozenset(swap[n] for n in pair) for pair in CONFLICTS} == set(
         map(frozenset, CONFLICTS)
     )
+
+
+@pytest.mark.parametrize(
+    ("loss", "total", "certain"),
+    [
+        (4, 36, False),  # %11 ama aralık %4'ten başlıyor: yeni 18 soruda hiç görülmeyebilir
+        (12, 109, True),  # aynı oran, daha çok soru
+        (8, 36, True),
+    ],
+)
+def test_few_questions_make_a_finding_borderline(loss, total, certain):
+    finding, verdict = Finding(("buyuk_harf",)), Verdict(total, loss)
+    assert verdict.is_real and verdict.is_certain is certain
+    assert verdict_text(finding, verdict).startswith("DOĞRULANDI" if certain else "SINIRDA")
+    assert score([verdict])["dogrulanan"] == 1  # yöntem karşılaştırması eskisi gibi

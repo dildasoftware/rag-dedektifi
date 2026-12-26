@@ -55,11 +55,25 @@ Koşudan önce netleştirilen ayrıntılar (onaylanan kuralları değiştirmez):
 
 ## 2. bölüm: hiç görülmemiş projeler
 
-Birinci bölüm yeni **soruları** sınar, yeni **projeleri** değil. Bunun için ayrılmış iki aday var;
-kabul ölçütlerini karşılayıp karşılamadıkları henüz denetlenmedi.
+Birinci bölüm yeni **soruları** sınar, yeni **projeleri** değil. p < 0,05 için en az altı yeni proje
+gerekir. 26 Aralık 2026'da lisanslı ve soru dosyası olan 86 proje tarandı; belgesi, soruları ve
+arama kodu okunan adaylardan altısı kâğıt üzerinde uygun:
 
-İki projeyle p en iyi durumda 0,5 olur; sonuç ne çıkarsa çıksın kanıt sayılmaz. Öneri: en az altı
-yeni proje toplanana kadar bu bölümü yapmamak ve iki adaya dokunmamak.
+| Aday | Alan | Etiketli Türkçe soru | Belge |
+|---|---|---:|---|
+| [hybrid-legal-retriever](https://github.com/aliosmankaya/hybrid-legal-retriever) | Trafik hukuku | 90 | depoda, 262 parça |
+| [turkish-rag-docqa](https://github.com/yusufcanzdemir/turkish-rag-docqa) | Sınav kılavuzları | 123 | ÖSYM'den indirilir |
+| [rag-from-scratch](https://github.com/theoktay/rag-from-scratch) | Vergi hukuku | 46 | mevzuat.gov.tr'den indirilir |
+| [kap-analyst](https://github.com/emrtunali/kap-analyst) | Şirket mali raporları | 76 | KAP'tan indirilir |
+| [kayu-rag](https://github.com/erimlers/kayu-rag) | Üniversite yönetmelikleri | 120 | depoda, 20 PDF |
+| [turkish-notes-rag](https://github.com/furkancol10/turkish-notes-rag) | Kişisel notlar | 28 (ek sette 26) | depoda, 38 not |
+
+- **Hiçbiri henüz çalıştırılmadı.** Kesin kabul, köprü kurulup düzgün yazımla denendikten sonra.
+  Bozuk yazım sınavdan önce denenmez.
+- **Elenenler:** iki şirket politikası projesi (32 parça; en az 34 gerekiyor) ve belgeleri bağlı bir
+  projeyle örtüşen bir bankacılık projesi. Ölçüt gevşetilmedi.
+- Bir aday düşerse yerine yenisi, sınav başlamadan önce ve aynı ölçütlerle seçilir.
+- Bu bölümün kuralları ayrıca yazılıp onaya sunulacak.
 
 ## Ortak kurallar
 

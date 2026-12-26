@@ -33,6 +33,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Modelli aramalar ortak hafıza kullanır | Tek örnekten öğrenen hafıza güvenilmezdi | Türler arasında ters etki görülmesi |
 | Yinelenen aramalar bellekten cevaplanır | Doğrulama hep aynı metinleri sorar; bütçe hesabı değişmez | Aynı soruya farklı cevap veren bir proje |
 | Tek yarış iş akışı (`yaris.yml`) | Eskisi her işte bütün projeleri yeniden öğreniyordu | – |
+| Az soruya dayanan bulgu SINIRDA yazılır | 36 soruda 4 kayıp, yeni 18 soruda çıkmadı; araç ikisini ayırmıyordu | Yeni projelerde etiketin işe yaramadığının görülmesi |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
 ## Bilinen açıklar ve teknik borç
@@ -48,21 +49,22 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Eş anlamlı ifade, kelime sırası ve Türkçe-İngilizce karışık sorgular henüz üretilmiyor; bunlar
   anlamı değiştirebileceği için insan onayı ister.
 
-## Sıradaki görev: son sınavın 2. bölümü için yeni projeler bulmak
+## Sıradaki görev: kendi projeni kolayca bağlamak
 
-Araç, bağlı projelerin yeni sorularında sınandı ve geçti. Hiç görmediği projelerde ne yapacağı
-bilinmiyor. İki aday ayrıldı; p < 0,05 için en az altı proje gerekiyor.
+Hedef, herkesin kendi Türkçe RAG projesinde kullanabileceği açık kaynak bir araç. Bugün bir projeyi
+bağlamak için üç dosya yazmak ve köprü anlaşmasını bilmek gerekiyor. Son sınavın 2. bölümündeki
+altı aday da bu yeni yolla bağlanacak; böylece sınav, kullanıcının yaşayacağı akışı ölçecek.
 
 Kabul ölçütleri:
 
-1. En az altı aday, [yontem.md](yontem.md) içindeki proje ölçütlerini karşılıyor.
-2. En az dört farklı alan; bağlı projelerin belgelerini kullanan aday alınmaz.
-3. Adaylarda yalnızca lisans, kod, soru sayısı ve düzgün yazım denetlenir. Hiçbir bozuk yazım
-   denenmez.
-4. Sınavın kuralları, bütün adaylar belli olduktan sonra ve koşudan önce yazılır.
-5. Yeterli aday çıkmazsa bu yazılır; ölçüt gevşetilmez.
+1. Kullanıcı en çok iki şey verir: arama işlevi ve soru dosyası (soru, doğru parça).
+2. Bilgisayardaki klasörle çalışır; GitHub'a yüklemek gerekmez. Belge ve sorular dışarı gitmez.
+3. Eksik ya da hatalı girdide ne yapılacağını düz Türkçe söyler.
+4. Soru sayısı yetersizse ölçümden önce uyarır.
+5. Bağlı en az iki proje yeni yolla da bağlanır ve sıralamalar eski köprüyle birebir aynıdır.
+6. README'deki adımlar temiz bir bilgisayar kopyasında baştan sona denenir.
 
-Önceki görev (son sınavın 1. bölümü) bitti: iki ölçü de geçti.
+Önceki görev (aday taraması) bitti: altı aday kâğıt üzerinde uygun, henüz çalıştırılmadı.
 
 `turkish-rag-eval` hibritinin eksik karşılaştırması da yapıldı: köprü, projenin kendi arayüzüyle 58
 sorunun 58'inde aynı ilk 10 parçayı veriyor. Projenin yayımladığı sonuçla 58 sorunun 56'sı aynı;

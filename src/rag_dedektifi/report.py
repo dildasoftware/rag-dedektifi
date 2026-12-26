@@ -38,6 +38,8 @@ def verdict_text(finding: Finding, verdict: Verdict) -> str:
     if not verdict.is_real:
         return f"DOĞRULANMADI: {rate}; bulgu sayılacak kadar büyük değil"
     text = f"DOĞRULANDI: {rate}"
+    if not verdict.is_certain:
+        text = f"SINIRDA: {rate}; bu kadar soruyla kesin değil, daha çok soruyla sınayın"
     if len(finding.components) > 1 and verdict.unnecessary:
         text = f"KISMEN: {rate}, ama etkisi görülmeyen bozulma var: "
         text += ", ".join(verdict.unnecessary)
@@ -89,7 +91,8 @@ def to_markdown(lab: Lab, run: Run, verdicts: list[Verdict], details: dict) -> s
         "",
         f"Her bulgu, ajanın görmediği {len(VERIFY_SEEDS)} yeni rastgele denemeyle kod tarafından "
         "sınandı. Büyük harf gibi rastgele olmayan bozulmalarda yeni deneme aynı metni üretir; "
-        "onların bağımsız sınavı ayrı test sorularıyla yapılır.",
+        "onların bağımsız sınavı ayrı test sorularıyla yapılır. SINIRDA yazan bulgular az soruya "
+        "dayanır: kayıp, güven aralığının altında önemsiz olabilir.",
         "",
     ]
     if not run.findings:

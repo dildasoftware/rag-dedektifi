@@ -325,6 +325,8 @@ koşu. Fark = gerçek kol eksi karışık kol; aralık, proje içinde yeniden ö
 Kod her bulguyu ajanın görmediği 5 seed ile, bütçe dışında yeniden ölçer:
 
 - **Gerçek mi?** Ortalama kayıp, soruların en az %10'u olmalı.
+- **Soru sayısı yetiyor mu?** Kaybın %95 güven aralığı %5'in altından başlıyorsa bulgu "SINIRDA"
+  yazılır. %11'lik bir kayıp için yaklaşık 50, %15 için 20 soru gerekir.
 - **Hangi bozulma gerekli?** Her bozulma sırayla çıkarılır. Kayıp soruların %5'inden az
   azalıyorsa o bozulmanın etkisi görülmemiştir.
 - **Düzeltme işe yarıyor mu?** Net etki, soruların en az %5'i olmalı. Net etki: bozuk yazımda

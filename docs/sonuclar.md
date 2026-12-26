@@ -16,13 +16,33 @@
 - **Ortalamayı bir proje yükseltiyor.** En yüksek değer çıkarılınca ilk ölçü yaklaşık +11 puan.
 - **Açık bulmadığı sistemde gerçekten açık yoktu:** bir modelli aramada araç hiçbir koşuda bulgu
   yazmadı; `test` sorularında da 11 bozulmanın hiçbiri kayıp vermedi.
-- **Yanlış alarm da var:** bir hibrit aramada büyük harf 10 koşunun 10'unda bildirildi, `test`
-  bölümünde bulunan 18 soruda hiç kayıp vermedi. Rastgele harf hataları da birkaç sistemde bazı
-  koşularda bildirildi ama yeni sorularda %5'in altında kaldı.
+- **Bir bulgu tutmadı:** bir hibrit aramada büyük harf 10 koşunun 10'unda bildirildi, `test`
+  bölümünde bulunan 18 soruda hiç kayıp vermedi. Nedeni aşağıda.
 - **Ne kanıtlanmadı:** sorular yeni, projeler yeni değil. Aracın hiç görmediği bir projede ne
   yapacağı ayrı bir sınav ister. İlk ölçü bildirilenleri ötekilerin ortalamasıyla karşılaştırır;
   bildirilen her açığın tek tek doğru olduğunu göstermez.
 - `test` soruları bundan sonra "görülmemiş" sayılmaz.
+
+### Tutmayan bulgu neden çıktı?
+
+- **Dayanağı çok azdı:** `kesif` bölümünde 36 sorudan 4'ü kayboluyordu (%11,1; %95 aralık yaklaşık
+  %4-25). Bu kayıp gerçek olsa bile 18 yeni soruda hiç görülmeme olasılığı %12. Yani bulgunun yanlış
+  olduğu da kanıtlanmadı; kanıtı yetersizdi.
+- **Araç bunu söylemiyordu:** eşik yalnızca ortalamaya bakıyor. Büyük harf rastgele olmadığı için
+  "yeni denemeyle doğrulama" da aynı metni yeniden ölçüyordu. Sonuç: 4/36 ile 42/44 aynı
+  "DOĞRULANDI" etiketini alıyordu.
+- **Düzeltme:** güven aralığının altı %5'in altındaysa bulgu artık **SINIRDA** diye yazılıyor.
+  Eşikler, puanlar ve deney seçimi değişmedi.
+
+Sınavda en az bir koşuda bildirilen 51 açık bu gözle ayrılınca (`kesif` ölçümüne göre):
+
+| Kanıt | Açık | `test` kaybı en az %5 | Ortalama `test` kaybı |
+|---|---:|---:|---:|
+| Yeterli (DOĞRULANDI) | 22 | 22 | %26,8 |
+| Sınırda | 10 | 7 | %9,9 |
+| Aracın zaten doğrulamadığı (%10'un altı) | 19 | 8 | %5,0 |
+
+Etiket bu sınavın sonucuna bakılarak eklendi; bu tablo onu kanıtlamaz, yeni projelerde sınanacak.
 
 ## Arama yöntemleri
 
