@@ -80,8 +80,8 @@ program olarak çalışır. Ona yalnızca soru gönderilir, sıralı parça kiml
 6. **Köprü doğru:** yayımlanan sıralamayla ya da doğrudan çağrıyla bütün sorularda aynı sonuç.
 
 `ilacasistani` etiketli soru içermiyor; 53 soruyu biz yazdık. Her soru, cevabın geçtiği ifadeyi
-taşır ve `veri.py` bu ifadenin o bölümde bulunduğunu denetler. Sorular onaylanana kadar `taslak`
-kalır ve sonuç yayımlanmaz. Bu proje, soruda ilaç adı görünce aramayı o ilacın 5 bölümüne daraltıp
+taşır ve `veri.py` bu ifadenin o bölümde bulunduğunu denetler. Soruları 26 Aralık 2026'da
+Dilara topluca onayladı; ilk ölçüm bu onaydan sonra yapıldı. Bu proje, soruda ilaç adı görünce aramayı o ilacın 5 bölümüne daraltıp
 ilk 3'ünü veriyor. Düzgün yazımdaki isabetin büyük kısmı bu yüzden şansla da gelebilir; projeler
 arasında düz isabet değil, bozulmanın yol açtığı kayıp karşılaştırılmalı.
 

@@ -6,7 +6,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 ## Şu an (26 Aralık 2026)
 
 - Yedi projenin kelime araması bağlı (altı alan); beşinin modelli araması da bağlı.
-- Sekizinci proje (`ilacasistani`) sahibinin izniyle bağlandı; soruları onay bekliyor.
+- Sekizinci proje (`ilacasistani`) sahibinin izniyle bağlandı; 53 sorusu onaylı.
 - 11 bozulma, dış projelerde 2 düzeltme sınanabiliyor.
 - Önerilen deney seçici `ucb-hafiza`. Dil modeli kullanmaz.
 - Tek ajan var: kod kısa liste çıkarır, dil modeli seçer. UCB'nin 7 projenin 5'inde önünde, fark
@@ -53,7 +53,7 @@ Durum:
 | `consultqa` hibrit | evet | evet | evet |
 | `telcoai-enterprise-agent` anlamsal | evet | evet | evet |
 | `bogazici-regulation-assistant` hibrit | evet | evet, projenin kendi değerlendirmesiyle | evet |
-| `ilacasistani` hibrit | evet | 106 / 106 sorguda aynı sıra (sahte gömmeyle) | soru onayı bekliyor |
+| `ilacasistani` hibrit | evet | 106 / 106 sorguda aynı sıra (sahte gömmeyle) | sorular onaylandı, ölçüm sürüyor |
 
 Kabul ölçütleri:
 

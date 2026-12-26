@@ -1,53 +1,53 @@
-{"_id": "i01", "soru": "Parol'ün günlük en yüksek dozu nedir?", "dayanak": {"Parol/Kullanım Şekli ve Dozu": "Günlük en yüksek doz 4000 mg"}, "durum": "taslak"}
-{"_id": "i02", "soru": "Parol içerken alkol alınır mı?", "dayanak": {"Parol/Uyarılar": "Alkol alıyorsanız", "Parol/Diğer İlaçlarla Etkileşim": "Alkol"}, "durum": "taslak"}
-{"_id": "i03", "soru": "Parol grip ilacıyla birlikte içilir mi?", "dayanak": {"Parol/Diğer İlaçlarla Etkileşim": "grip/nezle ilaçları"}, "durum": "taslak"}
-{"_id": "i04", "soru": "Parol 6 yaşından küçük çocuğa verilir mi?", "dayanak": {"Parol/Kullanım Şekli ve Dozu": "6 Yaş Altı Çocuklar"}, "durum": "taslak"}
-{"_id": "i05", "soru": "Arveles aç karnına içilir mi?", "dayanak": {"Arveles/Kullanım Şekli ve Dozu": "aç karnına"}, "durum": "taslak"}
-{"_id": "i06", "soru": "Arveles ne için kullanılır?", "dayanak": {"Arveles/Endikasyon": "ağrılı adet dönemleri"}, "durum": "taslak"}
-{"_id": "i07", "soru": "Lityum kullanıyorum, Arveles içebilir miyim?", "dayanak": {"Arveles/Diğer İlaçlarla Etkileşim": "Lityum"}, "durum": "taslak"}
-{"_id": "i08", "soru": "Augmentin hangi enfeksiyonlarda verilir?", "dayanak": {"Augmentin/Endikasyon": "orta kulak iltihabı"}, "durum": "taslak"}
-{"_id": "i09", "soru": "Penisilin alerjim var, Augmentin içebilir miyim?", "dayanak": {"Augmentin/Uyarılar": "Penisilin"}, "durum": "taslak"}
-{"_id": "i10", "soru": "Augmentin doğum kontrol hapını etkiler mi?", "dayanak": {"Augmentin/Diğer İlaçlarla Etkileşim": "Doğum kontrol hapları"}, "durum": "taslak"}
-{"_id": "i11", "soru": "Beloc saç dökülmesi yapar mı?", "dayanak": {"Beloc/Yan Etkiler": "saç kaybı"}, "durum": "taslak"}
-{"_id": "i12", "soru": "Beloc birden bırakılır mı?", "dayanak": {"Beloc/Uyarılar": "aniden kesmeyiniz", "Beloc/Kullanım Şekli ve Dozu": "aniden kesilmemeli"}, "durum": "taslak"}
-{"_id": "i13", "soru": "Beloc günde kaç kez alınır?", "dayanak": {"Beloc/Kullanım Şekli ve Dozu": "günde 1 kez alınır"}, "durum": "taslak"}
-{"_id": "i14", "soru": "Calpol 8 aylık bebeğe kaç ölçek verilir?", "dayanak": {"Calpol/Kullanım Şekli ve Dozu": "3 ay - 1 yaş arası"}, "durum": "taslak"}
-{"_id": "i15", "soru": "Calpol ne işe yarar?", "dayanak": {"Calpol/Endikasyon": "ateş düşürücü"}, "durum": "taslak"}
-{"_id": "i16", "soru": "Coraspin çiğnenir mi?", "dayanak": {"Coraspin/Kullanım Şekli ve Dozu": "çiğnenmemelidir"}, "durum": "taslak"}
-{"_id": "i17", "soru": "Coraspin ibuprofenle birlikte alınır mı?", "dayanak": {"Coraspin/Diğer İlaçlarla Etkileşim": "İbuprofen"}, "durum": "taslak"}
-{"_id": "i18", "soru": "Coraspin hamileliğin son aylarında kullanılır mı?", "dayanak": {"Coraspin/Uyarılar": "Hamileliğin son 3 ayında"}, "durum": "taslak"}
-{"_id": "i19", "soru": "Coumadin kullanırken diş eti kanaması olur mu?", "dayanak": {"Coumadin/Yan Etkiler": "diş eti"}, "durum": "taslak"}
-{"_id": "i20", "soru": "Coumadin içerken sarımsak yemek sakıncalı mı?", "dayanak": {"Coumadin/Diğer İlaçlarla Etkileşim": "sarımsak"}, "durum": "taslak"}
-{"_id": "i21", "soru": "Coumadin dozu hangi kan testine göre ayarlanır?", "dayanak": {"Coumadin/Kullanım Şekli ve Dozu": "INR"}, "durum": "taslak"}
-{"_id": "i22", "soru": "Dolorex emziren anneler için uygun mu?", "dayanak": {"Dolorex/Uyarılar": "emziren annelerde"}, "durum": "taslak"}
-{"_id": "i23", "soru": "Dolorex yemekten önce mi sonra mı içilir?", "dayanak": {"Dolorex/Kullanım Şekli ve Dozu": "yemeklerden önce"}, "durum": "taslak"}
-{"_id": "i24", "soru": "Dolorex tansiyon ilacının etkisini azaltır mı?", "dayanak": {"Dolorex/Diğer İlaçlarla Etkileşim": "Tansiyon İlaçları"}, "durum": "taslak"}
-{"_id": "i25", "soru": "Euthyrox kahvaltıdan ne kadar önce içilir?", "dayanak": {"Euthyrox/Kullanım Şekli ve Dozu": "kahvaltıdan en az yarım saat önce"}, "durum": "taslak"}
-{"_id": "i26", "soru": "Euthyrox zayıflamak için kullanılır mı?", "dayanak": {"Euthyrox/Uyarılar": "Zayıflamak"}, "durum": "taslak"}
-{"_id": "i27", "soru": "Euthyrox ile demir ilacı arasında kaç saat olmalı?", "dayanak": {"Euthyrox/Diğer İlaçlarla Etkileşim": "demir ilaçları"}, "durum": "taslak"}
-{"_id": "i28", "soru": "Flextra ne için kullanılır?", "dayanak": {"Flextra/Endikasyon": "kas spazmlarının"}, "durum": "taslak"}
-{"_id": "i29", "soru": "Flextra günde kaç tablet içilir?", "dayanak": {"Flextra/Kullanım Şekli ve Dozu": "günde 3 kez 1-2 tablettir"}, "durum": "taslak"}
-{"_id": "i30", "soru": "Flextra içince araba sürülür mü?", "dayanak": {"Flextra/Uyarılar": "araç ve makine"}, "durum": "taslak"}
-{"_id": "i31", "soru": "Glifor hangi hastalıkta kullanılır?", "dayanak": {"Glifor/Endikasyon": "tip 2 diyabet"}, "durum": "taslak"}
-{"_id": "i32", "soru": "Glifor ameliyattan önce bırakılır mı?", "dayanak": {"Glifor/Uyarılar": "ameliyattan önce kesilmesi"}, "durum": "taslak"}
-{"_id": "i33", "soru": "Tomografi çekilecek, Glifor kullanıyorum, ne yapmalıyım?", "dayanak": {"Glifor/Diğer İlaçlarla Etkileşim": "kontrast madde"}, "durum": "taslak"}
-{"_id": "i34", "soru": "Klacid soğuk algınlığına iyi gelir mi?", "dayanak": {"Klacid/Uyarılar": "soğuk algınlığı"}, "durum": "taslak"}
-{"_id": "i35", "soru": "Klacid migren ilacıyla kullanılır mı?", "dayanak": {"Klacid/Diğer İlaçlarla Etkileşim": "migren ilaçları"}, "durum": "taslak"}
-{"_id": "i36", "soru": "Klacid uykusuzluk yapar mı?", "dayanak": {"Klacid/Yan Etkiler": "uykusuzluk"}, "durum": "taslak"}
-{"_id": "i37", "soru": "Lipitor greyfurt suyuyla içilir mi?", "dayanak": {"Lipitor/Diğer İlaçlarla Etkileşim": "greyfurt"}, "durum": "taslak"}
-{"_id": "i38", "soru": "Lipitor günün hangi saatinde alınır?", "dayanak": {"Lipitor/Kullanım Şekli ve Dozu": "günün herhangi bir saatinde"}, "durum": "taslak"}
-{"_id": "i39", "soru": "Lipitor kas ağrısı yapar mı?", "dayanak": {"Lipitor/Yan Etkiler": "kas zayıflığı", "Lipitor/Uyarılar": "açıklanamayan kas ağrısı"}, "durum": "taslak"}
-{"_id": "i40", "soru": "Majezik adet sancısında nasıl kullanılır?", "dayanak": {"Majezik/Kullanım Şekli ve Dozu": "Adet sancılarında"}, "durum": "taslak"}
-{"_id": "i41", "soru": "Majezik içtikten sonra araba kullanabilir miyim?", "dayanak": {"Majezik/Uyarılar": "araç ve makine"}, "durum": "taslak"}
-{"_id": "i42", "soru": "Nexium kemik kırığı riskini artırır mı?", "dayanak": {"Nexium/Uyarılar": "kemik kırığı", "Nexium/Yan Etkiler": "kırığı riski"}, "durum": "taslak"}
-{"_id": "i43", "soru": "Nexium'u yutamıyorum, suda eritebilir miyim?", "dayanak": {"Nexium/Kullanım Şekli ve Dozu": "suda eritip"}, "durum": "taslak"}
-{"_id": "i44", "soru": "Nexium ne için kullanılır?", "dayanak": {"Nexium/Endikasyon": "reflü"}, "durum": "taslak"}
-{"_id": "i45", "soru": "Rennie günde en fazla kaç tane içilir?", "dayanak": {"Rennie/Kullanım Şekli ve Dozu": "11 tableti"}, "durum": "taslak"}
-{"_id": "i46", "soru": "Rennie şeker içeriyor mu?", "dayanak": {"Rennie/Uyarılar": "Şeker (sükroz)"}, "durum": "taslak"}
-{"_id": "i47", "soru": "Ventolin el titremesi yapar mı?", "dayanak": {"Ventolin/Yan Etkiler": "Titreme"}, "durum": "taslak"}
-{"_id": "i48", "soru": "Ventolin spordan ne kadar önce sıkılır?", "dayanak": {"Ventolin/Kullanım Şekli ve Dozu": "egzersizden 10-15 dk önce"}, "durum": "taslak"}
-{"_id": "i49", "soru": "Vermidon'un içinde kafein var mı?", "dayanak": {"Vermidon/Endikasyon": "50 mg kafein", "Vermidon/Uyarılar": "Kafein"}, "durum": "taslak"}
-{"_id": "i50", "soru": "Vermidon kullanırken alkol alınır mı?", "dayanak": {"Vermidon/Uyarılar": "ALKOL"}, "durum": "taslak"}
-{"_id": "i51", "soru": "Zyrtec ağız kuruluğu yapar mı?", "dayanak": {"Zyrtec/Yan Etkiler": "ağız kuruluğu"}, "durum": "taslak"}
-{"_id": "i52", "soru": "Zyrtec 8 yaşındaki çocuğa nasıl verilir?", "dayanak": {"Zyrtec/Kullanım Şekli ve Dozu": "6-12 yaş arasındaki"}, "durum": "taslak"}
-{"_id": "i53", "soru": "Zyrtec saman nezlesine iyi gelir mi?", "dayanak": {"Zyrtec/Endikasyon": "saman nezlesi"}, "durum": "taslak"}
+{"_id": "i01", "soru": "Parol'ün günlük en yüksek dozu nedir?", "dayanak": {"Parol/Kullanım Şekli ve Dozu": "Günlük en yüksek doz 4000 mg"}, "durum": "onayli"}
+{"_id": "i02", "soru": "Parol içerken alkol alınır mı?", "dayanak": {"Parol/Uyarılar": "Alkol alıyorsanız", "Parol/Diğer İlaçlarla Etkileşim": "Alkol"}, "durum": "onayli"}
+{"_id": "i03", "soru": "Parol grip ilacıyla birlikte içilir mi?", "dayanak": {"Parol/Diğer İlaçlarla Etkileşim": "grip/nezle ilaçları"}, "durum": "onayli"}
+{"_id": "i04", "soru": "Parol 6 yaşından küçük çocuğa verilir mi?", "dayanak": {"Parol/Kullanım Şekli ve Dozu": "6 Yaş Altı Çocuklar"}, "durum": "onayli"}
+{"_id": "i05", "soru": "Arveles aç karnına içilir mi?", "dayanak": {"Arveles/Kullanım Şekli ve Dozu": "aç karnına"}, "durum": "onayli"}
+{"_id": "i06", "soru": "Arveles ne için kullanılır?", "dayanak": {"Arveles/Endikasyon": "ağrılı adet dönemleri"}, "durum": "onayli"}
+{"_id": "i07", "soru": "Lityum kullanıyorum, Arveles içebilir miyim?", "dayanak": {"Arveles/Diğer İlaçlarla Etkileşim": "Lityum"}, "durum": "onayli"}
+{"_id": "i08", "soru": "Augmentin hangi enfeksiyonlarda verilir?", "dayanak": {"Augmentin/Endikasyon": "orta kulak iltihabı"}, "durum": "onayli"}
+{"_id": "i09", "soru": "Penisilin alerjim var, Augmentin içebilir miyim?", "dayanak": {"Augmentin/Uyarılar": "Penisilin"}, "durum": "onayli"}
+{"_id": "i10", "soru": "Augmentin doğum kontrol hapını etkiler mi?", "dayanak": {"Augmentin/Diğer İlaçlarla Etkileşim": "Doğum kontrol hapları"}, "durum": "onayli"}
+{"_id": "i11", "soru": "Beloc saç dökülmesi yapar mı?", "dayanak": {"Beloc/Yan Etkiler": "saç kaybı"}, "durum": "onayli"}
+{"_id": "i12", "soru": "Beloc birden bırakılır mı?", "dayanak": {"Beloc/Uyarılar": "aniden kesmeyiniz", "Beloc/Kullanım Şekli ve Dozu": "aniden kesilmemeli"}, "durum": "onayli"}
+{"_id": "i13", "soru": "Beloc günde kaç kez alınır?", "dayanak": {"Beloc/Kullanım Şekli ve Dozu": "günde 1 kez alınır"}, "durum": "onayli"}
+{"_id": "i14", "soru": "Calpol 8 aylık bebeğe kaç ölçek verilir?", "dayanak": {"Calpol/Kullanım Şekli ve Dozu": "3 ay - 1 yaş arası"}, "durum": "onayli"}
+{"_id": "i15", "soru": "Calpol ne işe yarar?", "dayanak": {"Calpol/Endikasyon": "ateş düşürücü"}, "durum": "onayli"}
+{"_id": "i16", "soru": "Coraspin çiğnenir mi?", "dayanak": {"Coraspin/Kullanım Şekli ve Dozu": "çiğnenmemelidir"}, "durum": "onayli"}
+{"_id": "i17", "soru": "Coraspin ibuprofenle birlikte alınır mı?", "dayanak": {"Coraspin/Diğer İlaçlarla Etkileşim": "İbuprofen"}, "durum": "onayli"}
+{"_id": "i18", "soru": "Coraspin hamileliğin son aylarında kullanılır mı?", "dayanak": {"Coraspin/Uyarılar": "Hamileliğin son 3 ayında"}, "durum": "onayli"}
+{"_id": "i19", "soru": "Coumadin kullanırken diş eti kanaması olur mu?", "dayanak": {"Coumadin/Yan Etkiler": "diş eti"}, "durum": "onayli"}
+{"_id": "i20", "soru": "Coumadin içerken sarımsak yemek sakıncalı mı?", "dayanak": {"Coumadin/Diğer İlaçlarla Etkileşim": "sarımsak"}, "durum": "onayli"}
+{"_id": "i21", "soru": "Coumadin dozu hangi kan testine göre ayarlanır?", "dayanak": {"Coumadin/Kullanım Şekli ve Dozu": "INR"}, "durum": "onayli"}
+{"_id": "i22", "soru": "Dolorex emziren anneler için uygun mu?", "dayanak": {"Dolorex/Uyarılar": "emziren annelerde"}, "durum": "onayli"}
+{"_id": "i23", "soru": "Dolorex yemekten önce mi sonra mı içilir?", "dayanak": {"Dolorex/Kullanım Şekli ve Dozu": "yemeklerden önce"}, "durum": "onayli"}
+{"_id": "i24", "soru": "Dolorex tansiyon ilacının etkisini azaltır mı?", "dayanak": {"Dolorex/Diğer İlaçlarla Etkileşim": "Tansiyon İlaçları"}, "durum": "onayli"}
+{"_id": "i25", "soru": "Euthyrox kahvaltıdan ne kadar önce içilir?", "dayanak": {"Euthyrox/Kullanım Şekli ve Dozu": "kahvaltıdan en az yarım saat önce"}, "durum": "onayli"}
+{"_id": "i26", "soru": "Euthyrox zayıflamak için kullanılır mı?", "dayanak": {"Euthyrox/Uyarılar": "Zayıflamak"}, "durum": "onayli"}
+{"_id": "i27", "soru": "Euthyrox ile demir ilacı arasında kaç saat olmalı?", "dayanak": {"Euthyrox/Diğer İlaçlarla Etkileşim": "demir ilaçları"}, "durum": "onayli"}
+{"_id": "i28", "soru": "Flextra ne için kullanılır?", "dayanak": {"Flextra/Endikasyon": "kas spazmlarının"}, "durum": "onayli"}
+{"_id": "i29", "soru": "Flextra günde kaç tablet içilir?", "dayanak": {"Flextra/Kullanım Şekli ve Dozu": "günde 3 kez 1-2 tablettir"}, "durum": "onayli"}
+{"_id": "i30", "soru": "Flextra içince araba sürülür mü?", "dayanak": {"Flextra/Uyarılar": "araç ve makine"}, "durum": "onayli"}
+{"_id": "i31", "soru": "Glifor hangi hastalıkta kullanılır?", "dayanak": {"Glifor/Endikasyon": "tip 2 diyabet"}, "durum": "onayli"}
+{"_id": "i32", "soru": "Glifor ameliyattan önce bırakılır mı?", "dayanak": {"Glifor/Uyarılar": "ameliyattan önce kesilmesi"}, "durum": "onayli"}
+{"_id": "i33", "soru": "Tomografi çekilecek, Glifor kullanıyorum, ne yapmalıyım?", "dayanak": {"Glifor/Diğer İlaçlarla Etkileşim": "kontrast madde"}, "durum": "onayli"}
+{"_id": "i34", "soru": "Klacid soğuk algınlığına iyi gelir mi?", "dayanak": {"Klacid/Uyarılar": "soğuk algınlığı"}, "durum": "onayli"}
+{"_id": "i35", "soru": "Klacid migren ilacıyla kullanılır mı?", "dayanak": {"Klacid/Diğer İlaçlarla Etkileşim": "migren ilaçları"}, "durum": "onayli"}
+{"_id": "i36", "soru": "Klacid uykusuzluk yapar mı?", "dayanak": {"Klacid/Yan Etkiler": "uykusuzluk"}, "durum": "onayli"}
+{"_id": "i37", "soru": "Lipitor greyfurt suyuyla içilir mi?", "dayanak": {"Lipitor/Diğer İlaçlarla Etkileşim": "greyfurt"}, "durum": "onayli"}
+{"_id": "i38", "soru": "Lipitor günün hangi saatinde alınır?", "dayanak": {"Lipitor/Kullanım Şekli ve Dozu": "günün herhangi bir saatinde"}, "durum": "onayli"}
+{"_id": "i39", "soru": "Lipitor kas ağrısı yapar mı?", "dayanak": {"Lipitor/Yan Etkiler": "kas zayıflığı", "Lipitor/Uyarılar": "açıklanamayan kas ağrısı"}, "durum": "onayli"}
+{"_id": "i40", "soru": "Majezik adet sancısında nasıl kullanılır?", "dayanak": {"Majezik/Kullanım Şekli ve Dozu": "Adet sancılarında"}, "durum": "onayli"}
+{"_id": "i41", "soru": "Majezik içtikten sonra araba kullanabilir miyim?", "dayanak": {"Majezik/Uyarılar": "araç ve makine"}, "durum": "onayli"}
+{"_id": "i42", "soru": "Nexium kemik kırığı riskini artırır mı?", "dayanak": {"Nexium/Uyarılar": "kemik kırığı", "Nexium/Yan Etkiler": "kırığı riski"}, "durum": "onayli"}
+{"_id": "i43", "soru": "Nexium'u yutamıyorum, suda eritebilir miyim?", "dayanak": {"Nexium/Kullanım Şekli ve Dozu": "suda eritip"}, "durum": "onayli"}
+{"_id": "i44", "soru": "Nexium ne için kullanılır?", "dayanak": {"Nexium/Endikasyon": "reflü"}, "durum": "onayli"}
+{"_id": "i45", "soru": "Rennie günde en fazla kaç tane içilir?", "dayanak": {"Rennie/Kullanım Şekli ve Dozu": "11 tableti"}, "durum": "onayli"}
+{"_id": "i46", "soru": "Rennie şeker içeriyor mu?", "dayanak": {"Rennie/Uyarılar": "Şeker (sükroz)"}, "durum": "onayli"}
+{"_id": "i47", "soru": "Ventolin el titremesi yapar mı?", "dayanak": {"Ventolin/Yan Etkiler": "Titreme"}, "durum": "onayli"}
+{"_id": "i48", "soru": "Ventolin spordan ne kadar önce sıkılır?", "dayanak": {"Ventolin/Kullanım Şekli ve Dozu": "egzersizden 10-15 dk önce"}, "durum": "onayli"}
+{"_id": "i49", "soru": "Vermidon'un içinde kafein var mı?", "dayanak": {"Vermidon/Endikasyon": "50 mg kafein", "Vermidon/Uyarılar": "Kafein"}, "durum": "onayli"}
+{"_id": "i50", "soru": "Vermidon kullanırken alkol alınır mı?", "dayanak": {"Vermidon/Uyarılar": "ALKOL"}, "durum": "onayli"}
+{"_id": "i51", "soru": "Zyrtec ağız kuruluğu yapar mı?", "dayanak": {"Zyrtec/Yan Etkiler": "ağız kuruluğu"}, "durum": "onayli"}
+{"_id": "i52", "soru": "Zyrtec 8 yaşındaki çocuğa nasıl verilir?", "dayanak": {"Zyrtec/Kullanım Şekli ve Dozu": "6-12 yaş arasındaki"}, "durum": "onayli"}
+{"_id": "i53", "soru": "Zyrtec saman nezlesine iyi gelir mi?", "dayanak": {"Zyrtec/Endikasyon": "saman nezlesi"}, "durum": "onayli"}
