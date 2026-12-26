@@ -53,9 +53,12 @@ Yanığa ne yapılır?,yanik-1
 Rapor; hangi yazımların soru kaybettirdiğini gerçek örneklerle, hangi düzeltmenin kaç soruyu geri
 getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 
+- **Sorularınız sayfa ya da belge düzeyinde işaretliyse** kimlik olarak onu verin; `parcalar()` o
+  zaman `[(kimlik, metin), ...]` döndürebilir: `[(f"{p.dosya}#{p.sayfa}", p.metin) for p in ...]`.
+  Aynı kimliğin metinleri birleştirilir, aramada yinelenen kimliğin yalnızca ilki sayılır.
 - **Belge ve sorularınız bilgisayarınızda kalır.** Araç hiçbir yere veri göndermez; kendi aramanız bir
   API çağırıyorsa o çağrılar sürer.
-- **Aramanız ücretliyse sınır koyun:** `rag-dedektifi inspect . --max-searches 500`. Bu sayı aşılmaz;
+- **Aramanız ücretli ya da yavaşsa sınır koyun:** `rag-dedektifi inspect . --max-searches 500`. Bu sayı aşılmaz;
   sınır dolunca o ana kadarki sonuçlar rapora yazılır. Sınırsızken inceleme genelde soru başına 15-35
   arama yapar.
 - **Projeniz Python değilse** (Node.js, C#...) aramanızı HTTP ile çağırın:

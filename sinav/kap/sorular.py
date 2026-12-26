@@ -1,8 +1,11 @@
-import json
-from pathlib import Path
+from kap_analyst.evaluation import relevance_sets
+from kap_analyst.ingest import load_manifest
+from kap_analyst.labels import load_qa
 
 
 def sorular():
-    for satir in Path("data/eval/qa.jsonl").read_text(encoding="utf-8").split("\n"):
-        if satir.strip() and (s := json.loads(satir))["lang"] == "tr":
-            yield s["question"], [f"{s['doc_id']}#{sayfa}" for sayfa in s["gold_pages"]]
+    # Doğru sayfa kuralı projenindir: aynı rakamın basıldığı öteki sayfalar da doğru sayılır.
+    etiketler = [s for s in load_qa() if s.lang == "tr"]
+    dogrular = relevance_sets(etiketler, load_manifest())
+    for s in etiketler:
+        yield s.question, [f"{belge}#{sayfa}" for belge, sayfa in sorted(dogrular[s.id])]

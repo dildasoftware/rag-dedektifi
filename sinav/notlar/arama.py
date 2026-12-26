@@ -13,4 +13,4 @@ def parcalar():
 
 
 def ara(soru, limit):
-    return list(dict.fromkeys(ad(parca.source) for parca, _ in retrieve(soru)))[:limit]
+    return [ad(parca.source) for parca, _ in retrieve(soru)]

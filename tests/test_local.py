@@ -224,3 +224,22 @@ def test_closed_service_gives_a_hint(project, capsys):
     fill(project, questions(), bridge)
     assert run("check", project) == 1
     assert "servisi açık mı" in capsys.readouterr().err
+
+
+def test_passages_may_come_as_pairs_that_share_an_id(project, capsys):
+    """Etiketler sayfa düzeyindeyse bir kimliğin birden çok parçası olur."""
+    pairs = """
+from arama import PARCALAR, bul
+
+def parcalar():
+    return [(f"s{p.kimlik // 2}", p.metin) for p in PARCALAR]
+
+def ara(soru, limit):
+    return [f"s{k // 2}" for k in bul(soru)]
+"""
+    rows = "".join(f"konu{n},s{n // 2}\n" for n in range(24))
+    fill(project, "soru,dogru\n" + rows, pairs)
+    assert run("check", project) == 0
+    out = capsys.readouterr().out
+    assert "18 parça, 24 soru" in out
+    assert "24 / 24" in out

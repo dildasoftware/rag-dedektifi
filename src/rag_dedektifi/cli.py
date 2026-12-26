@@ -136,10 +136,12 @@ def run_check(dataset: Dataset, args: argparse.Namespace) -> int:
     for note in quality_notes(found, dataset):
         print(f"DİKKAT {note}")
     # Denediğimiz üç projede inceleme, bulunan soru başına 14-35 arama yaptı.
+    fewest, most = (max(1, round(n * found * seconds / 60)) for n in (15, 35))
+    minutes = f"{fewest}-{most}" if fewest < most else f"{most}"
     print(
-        f"İnceleme genelde {15 * found}-{35 * found} arama yapar (yaklaşık "
-        f"{max(1, round(35 * found * seconds / 60))} dakika). Aramanız ücretli bir servis "
-        f"kullanıyorsa sınır koyun: --max-searches {max(500, 10 * total)}"
+        f"İnceleme genelde {15 * found}-{35 * found} arama yapar (yaklaşık {minutes} dakika). "
+        "Aramanız ücretli ya da yavaşsa sınır koyun: "
+        f"--max-searches {max(500, 10 * total)}"
     )
     print(f"Sıradaki adım: rag-dedektifi inspect {args.project}")
     return 0

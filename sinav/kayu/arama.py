@@ -1,5 +1,4 @@
 import sys
-from collections import defaultdict
 
 sys.path.insert(0, "asistan")
 from ara import asamalar, indeksi_yukle  # noqa: E402
@@ -12,12 +11,8 @@ def sayfa(parca):
 
 
 def parcalar():
-    metinler = defaultdict(list)
-    for parca in PARCALAR:
-        metinler[sayfa(parca)].append(parca["metin"])
-    return {kimlik: "\n".join(metin) for kimlik, metin in metinler.items()}
+    return [(sayfa(p), p["metin"]) for p in PARCALAR]
 
 
 def ara(soru, limit):
-    sirali = asamalar(soru)["4. RERANKER"]
-    return list(dict.fromkeys(sayfa(PARCALAR[no]) for no, _ in sirali))[:limit]
+    return [sayfa(PARCALAR[no]) for no, _ in asamalar(soru)["4. RERANKER"]]

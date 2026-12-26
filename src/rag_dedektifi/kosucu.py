@@ -31,13 +31,22 @@ def _sirala(sonuclar):
     return satirlar
 
 
+def _topla(parcalar):
+    """{kimlik: metin} ya da [(kimlik, metin), ...]; aynı kimliğin metinleri birleştirilir."""
+    ciftler = parcalar.items() if isinstance(parcalar, dict) else parcalar
+    metinler = {}
+    for kimlik, metin in ciftler:
+        metinler.setdefault(str(kimlik), []).append(str(metin))
+    return {kimlik: "\n".join(metin) for kimlik, metin in metinler.items()}
+
+
 def calistir(ara, parcalar=None):
     """`ara(soru, limit)` işlevini, girdiden gelen her satır için çağırır."""
     for satir in sys.stdin:
         istek = json.loads(satir)
         try:
             if "parcalar" in istek:
-                cevap = {"parcalar": {str(k): str(m) for k, m in parcalar().items()}}
+                cevap = {"parcalar": _topla(parcalar())}
             else:
                 cevap = {"sonuclar": _sirala(ara(istek["soru"], istek["limit"]))}
         except Exception as hata:

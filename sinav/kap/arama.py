@@ -1,18 +1,17 @@
-from collections import defaultdict
-
 from kap_analyst.agent import guess_ticker
-from kap_analyst.retrieval import load_index, unique_pages
+from kap_analyst.retrieval import load_index
 
 arama = load_index()
 
 
+def sayfa(parca):
+    return f"{parca.doc_id}#{parca.page}"
+
+
 def parcalar():
-    metinler = defaultdict(list)
-    for parca in arama.first_stage.chunks:
-        metinler[f"{parca.doc_id}#{parca.page}"].append(parca.text)
-    return {kimlik: "\n".join(metin) for kimlik, metin in metinler.items()}
+    return [(sayfa(p), p.text) for p in arama.first_stage.chunks]
 
 
 def ara(soru, limit):
     sonuclar = arama.search(soru, k=arama.candidates, ticker=guess_ticker(soru))
-    return [f"{belge}#{sayfa}" for belge, sayfa in unique_pages(sonuclar)][:limit]
+    return [sayfa(s.chunk) for s in sonuclar]
