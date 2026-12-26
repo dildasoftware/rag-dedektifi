@@ -11,6 +11,14 @@ on:
         description: proje.toml içindeki arama adı
         required: true
         default: son
+      gomme:
+        description: Proje yerel bir embedding sunucusu istiyorsa Ollama modeli (ilacasistani için qwen3-embedding:0.6b)
+        required: false
+        default: ''
+      dogrulama:
+        description: Projenin klasöründe çalışacak kendi değerlendirme komutu (köprüyle karşılaştırmak için)
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -24,14 +32,26 @@ jobs:
     env:
       PROJE: projeler/${{ inputs.proje }}
       ARAMA: ${{ inputs.arama }}
+      GOMME: ${{ inputs.gomme }}
+      DOGRULAMA: ${{ inputs.dogrulama }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false # dış projenin kodu depo anahtarını göremesin
       - uses: astral-sh/setup-uv@v5
+      - if: inputs.gomme != ''
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sleep 3
+          curl -s 127.0.0.1:11434/api/version || nohup ollama serve > serve.log 2>&1 &
+          for i in $(seq 60); do curl -s 127.0.0.1:11434/api/version && break; sleep 2; done
+          ollama pull "$GOMME" 2>/dev/null
       - run: uv sync --locked
       - run: uv run rag-dedektifi connect "$PROJE"
       - run: uv run rag-dedektifi ${{ matrix.olcum }} --project "$PROJE" --search "$ARAMA"
+      - if: inputs.dogrulama != '' && matrix.olcum == 'evaluate'
+        working-directory: dis/${{ inputs.proje }}
+        run: bash -c "$DOGRULAMA"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,12 @@
+# İlaç prospektüsleri. Lisans dosyası yok; proje sahibinin izniyle ölçülüyor (26 Aralık 2026).
+# Node.js 20+ ve yerel bir embedding sunucusu ister. Proje Foundry Local kullanır; burada aynı
+# model Ollama ile sunulur: ollama pull qwen3-embedding:0.6b
+kaynak = "https://github.com/sudenurozturkk/ilacasistani"
+commit = "450ddbafecab433a62ae55a75661b282eb191581"
+veri = "data/ilacasistani"
+
+[aramalar]
+hibrit = ["node", "{proje}/arama.mjs"]
+
+[turler]
+hibrit = "hibrit"

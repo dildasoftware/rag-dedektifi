@@ -107,7 +107,7 @@ def test_query_fixes_leave_documents_alone(dataset):
 def test_shipped_projects_are_complete(name):
     project = load_project(REPO / "projeler" / name)
     assert len(project.commit) == 40 and project.searches
-    assert all((project.folder / file).exists() for file in ("veri.py", "arama.py"))
+    assert (project.folder / "veri.py").exists()
 
 
 def test_project_errors_name_the_file(tmp_path):

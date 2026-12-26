@@ -6,6 +6,10 @@ veri = "data/bogazici-regulation-assistant"
 [aramalar]
 # Projenin model gerektirmeyen biçimi: soruyu yönetmeliğe yönlendirme + BM25.
 bm25 = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "rank-bm25==0.2.2", "--with", "numpy==2.5.5", "--with", "python-dotenv==1.2.4", "python", "{proje}/arama.py", "lexical"]
+# Projenin varsayılanı: yönlendirme + bge-m3 + BM25. Yeniden sıralayıcı kapalı (projenin kendi
+# seçeneği): işlemcide her soruyu saniyelerce bekletirdi.
+hibrit = ["uv", "run", "--isolated", "--no-project", "--python", "3.12", "--with", "rank-bm25==0.2.2", "--with", "numpy==2.4.6", "--with", "python-dotenv==1.2.4", "--with", "chromadb==1.5.9", "--with", "sentence-transformers==5.7.0", "--with", "transformers==4.57.6", "--with", "torch==2.14.1", "python", "{proje}/arama.py", "hybrid"]
 
 [turler]
 bm25 = "kelime"
+hibrit = "hibrit"

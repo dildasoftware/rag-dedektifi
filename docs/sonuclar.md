@@ -311,20 +311,25 @@ Aralıklar geniş; bu, hafızanın zararlı olduğunu da göstermez.
 
 ### Aynı sorular, iki arama: açıklar farklı
 
-Üç projenin kendi modelli araması da bağlandı. İkisinin öğrenme ölçümü bitti (5 seed; düzeltme
+Üç projenin kendi modelli araması, kelime aramasıyla aynı sorularda ölçüldü (5 seed; düzeltme
 sütunu net etki, düzgün yazımda kazanılan ve bozulan sorular dahil):
 
-| | Kelime araması: en büyük kayıp | Modelli arama: büyük harfte kayıp | Küçük harfe çevirmenin net etkisi |
-|---|---|---:|---:|
-| Bir proje, yalnızca anlamsal | `ascii` %16,7 | **%95,5** | %+105 |
-| Bir proje, hibrit | `ascii` %22,2 | %11,1 | %+11 |
+| | Kelime: `ascii` | Modelli: `ascii` | Modelli: büyük harf | Küçük harfe çevirmenin net etkisi |
+|---|---:|---:|---:|---:|
+| A: yalnızca anlamsal (MiniLM) | %16,7 | %40,9 | **%95,5** | %+105 |
+| B: hibrit (MiniLM + BM25) | %22,2 | %11,1 | %11,1 | %+11 |
+| C: hibrit (bge-m3 + BM25) | %19,3 | **%12,1** | %2,6 | ölçülmedi (kayıp eşiğin altında) |
 
-- **Anlamsal aramanın en büyük açığı büyük harf çıktı,** kelime aramasınınki Türkçe harflerin
-  eksikliği. Birini sınayan diğerini kaçırır. `e5-small` ölçümü de aynı yöndeydi.
+- **Büyük harf açığı modele bağlı görünüyor.** İlk iki sistemden "anlamsal aramanın en büyük açığı
+  büyük harf" sonucunu çıkarmıştık; üçüncü sistem bunu doğrulamadı. MiniLM ve `e5-small`
+  zorlanıyor, bge-m3'lü hibrit neredeyse etkilenmiyor. Üç sistem hem model hem veri bakımından
+  farklı; nedeni ayırmak için aynı veride modelleri değiştirmek gerekir.
+- **Türkçe harflerin eksikliği üç sistemin üçünde de %10'un üstünde kayıp veriyor.** Yazım
+  düzeltme her birinde artı net etki verdi (%+18, %+6, %+10).
 - Küçük harfe çevirmek, ilk projede düzgün yazılmış soruları da iyileştiriyor; net etki bu yüzden
   %100'ü aşıyor.
-- Hibrit arama iki açığı da yumuşatıyor ama yok etmiyor.
-- İki sistemden genel sonuç çıkmaz; hafıza ve ajan kuralları en az altı sistemle sınanacak.
+- İki hibritte de `ascii` kaybı, projenin kelime aramasındakinden küçük ama sıfır değil.
+- Üç sistemden genel sonuç çıkmaz; hafıza ve ajan kuralları en az altı sistemle sınanacak.
 
 ## Türkçe harfleri silmek mi, geri getirmek mi?
 

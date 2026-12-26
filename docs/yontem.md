@@ -71,13 +71,19 @@ program olarak çalışır. Ona yalnızca soru gönderilir, sıralı parça kiml
 
 Ölçümden önce yazılan ölçütler. Hepsi sağlanmayan proje bağlanmaz:
 
-1. **Lisans** kullanıma izin veriyor; belgeler ve sorular bizim depomuza kopyalanmıyor.
+1. **Lisans** ya da sahibinin izni kullanıma yetiyor; belgeler ve sorular bizim depomuza kopyalanmıyor.
 2. **Kodu okundu**, sabit commit ile, anahtar veya ücretli servis istemeden çalışıyor.
 3. **Kendi araması** var ve Türkçe belgelerde, etiketli Türkçe sorularla ölçülebiliyor.
 4. **Yeterince soru:** `kesif` bölümünde düzgün yazımda bulunan en az 20 soru.
 5. **Şans payı düşük:** ilk 5'e rastgele parça koymak soruların en çok %15'ini bulurdu. Bu da en
    az 34 parça demektir.
 6. **Köprü doğru:** yayımlanan sıralamayla ya da doğrudan çağrıyla bütün sorularda aynı sonuç.
+
+`ilacasistani` etiketli soru içermiyor; 53 soruyu biz yazdık. Her soru, cevabın geçtiği ifadeyi
+taşır ve `veri.py` bu ifadenin o bölümde bulunduğunu denetler. Sorular onaylanana kadar `taslak`
+kalır ve sonuç yayımlanmaz. Bu proje, soruda ilaç adı görünce aramayı o ilacın 5 bölümüne daraltıp
+ilk 3'ünü veriyor. Düzgün yazımdaki isabetin büyük kısmı bu yüzden şansla da gelebilir; projeler
+arasında düz isabet değil, bozulmanın yol açtığı kayıp karşılaştırılmalı.
 
 ## Deneyim hafızası
 

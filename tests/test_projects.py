@@ -18,10 +18,14 @@ def test_definition_is_complete_and_pinned(folder):
     assert re.fullmatch(r"[0-9a-f]{40}", project.commit)
     assert "Lisans" in (folder / "proje.toml").read_text(encoding="utf-8").splitlines()[0]
     assert "def yaz(kaynak, hedef)" in (folder / "veri.py").read_text(encoding="utf-8")
-    assert all("{proje}/arama.py" in command for command in project.searches.values())
+    for command in project.searches.values():
+        bridge = next(part for part in command if part.startswith("{proje}/"))
+        assert (folder / bridge.removeprefix("{proje}/")).is_file()
 
 
-@pytest.mark.parametrize("folder", FOLDERS, ids=lambda folder: folder.name)
+@pytest.mark.parametrize(
+    "folder", [f for f in FOLDERS if (f / "arama.py").exists()], ids=lambda folder: folder.name
+)
 def test_bridge_is_loaded_before_the_code_of_the_project(folder):
     """kopru projenin klasörünü yola ekler; içe aktarmalar yeniden sıralanırsa proje bulunamaz."""
     lines = (folder / "arama.py").read_text(encoding="utf-8").splitlines()

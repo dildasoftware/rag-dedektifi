@@ -5,7 +5,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 ## Şu an (26 Aralık 2026)
 
-- Yedi projenin kelime araması bağlı (altı alan); dördünün modelli araması da bağlı.
+- Yedi projenin kelime araması bağlı (altı alan); beşinin modelli araması da bağlı.
+- Sekizinci proje (`ilacasistani`) sahibinin izniyle bağlandı; soruları onay bekliyor.
 - 11 bozulma, dış projelerde 2 düzeltme sınanabiliyor.
 - Önerilen deney seçici `ucb-hafiza`. Dil modeli kullanmaz.
 - Tek ajan var: kod kısa liste çıkarır, dil modeli seçer. UCB'nin 7 projenin 5'inde önünde, fark
@@ -25,6 +26,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Kendi kelime aramamızda harfler silinir | Dört projede geri getirmekten geride kalmadı | Gerçek bir kök bulucu eklenmesi |
 | `okundugu_gibi` tek bir bozulma | Yabancı sözcük kuralı tek başına çok az soruya uyuyor | Marka veya ilaç adı içeren bir proje |
 | Model eğitimi ertelendi | Kayıpların çoğu eğitimsiz düzeltmeyle geri geliyor | Düzeltmelerin yetmediği bir hata türü |
+| Boğaziçi hibritinde yeniden sıralayıcı kapalı | CPU'da çok yavaş; kapatmak projenin kendi seçeneği | GPU'lu ölçüm |
+| İlaç projesi Ollama ile ölçülür | Projenin Foundry Local'ı yerine aynı adlı model; paketleme farklı, sonuç bire bir aynı olmayabilir | Foundry Local ile doğrulama |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
 ## Bilinen açıklar ve teknik borç
@@ -39,11 +42,18 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 ## Sıradaki görev: anlamsal aramalar
 
 Bağlı projelerin kendi modelli aramalarını da ölçmek. Çoğu gerçek RAG bunu kullanıyor ve açıkları
-farklı: `e5-small` büyük harfte, kelime aramaları Türkçe harflerin eksikliğinde zorlanıyor.
+kelime aramasından farklı; büyük harf kaybı gömme modeline göre %3 ile %96 arasında değişti.
 
-Durum: 4 / 6 sistem bağlı. Üçü yayımlanan ya da projeyle aynı sonucu verdi; `turkish-rag-eval`
-hibritinin parça düzeyindeki yayımlanmış sonucuyla karşılaştırması eksik. Sırada
-`bogazici-regulation-assistant` hibriti ve yeni bir proje var.
+Durum:
+
+| Sistem | Bağlı | Köprü doğrulandı | Ölçüldü |
+|---|---|---|---|
+| `turkish-regulation-rag` | evet | evet | bozulma taraması evet, öğrenme sürüyor |
+| `turkish-rag-eval` hibrit | evet | parça düzeyi eksik | evet |
+| `consultqa` hibrit | evet | evet | evet |
+| `telcoai-enterprise-agent` anlamsal | evet | evet | evet |
+| `bogazici-regulation-assistant` hibrit | evet | sürüyor | sürüyor |
+| `ilacasistani` hibrit | evet | 106 / 106 sorguda aynı sıra (sahte gömmeyle) | soru onayı bekliyor |
 
 Kabul ölçütleri:
 
