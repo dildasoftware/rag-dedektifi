@@ -11,7 +11,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Kelime aramasında önerilen seçici `ucb-hafiza`, modelli aramada `ucb`. İkisi de dil modeli
   kullanmaz.
 - Hiç görülmemiş sekiz proje kolay yolla bağlandı, yalnızca düzgün yazımla denendi
-  ([sinav/](../sinav)). Sınavın kuralları taslak, onay bekliyor.
+  ([sinav/](../sinav)). Sınavın kuralları onaylandı.
 - Tek ajan var: kod kısa liste çıkarır, dil modeli seçer. UCB'nin kelime aramasında 7 projenin
   5'inde, modelli aramada 6 sistemin 5'inde önünde; ikisinde de fark kesin değil.
 
@@ -66,7 +66,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 ## Sıradaki görev: yeni proje sınavını bir kez yapmak
 
-[son-sinav.md](son-sinav.md) içindeki taslak kurallar Dilara onaylayınca.
+Kuralları Dilara 27 Aralık 2026'da onayladı: [son-sinav.md](son-sinav.md).
 
 Kabul ölçütleri:
 

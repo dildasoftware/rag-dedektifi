@@ -4,7 +4,7 @@ Bu sınav bir kez yapılır. Kuralları Dilara 26 Aralık 2026'da, koşudan önc
 Sınavın çalıştığı sürüm: `08f26c1`.
 
 **Sonuç: iki ölçü de geçti** (8 projenin 8'inde artı, p = 0,008). Ayrıntı ve sınırlar:
-[sonuclar.md](sonuclar.md). 2. bölüm, yani yeni projeler, henüz yapılmadı.
+[sonuclar.md](sonuclar.md). 2. bölüm, yani yeni projeler, 27 Aralık 2026'da başlatıldı.
 
 ## Neden gerekli?
 
@@ -88,7 +88,9 @@ koduna dokunulmadı, sürümleri sabit:
 - **Sınır:** üç aday hukuk metni, soruların bir kısmını yapay zekâ yazmış ve hepsi GitHub'da ölçüm
   yayımlayan özenli projeler. Sonuç bütün Türkçe projeleri temsil etmez.
 
-### Kurallar (TASLAK: Dilara onaylamadan koşulmaz)
+### Kurallar
+
+Dilara 27 Aralık 2026'da, koşudan önce onayladı. Sınavın çalıştığı araç sürümü: `bf6850d`.
 
 - **Soru bölümü:** her projede sorular, metinlerinin özetine (md5) göre sıralanır; ilk üçte biri
   `test`. Bu sorular aracın okuduğu dosyadan çıkarılır; araç onları göremez.
