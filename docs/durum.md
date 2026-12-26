@@ -48,7 +48,7 @@ Durum:
 
 | Sistem | Bağlı | Köprü doğrulandı | Ölçüldü |
 |---|---|---|---|
-| `turkish-regulation-rag` | evet | evet | bozulma taraması evet, öğrenme sürüyor |
+| `turkish-regulation-rag` | evet | evet | evet |
 | `turkish-rag-eval` hibrit | evet | parça düzeyi eksik | evet |
 | `consultqa` hibrit | evet | evet | evet |
 | `telcoai-enterprise-agent` anlamsal | evet | evet | evet |

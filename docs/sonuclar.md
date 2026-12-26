@@ -311,7 +311,7 @@ Aralıklar geniş; bu, hafızanın zararlı olduğunu da göstermez.
 
 ### Aynı sorular, iki arama: açıklar farklı
 
-Beş projenin kendi modelli araması ölçüldü; ilk dördünde kelime araması da aynı sorularda (5 seed; düzeltme
+Altı projenin kendi modelli araması, kelime aramasıyla aynı sorularda ölçüldü (5 seed; düzeltme
 sütunu net etki, düzgün yazımda kazanılan ve bozulan sorular dahil):
 
 | | Kelime: `ascii` | Modelli: `ascii` | Modelli: büyük harf | Küçük harfe çevirmenin net etkisi |
@@ -320,22 +320,25 @@ sütunu net etki, düzgün yazımda kazanılan ve bozulan sorular dahil):
 | B: hibrit (MiniLM + BM25) | %22,2 | %11,1 | %11,1 | %+11 |
 | C: hibrit (bge-m3 + BM25) | %19,3 | **%12,1** | %2,6 | ölçülmedi (kayıp eşiğin altında) |
 | D: hibrit (bge-m3 + BM25) | %16,0 | **%11,5** | %3,9 | ölçülmedi (kayıp eşiğin altında) |
-| E: hibrit (qwen3-embedding 0.6b + sözcük örtüşmesi) | ayrı araması yok | **%0** | %0 | ölçülmedi (kayıp yok) |
+| E: hibrit (qwen3-embedding 0.6b + sözcük örtüşmesi) | %15,2 (bizim BM25) | **%0** | %0 | ölçülmedi (kayıp yok) |
+| F: anlamsal + yeniden sıralayıcı | %30,6 | %7,1 | %9,5 | %+5 |
 
 - **Büyük harf açığı modele bağlı görünüyor.** İlk iki sistemden "anlamsal aramanın en büyük açığı
   büyük harf" sonucunu çıkarmıştık; sonraki iki sistem bunu doğrulamadı. MiniLM ve `e5-small`
   zorlanıyor, bge-m3'lü iki hibrit az etkileniyor. Hibritteki kelime araması da büyük harfi telafi
   ediyor olabilir. Sistemler hem model hem veri bakımından farklı; nedeni ayırmak için aynı veride modelleri değiştirmek gerekir.
-- **Türkçe harflerin eksikliği beş sistemin dördünde %10'un üstünde kayıp veriyor.** Yazım
+- **Türkçe harflerin eksikliği altı sistemin dördünde %10'un üstünde kayıp veriyor.** Yazım
   düzeltme bu dördünde artı net etki verdi (%+18, %+6, %+10, %+12).
+- **Altı sistemin beşinde** modelli aramanın `ascii` kaybı aynı sorulardaki kelime aramasından küçük;
+  yalnızca anlamsal olan A'da büyük.
 - **E sisteminde açık başka yerde:** Türkçe harf eksikliği ve büyük harf hiç kayıp vermedi; en büyük
   kayıp komşu tuş hatasında (%11,5), ardından eksik harf ve yer değiştiren harfte (ikisi de %9,1).
   Yazım düzeltmenin net etkisi sırayla %+12, %+9 ve %+9. Projenin kodu soruyu ve adları Türkçe
   harfsiz hale getirip karşılaştırıyor; dayanıklılığın olası nedeni bu, ayrıca sınanmadı.
 - Küçük harfe çevirmek, ilk projede düzgün yazılmış soruları da iyileştiriyor; net etki bu yüzden
   %100'ü aşıyor.
-- Üç hibritte de `ascii` kaybı, projenin kelime aramasındakinden küçük ama sıfır değil.
-- Beş sistemden genel sonuç çıkmaz; hafıza ve ajan kuralları en az altı sistemle sınanacak.
+- E'nin ayrı bir kelime araması yok; aynı sorularda bizim sade BM25 ölçüldü.
+- Altı sistem hazır; hafıza ve ajan kuralları bunlarla sınanacak.
 
 ## Türkçe harfleri silmek mi, geri getirmek mi?
 
