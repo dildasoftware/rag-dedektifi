@@ -1,0 +1,8 @@
+# Vikipedi, Vikikitap, Vikigezgin, Vikihaber ve Python belgeleri. Lisans: kod MIT, metinler CC.
+# Projenin varsayılan araması: Ollama'da bge-m3 + BM25.
+kaynak = "https://github.com/sude398/dodi"
+commit = "64309f0563c4dd016ab5486b1641f3a1f42d6f88"
+tur = "hibrit"
+ollama = "bge-m3"
+paketler = ["python-dotenv", "requests", "chromadb", "ollama", "numpy"]
+hazirla = [["-c", "import glob, sys; sys.path.insert(0, '.'); from dodi import rag; print(rag.dosyalari_indeksle(sorted(glob.glob('degerlendirme/acik/belgeler/*.md'))))"]]

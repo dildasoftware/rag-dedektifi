@@ -1,0 +1,8 @@
+# Kurgusal belediye, şirket ve ev aleti belgeleri. Lisans: MIT.
+# Projenin varsayılan araması: e5-small + BM25. PostgreSQL yerine projenin kendi ölçümünde
+# kullandığı bellek deposu; BM25 puanları aynı, vektör araması tam (yaklaşık değil).
+kaynak = "https://github.com/hekimcan206/rag-tr"
+commit = "33f45040d9032cb5b09adddfe797687aa994d6fa"
+tur = "hibrit"
+paketler = ["fastapi", "pydantic", "pydantic-settings", "httpx", "numpy", "psycopg[binary,pool]", "pgvector", "snowballstemmer", "typer", "opentelemetry-api", "opentelemetry-sdk", "sentence-transformers"]
+hazirla = []

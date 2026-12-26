@@ -6,7 +6,7 @@ on:
       adaylar:
         description: sinav/ altındaki klasör adları (JSON listesi)
         required: true
-        default: '["trafik", "vergi", "kap", "kayu", "notlar", "sozlesme"]'
+        default: '["trafik", "vergi", "kap", "kayu", "notlar", "sozlesme", "belediye", "ansiklopedi"]'
 permissions:
   contents: read
 jobs:
@@ -25,4 +25,10 @@ jobs:
           persist-credentials: false # dış projenin kodu depo anahtarını göremesin
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked
+      - id: model
+        run: echo "ad=$(sed -n 's/^ollama = "\(.*\)"/\1/p' "sinav/$ADAY/aday.toml")" >> "$GITHUB_OUTPUT"
+      - if: steps.model.outputs.ad != ''
+        uses: ./.github/actions/ollama
+        with:
+          modeller: ${{ steps.model.outputs.ad }}
       - run: uv run python betikler/sinav_hazirla.py "$ADAY"
