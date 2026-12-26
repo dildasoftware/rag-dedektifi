@@ -16,7 +16,9 @@ from pathlib import Path
 ARAMA = """
 KONULAR = "çığlık söğüt ırmak güğüm ölçü dağcı üşüme bağcı şarkı öğüt ışık çözüm".split()
 # Her parça iki konunun birleşimi: Türkçe harfler gidince ikisi de tanınmaz.
-METINLER = {f"m{n}": f"{k} ile {KONULAR[(n + 1 + n // 12) % 12]}" for n, k in enumerate(KONULAR * 3)}
+METINLER = {
+    f"m{n}": f"{konu} ile {KONULAR[(n + 1 + n // 12) % 12]}" for n, konu in enumerate(KONULAR * 3)
+}
 
 
 def bul(soru):

@@ -18,6 +18,16 @@ uv tool install git+https://github.com/dildasoftware/rag-dedektifi
 rag-dedektifi demo        # rag-dedektifi-ornek/dedektif/rapor.md dosyasını açın
 ```
 
+Çıktının özü: Türkçe harfsiz yazım ("yanik" gibi) 27 sorunun 4'ünü kaybettiriyor, yazım düzeltme
+dördünü de geri getiriyor:
+
+```text
+- ascii: DOĞRULANDI: 27 sorudan ortalama 4.0 kayıp (%14.8, güven aralığı %6–%32)
+- ascii (düzeltme: yazim_duzeltme): ... düzeltme işe yarıyor (bozuk yazımda 4.0 düzelen, 0.0 yeni kayıp; ...)
+```
+
+Kurulum her değişiklikte Windows, macOS ve Linux'ta, Python 3.11 ve 3.14 ile baştan sona denenir.
+
 **Sonra kendi projeniz:**
 
 ```bash
@@ -97,11 +107,11 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
 | 5a | Başka projelerin gerçek aramasına bağlanma | Sekiz proje bağlandı (yedi alan) |
-| 5a+ | Kendi projesini kolay bağlama: `init`, `check`, `inspect` | Tamam |
+| 5a+ | Kendi projesini kolay bağlama: `init`, `check`, `inspect` | Tamam; üç işletim sisteminde deneniyor |
 | 5b | Deneyim hafızası | Kelime aramasında az denemede faydalı (7 / 7 proje); modelli aramada kanıtlanmadı |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | Tamam |
 | 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |
-| 5e | Son sınav: hiç kullanılmamış sorular | Geçti; hiç görülmemiş projelerle sınav bekliyor |
+| 5e | Son sınav: hiç kullanılmamış sorular | Geçti; hiç görülmemiş sekiz projeyle sınav sürüyor |
 | 6 | Panel ve sonuçlar | |
 
 ## İlk sonuçlar
@@ -122,7 +132,7 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 - Dil modelli ajan, dil modeli kullanmayan en iyi yöntemi kesin olarak geçmedi: kelime
   aramasında da modelli aramada da çoğu projede önde, ama ikisinde de p = 0,125.
 
-Tablolar, sınırlar ve yeniden üretme adımları: [docs/sonuclar.md](docs/sonuclar.md)
+Tablolar, sınırlar ve yeniden üretme adımları: [docs/sonuclar.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/sonuclar.md)
 
 ## Ajan nasıl çalışır?
 
@@ -196,7 +206,7 @@ uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/ilk-yardim-asista
 ```
 
 Bu listeye yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py` ve
-`arama.py` (Node.js projesinde `arama.mjs`). Kabul ölçütleri: [docs/yontem.md](docs/yontem.md).
+`arama.py` (Node.js projesinde `arama.mjs`). Kabul ölçütleri: [docs/yontem.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/yontem.md).
 **Bağlanan projenin kodu bilgisayarınızda çalışır; yalnızca okuyup güvendiğiniz projeleri
 bağlayın.** Projelerin kodu ve belgeleri bu depoya kopyalanmaz.
 
@@ -219,9 +229,9 @@ uv run rag-dedektifi evaluate --engine anlamsal --dataset data/turkce-rag-eval
 **Bu proje aramayı ölçer, tıbbi doğruluğu değil. İlk yardım rehberi olarak kullanmayın.
 Acil durumda 112'yi arayın.**
 
-Hata tanımı ve ölçüm kuralları: [docs/yontem.md](docs/yontem.md) ·
-Benzer çalışmalar: [docs/literatur.md](docs/literatur.md) ·
-Durum ve kararlar: [docs/durum.md](docs/durum.md)
+Hata tanımı ve ölçüm kuralları: [docs/yontem.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/yontem.md) ·
+Benzer çalışmalar: [docs/literatur.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/literatur.md) ·
+Durum ve kararlar: [docs/durum.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/durum.md)
 
 ## Lisans
 

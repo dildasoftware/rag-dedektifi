@@ -45,6 +45,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Yeni proje sınavı `inspect` komutunu sınar | Kullanıcı bu yolu izliyor; yarış düzeni 1. bölümde sınandı | – |
 | Sınavda sekiz proje | Altı projede tek bir ters sonuç sınavı düşürürdü (p = 0,062) | – |
 | `inspect` ayrıca `rapor.json` yazar | Sınav ve başka programlar sonucu metinden ayıklamasın | – |
+| Kurulum yolu her değişiklikte altı ortamda denenir | Testler kaynak koddan çalışıyordu; kurulmuş araç Windows ve macOS'ta hiç denenmemişti | – |
 | ÖSYM projesi sınavdan çıktı | Belgeler GitHub'ın sunucularına verilmiyor; engel dolanılmaz | Belgelerin açıkça sunulması |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
@@ -75,6 +76,9 @@ Kabul ölçütleri:
 3. Sınav bir kez yapılır. Teknik nedenle düşen iş aynı seed ile yinelenir.
 4. Sonuç olumsuz da olsa README ve [sonuclar.md](sonuclar.md) içine yazılır; projelerin zayıflığı
    adıyla yazılmaz.
+
+Sınav sürerken yapılan iş: paket yayına hazırlandı (bilgileri, `--version`, küçük kaynak paketi) ve
+kurulum yolu altı ortamda denendi. PyPI'da yayımlamak ayrı bir karar; Dilara'nın onayını bekler.
 
 Önceki görev (adayları kolay yolla bağlamak) bitti. Yaşanan zorluklar ve karşılıkları: sayfa
 düzeyinde etiketler (`parcalar()` artık çift kabul ediyor), yavaş aramalar (`check` süre aralığı ve
