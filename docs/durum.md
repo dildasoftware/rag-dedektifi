@@ -33,6 +33,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Modelli aramalar ortak hafıza kullanır | Tek örnekten öğrenen hafıza güvenilmezdi | Türler arasında ters etki görülmesi |
 | Yinelenen aramalar bellekten cevaplanır | Doğrulama hep aynı metinleri sorar; bütçe hesabı değişmez | Aynı soruya farklı cevap veren bir proje |
 | Tek yarış iş akışı (`yaris.yml`) | Eskisi her işte bütün projeleri yeniden öğreniyordu | – |
+| Kullanıcı iki dosya doldurur (`arama.py`, `sorular.csv`) | Üç dosya ve köprü anlaşması yeni kullanıcı için ağırdı | Python dışı projelerden talep gelmesi |
+| `inspect` dil modeli istemez | Önerilen seçici zaten dil modelsiz; kurulum kısalır | Dil modelinin üstünlüğünün kanıtlanması |
 | Az soruya dayanan bulgu SINIRDA yazılır | 36 soruda 4 kayıp, yeni 18 soruda çıkmadı; araç ikisini ayırmıyordu | Yeni projelerde etiketin işe yaramadığının görülmesi |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
@@ -45,26 +47,29 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - İki proje tavan etkisi yüzünden yöntemleri ayırt etmiyor.
 - Adsızlık kısmi: bağlı projelerin adı ve kayıp oranları herkese açık GitHub Actions kayıtlarında
   birlikte görünüyor; tablolardaki soru sayılarından da tahmin edilebilir.
+- `inspect` bütün soruları keşifte kullanır; kullanıcı sonucunu ayrı sorularla sınamıyor.
+- `init` yolu yalnızca Python köprüsü ister; Node.js gibi projeler HTTP üzerinden bağlanmalı.
 - `mypy` bağlı değil; denemede yalnızca tür açıklaması düzeyinde uyarılar verdi.
 - Eş anlamlı ifade, kelime sırası ve Türkçe-İngilizce karışık sorgular henüz üretilmiyor; bunlar
   anlamı değiştirebileceği için insan onayı ister.
 
-## Sıradaki görev: kendi projeni kolayca bağlamak
+## Sıradaki görev: altı adayı kolay yolla bağlamak
 
-Hedef, herkesin kendi Türkçe RAG projesinde kullanabileceği açık kaynak bir araç. Bugün bir projeyi
-bağlamak için üç dosya yazmak ve köprü anlaşmasını bilmek gerekiyor. Son sınavın 2. bölümündeki
-altı aday da bu yeni yolla bağlanacak; böylece sınav, kullanıcının yaşayacağı akışı ölçecek.
+Son sınavın 2. bölümü için. Adaylar [son-sinav.md](son-sinav.md) içinde; hiçbiri henüz çalıştırılmadı.
 
 Kabul ölçütleri:
 
-1. Kullanıcı en çok iki şey verir: arama işlevi ve soru dosyası (soru, doğru parça).
-2. Bilgisayardaki klasörle çalışır; GitHub'a yüklemek gerekmez. Belge ve sorular dışarı gitmez.
-3. Eksik ya da hatalı girdide ne yapılacağını düz Türkçe söyler.
-4. Soru sayısı yetersizse ölçümden önce uyarır.
-5. Bağlı en az iki proje yeni yolla da bağlanır ve sıralamalar eski köprüyle birebir aynıdır.
-6. README'deki adımlar temiz bir bilgisayar kopyasında baştan sona denenir.
+1. Altı adayın her biri `init` / `check` yoluyla bağlanır; kodu okunur, değiştirilmez, sürümü
+   sabitlenir.
+2. Her birinde düzgün yazımda bulunan en az 20 soru, en az 34 parça var. Karşılamayan elenir, yerine
+   aynı ölçütlerle yenisi aranır.
+3. Yalnızca düzgün yazım denenir; `inspect` ya da bozuk yazım hiçbir adayda çalıştırılmaz.
+4. Bağlanırken yaşanan her zorluk aracı düzeltmek için not edilir.
+5. Sınavın kuralları (ölçüler, seed'ler, soru bölümü, SINIRDA etiketinin sınanması) koşudan önce
+   yazılır ve onaya sunulur.
 
-Önceki görev (aday taraması) bitti: altı aday kâğıt üzerinde uygun, henüz çalıştırılmadı.
+Önceki görev (kendi projesini kolay bağlama) bitti. README'deki adımlar, GitHub'dan kurulan araçla
+boş bir ortamda baştan sona denendi.
 
 `turkish-rag-eval` hibritinin eksik karşılaştırması da yapıldı: köprü, projenin kendi arayüzüyle 58
 sorunun 58'inde aynı ilk 10 parçayı veriyor. Projenin yayımladığı sonuçla 58 sorunun 56'sı aynı;
