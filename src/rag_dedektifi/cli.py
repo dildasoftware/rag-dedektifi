@@ -43,7 +43,7 @@ DEFAULT_DATASET = Path("data/ilk-yardim")
 WIKI_DATASET = Path("data/turkce-rag-eval")
 ENGINES = ("bm25", "anlamsal", "hibrit")
 MEMORY = Path("deneyim")
-MODEL_NAMES = ("minilm", "e5-small")
+MODEL_NAMES = ("minilm", "e5-small", "bge-m3")
 
 
 Builder = Callable[[Mapping[str, Passage]], Retriever]

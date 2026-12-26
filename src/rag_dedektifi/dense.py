@@ -30,6 +30,8 @@ MODELS = {
         query_prefix="query: ",
         passage_prefix="passage: ",
     ),
+    # Lisans MIT. Bağlı projelerin çoğunun kullandığı model.
+    "bge-m3": ModelSpec("BAAI/bge-m3", "5617a9f61b028005a4858fdac845db406aefb181"),
 }
 
 

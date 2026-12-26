@@ -338,7 +338,29 @@ sütunu net etki, düzgün yazımda kazanılan ve bozulan sorular dahil):
 - Küçük harfe çevirmek, ilk projede düzgün yazılmış soruları da iyileştiriyor; net etki bu yüzden
   %100'ü aşıyor.
 - E'nin ayrı bir kelime araması yok; aynı sorularda bizim sade BM25 ölçüldü.
-- Altı sistem hazır; hafıza ve ajan kuralları bunlarla sınanacak.
+
+### Aynı sınav, modelli aramalarda: iki kural da karşılanmadı
+
+Altı sistemin 120 yarış işinin hepsi tamamlandı (seçiciler 30, ajan 8 seed). Kurallar koşudan önce
+[yontem.md](yontem.md) içinde yazıldı.
+
+| | 5 deney | 15 deney |
+|---|---:|---:|
+| UCB | 0,82 | 2,11 |
+| `ucb-hafiza` | 1,48 | 2,24 |
+| Ajan, hafızalı (8 seed) | – | 2,35 |
+
+| Karşılaştırma | Bütçe | Ortalama fark | Önde / geride / eşit | p |
+|---|---:|---:|---:|---:|
+| `ucb-hafiza` - UCB | 5 | +0,67 | 4 / 1 / 1 | 0,125 |
+| `ucb-hafiza` - UCB | 15 | +0,13 | 3 / 0 / 3 | 0,250 |
+| Ajan - UCB (aynı seed'ler) | 15 | +0,23 | 5 / 1 / 0 | 0,125 |
+
+- **Modelli aramada hafızanın faydası kanıtlanmadı.** Ortalama fark kelime aramasındakine yakın, ama
+  altı sistemin altısında önde değil. Bu, hafızanın yararsız olduğunu da göstermez.
+- **Taban etkisi:** İki sistemde 5 deneyde doğrulanacak hata neredeyse çıkmıyor (UCB 0,00 ve 0,07).
+  Yöntemler orada ayrışamıyor. Kural sonuca bakılıp değiştirilmedi, bu sistemler çıkarılmadı.
+- **Dil modelinin üstünlüğü yine kanıtlanmadı.** İki sınavda da yön artı, p 0,125.
 
 ## Türkçe harfleri silmek mi, geri getirmek mi?
 

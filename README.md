@@ -16,7 +16,7 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
 | 5a | Başka projelerin gerçek aramasına bağlanma | Yedi proje bağlandı (altı alan) |
-| 5b | Deneyim hafızası | Yedi projede sınandı: az denemede her projede faydalı |
+| 5b | Deneyim hafızası | Kelime aramasında az denemede faydalı (7 / 7 proje); modelli aramada kanıtlanmadı |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | İlk tur yapıldı; `test` bölümüyle son ölçüm bekliyor |
 | 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |
 | 6 | Panel ve sonuçlar | |
@@ -26,10 +26,11 @@ araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığın
 - `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
   10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
 - **Türkçe harfsiz yazım** ("yanik") yedi projenin beşinde soruların %10'undan fazlasını kaybettiriyor.
-- **Deneyim hafızası işe yarıyor:** az deneme hakkı varken yedi projenin yedisinde daha çok hata
-  buldurdu (p = 0,016).
-- Dil modelli ajan, dil modeli kullanmayan en iyi yöntemin yedi projenin beşinde önünde, ama fark
-  kesin değil (p = 0,125).
+- **Deneyim hafızası kelime aramasında işe yarıyor:** az deneme hakkı varken yedi projenin
+  yedisinde daha çok hata buldurdu (p = 0,016). Modelli aramada (altı sistem) kanıtlanmadı
+  (p = 0,125).
+- Dil modelli ajan, dil modeli kullanmayan en iyi yöntemi kesin olarak geçmedi: kelime
+  aramasında da modelli aramada da çoğu projede önde, ama ikisinde de p = 0,125.
 
 Tablolar, sınırlar ve yeniden üretme adımları: [docs/sonuclar.md](docs/sonuclar.md)
 

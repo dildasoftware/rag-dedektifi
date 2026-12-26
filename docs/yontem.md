@@ -267,6 +267,25 @@ daha önce hiç kullanılmadı:
   değil, aynı tür projelerin başka aramalarına bakıyor. Sistemlerin tek tek kayıpları da bu kurallar
   yazılırken biliniyordu; yöntemlerin puanları bilinmiyordu.
 
+## Büyük harf kaybının nedeni
+
+Bağlı projelerde bge-m3'lü hibritler büyük harfte az, MiniLM'li anlamsal arama çok kaybetti. Ama o
+sistemler hem model hem veri bakımından farklı. Bu deney aynı verilerde tek parçayı değiştirir:
+iki model (MiniLM, bge-m3), kelime araması ekli ya da değil. Arama bizim kodumuzdur; projelerin
+yalnızca belge ve soruları kullanılır. **Kurallar koşudan önce, 26 Aralık 2026'da yazıldı:**
+
+- **Ölçü:** düzgün yazımda bulunan soruların büyük harfle kaybolan oranı (bozulma seed'e bağlı
+  değil). Gözlem birimi veri setidir (sekiz tane); düzgün bulunan 20 sorusu olmayan set, o
+  karşılaştırmaya girmez.
+- **1. soru, kelime araması koruyor mu:** anlamsal kayıp eksi hibrit kayıp, iki modelin ortalaması.
+- **2. soru, model fark ediyor mu:** tek başına anlamsal aramada MiniLM kaybı eksi bge-m3 kaybı.
+- **Karar:** kesin Wilcoxon işaretli sıra testi, iki soru için Holm düzeltmesi (küçük p < 0,025,
+  sonra büyük p < 0,05). Koşul sağlanmazsa "kanıt yok" yazılır.
+- **Beklenti:** ikisi de katkı veriyor. BM25'imiz Türkçe küçültme yaptığı için büyük harften
+  etkilenmiyor; hibritte listelerden biri sağlam kalıyor.
+- **Sınır:** MiniLM uzun metnin yalnızca başını okur. Bu, düzgün yazımdaki isabeti düşürür; kayıp
+  oranı aynı sistemin kendi düzgün sonucuna göre hesaplanır.
+
 ## Karışık sonuç sınavı
 
 Ajan deney sonuçlarına bakarak mı ilerliyor, yoksa sonuç ne olursa olsun aynı şeyi mi yapıyor?

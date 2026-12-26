@@ -8,7 +8,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Yedi projenin kelime araması, altı projenin modelli araması bağlı ve ölçüldü.
 - Sekizinci proje (`ilacasistani`) sahibinin izniyle bağlandı; 53 sorusu onaylı.
 - 11 bozulma, dış projelerde 2 düzeltme sınanabiliyor.
-- Önerilen deney seçici `ucb-hafiza`. Dil modeli kullanmaz.
+- Kelime aramasında önerilen seçici `ucb-hafiza`, modelli aramada `ucb`. İkisi de dil modeli
+  kullanmaz.
 - Tek ajan var: kod kısa liste çıkarır, dil modeli seçer. UCB'nin 7 projenin 5'inde önünde, fark
   kesin değil.
 
@@ -16,7 +17,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 | Karar | Gerekçe | Ne değiştirir? |
 |---|---|---|
-| Önerilen seçici `ucb-hafiza` | 5 deneyde 7 projenin 7'sinde önde (p = 0,016), 15 deneyde düşürmüyor | Onu projeler genelinde geçen bir yöntem |
+| Modelli aramada önerilen seçici `ucb` | Hafıza 5 deneyde +0,67 ama 4 / 1 / 1, p = 0,125; kural karşılanmadı | Daha çok modelli sistemle yeni sınav |
+| Kelime aramasında önerilen seçici `ucb-hafiza` | 5 deneyde 7 projenin 7'sinde önde (p = 0,016), 15 deneyde düşürmüyor | Onu projeler genelinde geçen bir yöntem |
 | Genel sonuçta gözlem birimi proje | Seed eklemek başka projeler hakkında bilgi vermez | – |
 | Eski serbest ajan kaldırıldı | Aynı seed'lerde yeni ajan +1,06 bulgu, yaklaşık üçte bir süre | – |
 | Yeni proje ancak yazılı ölçütleri sağlarsa bağlanır | Az sorulu ya da çok küçük setler gürültü ekler | – |
@@ -35,27 +37,28 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 ## Bilinen açıklar ve teknik borç
 
-- Yöntemler yalnızca kelime aramasında karşılaştırıldı; modelli arama yarışı sürüyor.
+- Modelli aramada ne hafızanın ne dil modelinin üstünlüğü kanıtlı.
 - Ajan az bütçeyi düzeltmelere harcayabiliyor; 5 deneyde önerilmez.
 - İki proje tavan etkisi yüzünden yöntemleri ayırt etmiyor.
 - `mypy` bağlı değil; denemede yalnızca tür açıklaması düzeyinde uyarılar verdi.
 - Eş anlamlı ifade, kelime sırası ve Türkçe-İngilizce karışık sorgular henüz üretilmiyor; bunlar
   anlamı değiştirebileceği için insan onayı ister.
 
-## Sıradaki görev: hafıza ve ajan, modelli aramalarda
+## Sıradaki görev: büyük harf kaybının nedeni
 
-Kelime aramasında kanıtlanan hafıza, projelerin modelli aramasında da işe yarıyor mu? Dil modeli
-burada UCB'yi geçiyor mu? Kurallar [yontem.md](yontem.md) içinde, "Aynı sınav, modelli aramalarda".
+Kaybı model mi belirliyor, aramada kelime aramasının olup olmaması mı? Kurallar
+[yontem.md](yontem.md) içinde, "Büyük harf kaybının nedeni".
 
 Kabul ölçütleri:
 
-1. Kurallar ve seed'ler ilk koşudan önce depoda.
-2. Altı sistemin altısında da bütün koşular tamam; eksik koşu varsa sonuç yazılmaz.
-3. Hiçbir hedef kendi veri setinin deneyimini görmüyor (kodda ve testte).
-4. Kullanılan sürümler sabit, ücretli servis yok, başka projelerin kodu değişmiyor.
-5. Sonuç, olumsuz da olsa `sonuclar.md` içinde; karar tablosu ona göre güncel.
+1. Aynı veri ve sorularda her seferinde tek parça değişir: model ya da kelime araması.
+2. En az iki proje ve iki model (planlanan: sekiz veri seti, MiniLM ve bge-m3).
+3. Kurallar ve beklenti ilk koşudan önce depoda; model sürümleri sabit.
+4. Bağlı projelerin kodu değişmez; deney kendi arama kodumuzla yapılır.
+5. Sonuç, beklentiye ters de olsa `sonuclar.md` içinde.
 
-Önceki görev (altı modelli aramayı bağlayıp ölçmek) bitti.
+Önceki görev (hafıza ve ajanı modelli aramada sınamak) bitti; iki kural da karşılanmadı.
+
 `turkish-rag-eval` hibritinin eksik karşılaştırması da yapıldı: köprü, projenin kendi arayüzüyle 58
 sorunun 58'inde aynı ilk 10 parçayı veriyor. Projenin yayımladığı sonuçla 58 sorunun 56'sı aynı;
 nDCG@10 0,614, yayımlanan 0,613. İki sorudaki farkın nedeni araştırılmadı.

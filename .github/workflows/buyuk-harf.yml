@@ -1,0 +1,46 @@
+# Elle başlatılır: büyük harf kaybı modelden mi, kelime aramasının yokluğundan mı?
+# Kurallar docs/yontem.md içinde, "Büyük harf kaybının nedeni".
+name: Büyük harf deneyi
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  olc:
+    strategy:
+      fail-fast: false
+      matrix:
+        veri: [ilk-yardim, bogazici-regulation-assistant, consultqa, ilacasistani, telcoai-enterprise-agent, turkish-rag-eval, turkish-regulation-rag, yerel-rag-asistani]
+        model: [minilm, bge-m3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      VERI: ${{ matrix.veri }}
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --extra anlamsal
+      - if: matrix.veri != 'ilk-yardim'
+        run: uv run rag-dedektifi connect "projeler/$VERI"
+      - run: |
+          for arama in anlamsal hibrit; do
+            uv run rag-dedektifi learn --dataset "data/$VERI" --engine "$arama" --model "$MODEL"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: olcum-${{ matrix.veri }}-${{ matrix.model }}
+          path: deneyim/
+
+  sonuc:
+    needs: olc
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: olcum
+          merge-multiple: true
+      - run: uv run --locked python betikler/buyuk_harf.py olcum
