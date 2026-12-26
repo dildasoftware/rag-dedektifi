@@ -1,0 +1,7 @@
+# Borçlar, iş ve tüketici mevzuatı. Lisans: MIT. Parça = kanun maddesi, etiketler gibi.
+# Projenin varsayılan araması: BM25 + e5-small (gömülü Qdrant) + yeniden sıralayıcı.
+kaynak = "https://github.com/kavunHasan/mevzuat-rag"
+commit = "319ed78b542f6345b9d66086e1cc1c2333dd129a"
+tur = "hibrit"
+paketler = ["numpy", "requests", "beautifulsoup4", "lxml", "qdrant-client>=1.20,<1.21", "sentence-transformers"]
+hazirla = []

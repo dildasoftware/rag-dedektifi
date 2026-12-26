@@ -6,7 +6,7 @@ on:
       adaylar:
         description: sinav/ altındaki klasör adları (JSON listesi)
         required: true
-        default: '["trafik", "osym", "vergi", "kap", "kayu", "notlar"]'
+        default: '["trafik", "vergi", "kap", "kayu", "notlar", "sozlesme"]'
 permissions:
   contents: read
 jobs:
