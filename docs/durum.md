@@ -5,7 +5,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 ## Şu an (26 Aralık 2026)
 
-- Yedi projenin kelime araması bağlı (altı alan); beşinin modelli araması da bağlı.
+- Yedi projenin kelime araması, altı projenin modelli araması bağlı ve ölçüldü.
 - Sekizinci proje (`ilacasistani`) sahibinin izniyle bağlandı; 53 sorusu onaylı.
 - 11 bozulma, dış projelerde 2 düzeltme sınanabiliyor.
 - Önerilen deney seçici `ucb-hafiza`. Dil modeli kullanmaz.
@@ -35,7 +35,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 ## Bilinen açıklar ve teknik borç
 
-- Yöntemler yalnızca kelime aramasında karşılaştırıldı. En büyük eksik bu.
+- Yöntemler yalnızca kelime aramasında karşılaştırıldı; modelli arama yarışı sürüyor.
 - Ajan az bütçeyi düzeltmelere harcayabiliyor; 5 deneyde önerilmez.
 - İki proje tavan etkisi yüzünden yöntemleri ayırt etmiyor.
 - `mypy` bağlı değil; denemede yalnızca tür açıklaması düzeyinde uyarılar verdi.
@@ -55,8 +55,10 @@ Kabul ölçütleri:
 4. Kullanılan sürümler sabit, ücretli servis yok, başka projelerin kodu değişmiyor.
 5. Sonuç, olumsuz da olsa `sonuclar.md` içinde; karar tablosu ona göre güncel.
 
-Önceki görev (altı modelli aramayı bağlayıp ölçmek) bitti. Açık kalan: `turkish-rag-eval` hibritinin
-parça düzeyinde yayımlanmış sonucuyla karşılaştırması.
+Önceki görev (altı modelli aramayı bağlayıp ölçmek) bitti.
+`turkish-rag-eval` hibritinin eksik karşılaştırması da yapıldı: köprü, projenin kendi arayüzüyle 58
+sorunun 58'inde aynı ilk 10 parçayı veriyor. Projenin yayımladığı sonuçla 58 sorunun 56'sı aynı;
+nDCG@10 0,614, yayımlanan 0,613. İki sorudaki farkın nedeni araştırılmadı.
 
 Sonra: finans alanından bir proje; `test` bölümü ve hiç dokunulmamış sınav projeleriyle tek seferlik
 son ölçüm.
