@@ -52,7 +52,7 @@ Durum:
 | `turkish-rag-eval` hibrit | evet | parça düzeyi eksik | evet |
 | `consultqa` hibrit | evet | evet | evet |
 | `telcoai-enterprise-agent` anlamsal | evet | evet | evet |
-| `bogazici-regulation-assistant` hibrit | evet | sürüyor | sürüyor |
+| `bogazici-regulation-assistant` hibrit | evet | evet, projenin kendi değerlendirmesiyle | evet |
 | `ilacasistani` hibrit | evet | 106 / 106 sorguda aynı sıra (sahte gömmeyle) | soru onayı bekliyor |
 
 Kabul ölçütleri:

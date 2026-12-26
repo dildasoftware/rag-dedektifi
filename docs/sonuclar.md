@@ -311,7 +311,7 @@ Aralıklar geniş; bu, hafızanın zararlı olduğunu da göstermez.
 
 ### Aynı sorular, iki arama: açıklar farklı
 
-Üç projenin kendi modelli araması, kelime aramasıyla aynı sorularda ölçüldü (5 seed; düzeltme
+Dört projenin kendi modelli araması, kelime aramasıyla aynı sorularda ölçüldü (5 seed; düzeltme
 sütunu net etki, düzgün yazımda kazanılan ve bozulan sorular dahil):
 
 | | Kelime: `ascii` | Modelli: `ascii` | Modelli: büyük harf | Küçük harfe çevirmenin net etkisi |
@@ -319,17 +319,18 @@ sütunu net etki, düzgün yazımda kazanılan ve bozulan sorular dahil):
 | A: yalnızca anlamsal (MiniLM) | %16,7 | %40,9 | **%95,5** | %+105 |
 | B: hibrit (MiniLM + BM25) | %22,2 | %11,1 | %11,1 | %+11 |
 | C: hibrit (bge-m3 + BM25) | %19,3 | **%12,1** | %2,6 | ölçülmedi (kayıp eşiğin altında) |
+| D: hibrit (bge-m3 + BM25) | %16,0 | **%11,5** | %3,9 | ölçülmedi (kayıp eşiğin altında) |
 
 - **Büyük harf açığı modele bağlı görünüyor.** İlk iki sistemden "anlamsal aramanın en büyük açığı
-  büyük harf" sonucunu çıkarmıştık; üçüncü sistem bunu doğrulamadı. MiniLM ve `e5-small`
-  zorlanıyor, bge-m3'lü hibrit neredeyse etkilenmiyor. Üç sistem hem model hem veri bakımından
-  farklı; nedeni ayırmak için aynı veride modelleri değiştirmek gerekir.
-- **Türkçe harflerin eksikliği üç sistemin üçünde de %10'un üstünde kayıp veriyor.** Yazım
-  düzeltme her birinde artı net etki verdi (%+18, %+6, %+10).
+  büyük harf" sonucunu çıkarmıştık; sonraki iki sistem bunu doğrulamadı. MiniLM ve `e5-small`
+  zorlanıyor, bge-m3'lü iki hibrit az etkileniyor. Hibritteki kelime araması da büyük harfi telafi
+  ediyor olabilir. Sistemler hem model hem veri bakımından farklı; nedeni ayırmak için aynı veride modelleri değiştirmek gerekir.
+- **Türkçe harflerin eksikliği dört sistemin dördünde de %10'un üstünde kayıp veriyor.** Yazım
+  düzeltme her birinde artı net etki verdi (%+18, %+6, %+10, %+12).
 - Küçük harfe çevirmek, ilk projede düzgün yazılmış soruları da iyileştiriyor; net etki bu yüzden
   %100'ü aşıyor.
-- İki hibritte de `ascii` kaybı, projenin kelime aramasındakinden küçük ama sıfır değil.
-- Üç sistemden genel sonuç çıkmaz; hafıza ve ajan kuralları en az altı sistemle sınanacak.
+- Üç hibritte de `ascii` kaybı, projenin kelime aramasındakinden küçük ama sıfır değil.
+- Dört sistemden genel sonuç çıkmaz; hafıza ve ajan kuralları en az altı sistemle sınanacak.
 
 ## Türkçe harfleri silmek mi, geri getirmek mi?
 
