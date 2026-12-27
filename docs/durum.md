@@ -11,7 +11,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Kelime aramasında önerilen seçici `ucb-hafiza`, modelli aramada `ucb`. İkisi de dil modeli
   kullanmaz.
 - Hiç görülmemiş sekiz proje kolay yolla bağlandı, yalnızca düzgün yazımla denendi
-  ([sinav/](../sinav)). Sınavın kuralları onaylandı.
+  ([sinav/](../sinav)). Sınav yapıldı: yeni projelerde başarı kanıtlanmadı (4 / 8 projede bildirim, p = 0,125).
 - Tek ajan var: kod kısa liste çıkarır, dil modeli seçer. UCB'nin kelime aramasında 7 projenin
   5'inde, modelli aramada 6 sistemin 5'inde önünde; ikisinde de fark kesin değil.
 
@@ -65,22 +65,22 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Eş anlamlı ifade, kelime sırası ve Türkçe-İngilizce karışık sorgular henüz üretilmiyor; bunlar
   anlamı değiştirebileceği için insan onayı ister.
 
-## Sıradaki görev: yeni proje sınavını bir kez yapmak
+## Sıradaki görev: "açık bulunamadı" raporunu güçlendirmek, sonra ilk sürüm
 
-Kuralları Dilara 27 Aralık 2026'da onayladı: [son-sinav.md](son-sinav.md).
+Yeni proje sınavında sekiz projenin dördünde araç hiçbir şey bildirmedi. Demek ki pek çok kullanıcı
+boş bir rapor görecek; bu rapor da işe yaramalı.
 
 Kabul ölçütleri:
 
-1. Onay, koşudan önce ve kuralların bütünü için alınır; sınavın çalıştığı sürüm yazılır.
-2. Sekiz projenin beş koşusu ve `test` ölçümleri tamamlanmadan sonuç okunmaz.
-3. Sınav bir kez yapılır. Teknik nedenle düşen iş aynı seed ile yinelenir.
-4. Sonuç olumsuz da olsa README ve [sonuclar.md](sonuclar.md) içine yazılır; projelerin zayıflığı
-   adıyla yazılmaz.
+1. Rapor bugün neyin denendiğini yazıyor; buna, bu soru sayısıyla hangi büyüklükteki kaybın
+   gözden kaçabileceği eklenir.
+2. "Açık yok" demez; "bu sorularla %10'u aşan açık bulunamadı" der.
+3. Eşik, yöntem ve bozulmalar değişmez; önceki sayılar aynı kalır.
+4. Metin uydurma sağlam ve kırılgan projelerle sınanır; altı kurulum ortamında geçer.
+5. Ardından 0.1.0 sürümü hazırlanır; PyPI'da yayımlamak Dilara'nın onayını bekler.
+
+Sonraki sınav için ders: ölçü, aracın doğru yerde susmasını da saymalı. Kuralı yeni projeler
+seçilmeden yazılmalı; bu sekiz proje artık "görülmemiş" değil.
 
 Sınav sürerken yapılan iş: paket yayına hazırlandı (bilgileri, `--version`, küçük kaynak paketi) ve
-kurulum yolu altı ortamda denendi. PyPI'da yayımlamak ayrı bir karar; Dilara'nın onayını bekler.
-
-Önceki görev (adayları kolay yolla bağlamak) bitti. Yaşanan zorluklar ve karşılıkları: sayfa
-düzeyinde etiketler (`parcalar()` artık çift kabul ediyor), yavaş aramalar (`check` süre aralığı ve
-sınır öneriyor), indirilemeyen belgeler (aday değişti), altı projenin kırılgan istatistiği (sekize
-çıkarıldı).
+kurulum yolu altı ortamda denendi.

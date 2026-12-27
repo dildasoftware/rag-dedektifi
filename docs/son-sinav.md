@@ -3,8 +3,11 @@
 Bu sınav bir kez yapılır. Kuralları Dilara 26 Aralık 2026'da, koşudan önce onayladı.
 Sınavın çalıştığı sürüm: `08f26c1`.
 
-**Sonuç: iki ölçü de geçti** (8 projenin 8'inde artı, p = 0,008). Ayrıntı ve sınırlar:
-[sonuclar.md](sonuclar.md). 2. bölüm, yani yeni projeler, 27 Aralık 2026'da başlatıldı.
+- **1. bölüm, yeni sorular: geçti** (8 projenin 8'inde artı, p = 0,008).
+- **2. bölüm, yeni projeler: kanıtlanmadı.** Araç sekiz projenin yalnızca dördünde açık bildirdi;
+  kural en az altı istiyordu (p = 0,125).
+
+Ayrıntı ve sınırlar: [sonuclar.md](sonuclar.md).
 
 ## Neden gerekli?
 
@@ -83,8 +86,9 @@ koduna dokunulmadı, sürümleri sabit:
 - **Düşen aday, ÖSYM kılavuzları (turkish-rag-docqa):** ÖSYM'nin sitesi, GitHub'ın sunucularına PDF
   yerine bir web sayfası gönderiyor. Engeli dolanmadık.
 - **Elenenler:** iki şirket politikası projesi (32 parça; en az 34 gerekiyor), belgeleri bağlı bir
-  projeyle örtüşen bir bankacılık projesi, yalnızca 20 cevaplı sorusu olan (ikiye bölününce yetmeyen) bir sağlık projesi, ürün
-  verisi ve etiketleri depoda olmayan bir ürün arama projesi. Ölçüt gevşetilmedi.
+  projeyle örtüşen bir bankacılık projesi, yalnızca 20 cevaplı sorusu olan (ikiye bölününce
+  yetmeyen) bir sağlık projesi, verisi ve etiketleri depoda olmayan bir ürün arama projesi. Ölçüt
+  gevşetilmedi.
 - **Sınır:** üç aday hukuk metni, soruların bir kısmını yapay zekâ yazmış ve hepsi GitHub'da ölçüm
   yayımlayan özenli projeler. Sonuç bütün Türkçe projeleri temsil etmez.
 
@@ -113,6 +117,16 @@ Dilara 27 Aralık 2026'da, koşudan önce onayladı. Sınavın çalıştığı a
 - **Kod sınandı:** uydurma verilerle ve aracın kendi kurgusal örneğiyle. Araç rastgele açık
   bildirseydi sınavı geçme oranı 400 denemede %5'in altında kaldı.
 - Yarıda kalan ya da eksik ölçümde karar yazılmaz.
+
+### Sonuç (27 Aralık 2026)
+
+48 ölçüm işinin 48'i ilk denemede tamamlandı
+([koşu](https://github.com/dildasoftware/rag-dedektifi/actions/runs/52010317588)). Ana ölçü geçmedi:
+4 / 8 projede bildirim, ortalama +11,1 puan, p = 0,125. İkinci ölçü kural gereği sınanmadı.
+
+**Tasarımdaki eksik:** kural, bulgu çıkmayan projeyi saymıyordu. Bir projenin gerçekten sağlam
+olabileceğini, aracın orada susmasının doğru davranış olacağını hesaba katmadık. Kural sonuçtan
+sonra değiştirilmedi; ders bir sonraki sınavın tasarımına kalır.
 
 ## Ortak kurallar
 

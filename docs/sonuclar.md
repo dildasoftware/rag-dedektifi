@@ -1,6 +1,35 @@
-# Sonuçlar (26 Aralık 2026)
+# Sonuçlar (27 Aralık 2026)
 
-"Son sınav" dışındaki bütün ölçümler `kesif` bölümünde yapıldı.
+İki sınav dışındaki bütün ölçümler `kesif` bölümünde yapıldı.
+
+## Yeni proje sınavı: hiç görülmemiş projelerde de çalışıyor mu?
+
+**Kanıtlanmadı.** Kurallar koşudan önce yazıldı, sınav bir kez yapıldı
+([son-sinav.md](son-sinav.md)). Sekiz yeni proje, beşer koşu; sınanan, kullanıcının çalıştırdığı
+`inspect` komutunun kendisi.
+
+| Ölçü | Bildirim çıkan proje | Ortalama | Projelere göre | p | Karar |
+|---|---:|---:|---:|---:|---|
+| 1. Bildirilen açıkların kaybı eksi bildirilmeyenlerinki | 4 / 8 | +11,1 puan | +5,7 ile +16,9 | 0,125 | Kanıtlanmadı |
+| 2. Önerilen düzeltmelerin net etkisi | 3 / 8 | +12,1 puan | +6,0 ile +19,2 | 0,250 | Sınanmadı |
+
+- **Neden geçmedi?** Araç dört projede hiç açık bildirmedi. Kural bu projeleri saymıyor; kalan
+  dört projenin dördü de artı, ama dört projeyle p en az 0,125 olabilir.
+- **Eksik tasarımdaydı:** yeni projelerin yarısının bu kadar sağlam çıkabileceğini hesaba katmadık.
+
+Aşağıdakilere **sonuçtan sonra** bakıldı. Yol gösterir, kanıt sayılmaz:
+
+| `test` sorularında | Bozulma | Kaybı en az %5 | Kaybı en az %10 |
+|---|---:|---:|---:|
+| Aracın bildirdikleri | 9 | 9 | 8 |
+| Aracın bildirmedikleri | 79 | 9 | 1 |
+
+- **Sustuğu dört projede büyük bir kayıp yoktu:** en yüksek kayıp %4,8. Kaçırdığı, %10'u aşan tek
+  açık %12,9'du ve az soruya dayanıyor.
+- **Etiketler:** DOĞRULANDI yazan 5 bulgunun 5'i, SINIRDA yazan 4 bulgunun 4'ü `test` sorularında en
+  az %5 kaybettirdi. Bu sayıyla iki etiketin farkı gösterilemez.
+- **Sınırlar:** bildirilen 9 açığın 6'sı tek projeden geliyor. Projeler, sonuçlarını yayımlayan özenli
+  projelerdi; daha özensiz projelerde tablo değişebilir.
 
 ## Son sınav: açıklar yeni sorularda da var mı?
 
@@ -18,8 +47,8 @@
   yazmadı; `test` sorularında da 11 bozulmanın hiçbiri kayıp vermedi.
 - **Bir bulgu tutmadı:** bir hibrit aramada büyük harf 10 koşunun 10'unda bildirildi, `test`
   bölümünde bulunan 18 soruda hiç kayıp vermedi. Nedeni aşağıda.
-- **Ne kanıtlanmadı:** sorular yeni, projeler yeni değil. Aracın hiç görmediği bir projede ne
-  yapacağı ayrı bir sınav ister. İlk ölçü bildirilenleri ötekilerin ortalamasıyla karşılaştırır;
+- **Ne kanıtlanmadı:** sorular yeni, projeler yeni değil. Yeni projelerle yapılan sınav yukarıda;
+  orada sonuç kanıtlanmadı. İlk ölçü bildirilenleri ötekilerin ortalamasıyla karşılaştırır;
   bildirilen her açığın tek tek doğru olduğunu göstermez.
 - `test` soruları bundan sonra "görülmemiş" sayılmaz.
 
@@ -42,7 +71,8 @@ Sınavda en az bir koşuda bildirilen 51 açık bu gözle ayrılınca (`kesif` �
 | Sınırda | 10 | 7 | %9,9 |
 | Aracın zaten doğrulamadığı (%10'un altı) | 19 | 8 | %5,0 |
 
-Etiket bu sınavın sonucuna bakılarak eklendi; bu tablo onu kanıtlamaz, yeni projelerde sınanacak.
+Etiket bu sınavın sonucuna bakılarak eklendi; bu tablo onu kanıtlamaz. Yeni
+projelerdeki 9 bulgu da farkı göstermeye yetmedi.
 
 ## Arama yöntemleri
 

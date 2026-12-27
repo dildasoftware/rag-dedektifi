@@ -111,7 +111,7 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 | 5b | Deneyim hafızası | Kelime aramasında az denemede faydalı (7 / 7 proje); modelli aramada kanıtlanmadı |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | Tamam |
 | 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |
-| 5e | Son sınav: hiç kullanılmamış sorular | Geçti; hiç görülmemiş sekiz projeyle sınav sürüyor |
+| 5e | Son sınav: hiç kullanılmamış sorular | Yeni sorularda geçti; hiç görülmemiş projelerde kanıtlanmadı |
 | 6 | Panel ve sonuçlar | |
 
 ## İlk sonuçlar
@@ -120,6 +120,10 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
   sekiz projenin sekizinde bildirilen açıklar ötekilerden çok kaybettirdi, önerilen düzeltmeler de
   işe yaradı (ikisi de p = 0,008). Projeler yeni değildi. Az soruya
   dayanan bir bulgu tutmadı; araç artık böyle bulguları "SINIRDA" diye işaretliyor.
+- **Hiç görülmemiş projelerde başarısı henüz kanıtlanmadı.** Önceden kurallı ikinci sınavda sekiz
+  yeni projenin dördünde açık bildirdi; karar için en az altısı gerekiyordu (p = 0,125).
+  Bildirdiği dokuz açığın dokuzu saklanan sorularda da kayıp verdi, sustuğu dört projede %5'i aşan
+  kayıp yoktu. Bunlara sonradan bakıldı; kanıt değil, umut verici bir işaret.
 - `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
   10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
 - **Büyük harf kaybını en çok model belirliyor:** sekiz veri setinde MiniLM soruların ortalama
