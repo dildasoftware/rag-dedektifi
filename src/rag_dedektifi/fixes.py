@@ -24,6 +24,10 @@ QUERY_FIXES = {
     "kucuk_harfe_cevir": "sorgu aramadan önce küçük harfe çevrilir; dokümanlar değişmez",
     "yazim_duzeltme": FIXES["yazim_duzeltme"],
 }
+# Tek bir yazım hatası için; ajanın deney listesine girmez, yalnızca o açık çıkınca sınanır.
+TARGETED_FIXES = {
+    "bitisik_ayirma": "sorguda bitişik yazılmış iki kelime, dokümanlardaki kelimelere göre ayrılır",
+}
 
 _WORD = re.compile(r"[^\W\d_]+")
 _LETTERS = "abcdefghijklmnopqrstuvwxyz"
@@ -70,6 +74,48 @@ class SpellingRepair:
         return _WORD.sub(self._repair_word, text)
 
 
+# Sorularda bitişik yazılabilen, belgelerde ise geçmeyebilen kısa kelimeler.
+_SMALL_WORDS = frozenset(
+    "mi mı mu mü ne kaç kim nasıl neden nerede hangi hangisi bu şu bir ve de da ki için ile en çok "
+    "var yok".split()
+)
+
+
+class WordSplitter:
+    """Bitişik yazılmış iki kelimeyi ayırır: hangişehirde → hangi şehirde.
+
+    Yalnızca dokümanlarda geçmeyen kelimeye bakar ve ancak iki yarısı da tanınıyorsa ayırır. Birden
+    çok yer uygunsa, dokümanlarda az geçen yarısı en sık olan seçilir.
+    """
+
+    def __init__(self, texts: Collection[str]) -> None:
+        self._counts = Counter(
+            fold(word) for text in texts for word in _WORD.findall(lower_tr(text))
+        )
+        self._small = {fold(word) for word in _SMALL_WORDS}
+
+    def _weight(self, part: str) -> int:
+        """0: tanınmıyor. Kısa parçalar rastlantıyla eşleşmesin diye en az üç harf istenir."""
+        if part in self._small:
+            return max(1, self._counts[part])
+        return self._counts[part] if len(part) >= 3 else 0
+
+    def _split(self, match: re.Match[str]) -> str:
+        word = match.group()
+        plain = fold(word)
+        if plain in self._counts or plain in self._small or len(plain) != len(word):
+            return word
+        weights = {
+            i: min(self._weight(plain[:i]), self._weight(plain[i:]))
+            for i in range(2, len(plain) - 1)
+        }
+        best = max(weights, key=lambda i: (weights[i], i), default=0)
+        return f"{word[:best]} {word[best:]}" if best and weights[best] else word
+
+    def __call__(self, text: str) -> str:
+        return _WORD.sub(self._split, text)
+
+
 def _one_edit_away(word: str) -> set[str]:
     splits = [(word[:i], word[i:]) for i in range(len(word) + 1)]
     deletes = {a + b[1:] for a, b in splits if b}
@@ -96,9 +142,11 @@ def with_query_fixes(
     corpus: Mapping[str, Passage], engine: Retriever, fixes: Collection[str]
 ) -> Retriever:
     """Hazır bir aramaya, yalnızca sorguyu değiştiren düzeltmeleri ekler."""
-    if unknown := set(fixes) - QUERY_FIXES.keys():
+    if unknown := set(fixes) - QUERY_FIXES.keys() - TARGETED_FIXES.keys():
         raise ValueError(f"sorgu tarafında yapılamayan düzeltme: {', '.join(sorted(unknown))}")
     steps: list[Callable[[str], str]] = []
+    if "bitisik_ayirma" in fixes:
+        steps.append(WordSplitter([f"{p.title} {p.text}" for p in corpus.values()]))
     if "yazim_duzeltme" in fixes:
         steps.append(SpellingRepair([f"{p.title} {p.text}" for p in corpus.values()]))
     if "kucuk_harfe_cevir" in fixes:
