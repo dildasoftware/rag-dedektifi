@@ -6,6 +6,7 @@ Klasör adında boşluk ve Türkçe harf var; soru dosyası Türkçe Excel'in ka
 noktalı virgül); projenin kendi sanal ortamı var. Kullanıcının bilgisayarı böyle olabilir.
 """
 
+import csv
 import json
 import os
 import subprocess
@@ -66,6 +67,22 @@ def main():
         calistir("demo", yer=masaustu)
         rapor = (masaustu / "rag-dedektifi-ornek/dedektif/rapor.md").read_text("utf-8")
         bekle("DOĞRULANDI" in rapor, "örnekte bilinen açık raporda yok")
+
+        ornek = masaustu / "rag-dedektifi-ornek"
+        calistir("questions", str(ornek), "--count", "4", yer=masaustu)
+        taslak = ornek / "dedektif/taslak.csv"
+        with taslak.open(encoding="utf-8-sig", newline="") as dosya:
+            satirlar = list(csv.DictReader(dosya))
+        satirlar[0] |= {"soru": "Bu şöyle mi?", "kanit": satirlar[0]["metin"][:15]}
+        satirlar[1] |= {"soru": "Bu böyle mi?", "kanit": "belgede olmayan söz"}
+        # Türkçe Excel böyle kaydeder.
+        with taslak.open("w", encoding="cp1254", errors="replace", newline="") as dosya:
+            yazici = csv.DictWriter(dosya, satirlar[0].keys(), delimiter=";")
+            yazici.writeheader()
+            yazici.writerows(satirlar)
+        cikti = calistir("questions", str(ornek), yer=masaustu)
+        bekle(cikti.count("kanıt parçada yok") == 1, "kanıt denetimi çalışmadı")
+        bekle("2 satır boş" in cikti, "boş satırlar sayılmadı")
 
         proje = masaustu / "arama projem"
         proje.mkdir()

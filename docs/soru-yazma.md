@@ -221,3 +221,4 @@ yazılan soruları yukarıdaki kurallarla denetler. Hazırlık projesinde soru d
 denendi: yazdığımız 80 sorudan 79'u eklendi, bilerek bozulan 1'i nedeniyle geri çevrildi; 34'ü düzgün
 yazımda bulundu ve inceleme, yazım düzeltmenin Türkçe harfsiz yazımda 12 kaybın 10'unu geri getirdiğini
 ölçtü. Sınır: yöntem tek projede sınandı; başka alanlarda sorular ne kadar zor olur, bilmiyoruz.
+Uzun parça yetmezse 6-19 kelimelik parçalar da kullanılır; üslup sınırları kısa parçalarda denenmedi.

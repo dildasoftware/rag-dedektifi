@@ -20,7 +20,7 @@ MAX_RUN = 3  # soru ile parçada art arda en çok bu kadar ortak kelime
 # Üslup -> içerik kelimelerinin parçada geçebilecek en az ve en çok kısmı.
 STYLES = {"terim": (0.40, 0.60), "gunluk": (0.01, 0.39)}
 STEM, SHORT_STEM = 5, 4
-MIN_WORDS = 20
+LONG, SHORTEST = 20, 6  # önce uzun parçalar seçilir; yetmezse en az 6 kelimelikler
 MAX_TEXT = 5000  # Excel hücresi daha uzununu taşımakta zorlanır; denetim tam metinle yapılır
 # İçerik taşımayan kelimeler oranı şişirmesin.
 STOPWORDS = {
@@ -121,11 +121,12 @@ def problems(question: str, evidence: str, passage: str, limits: tuple[float, fl
 
 def write_draft(project: Path, passages: Mapping[str, str], count: int, seed: int) -> int:
     """Rastgele parçalarla doldurulacak taslağı ve yönergeyi yazar; satır sayısını döndürür."""
-    chosen = [i for i, text in passages.items() if len(text.split()) >= MIN_WORDS and "|" not in i]
+    words = {i: len(text.split()) for i, text in passages.items() if "|" not in i}
+    chosen = [i for i, n in words.items() if n >= SHORTEST]
     if not chosen:
-        raise LocalError(f"en az {MIN_WORDS} kelimelik parça yok; soruları kendiniz yazın")
+        raise LocalError(f"en az {SHORTEST} kelimelik parça yok; soruları kendiniz yazın")
     random.Random(seed).shuffle(chosen)
-    chosen = chosen[:count]
+    chosen = sorted(chosen, key=lambda i: words[i] < LONG)[:count]
     folder = project / FOLDER
     (folder / GUIDE).write_text(GUIDE_TEXT, encoding="utf-8")
     # utf-8-sig: Excel Türkçe harfleri doğru açsın.

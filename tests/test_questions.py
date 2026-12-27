@@ -70,6 +70,13 @@ def test_draft_is_random_repeatable_and_empty(project):
     assert path.read_bytes() == first
 
 
+def test_short_passages_only_fill_the_gap(project):
+    short = {f"k{i}": "Kütüphane her gün saat dokuzda açılır." for i in range(5)}
+    assert write_draft(project, short | PASSAGES, 32, seed=1) == 32
+    rows = read_table(project / "dedektif" / "taslak.csv", ("parca",))[0]
+    assert [row["parca"][0] for _, row in rows] == ["p"] * 30 + ["k"] * 2
+
+
 def test_example_in_the_guide_follows_the_rules():
     rows = re.findall(r"^\| (terim|gunluk) \| (.+?) \| (.+?) \|$", GUIDE_TEXT, re.MULTILINE)
     assert {style for style, *_ in rows} == set(STYLES)
