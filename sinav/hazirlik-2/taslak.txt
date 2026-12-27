@@ -1,0 +1,94 @@
+45|Ehliyet kursu bitince direksiyon sınavını kim yapıyor?|Millî Eğitim Bakanlığınca yapılacak uygulamalı sürücü sınavına
+220|-|değişiklik tablosu
+92|Kazada birkaç kişi kusurluysa zarar aralarında neye göre bölünür?|kusurları oranında zarara katlanırlar
+115|Çok yetersiz bir tazminat anlaşması imzaladım, sonradan vazgeçebilir miyim?|iki yıl içinde iptal edilebilir
+97|Hiç kaza yapmayan birinin trafik sigortası ucuzlar mı?|primlerinin indirilmesi yoluyla ödüllendirilmesi
+149|Yol projesi hazırlayan mühendis, güvenlik kurulunun önerisine bakmak zorunda mı?|uygun olacak şekilde değerlendirmek zorundadırlar
+18|Evimin önüne diktiğim ağaç levhayı kapatıyorsa yasak mı?|trafik işaretlerinin görülmelerini engelleyecek
+12|Oturduğum sokaktaki kavşağa ışık konmasını belediyeden mi istemeliyim?|trafik ışıklı işaretleri, işaret levhaları koymak
+30|Kendi arabamı jandarma aracı gibi boyatabilir miyim?|gerçek ve tüzelkişilere ait araçlarda kullanılamaz
+207|Yasada yazan lira, o yıllarda hangi para demekti?|Yeni Türk Lirası
+182|Jandarmanın mevcut taşıtlarının tescili en geç ne zaman bitecekti?|üç ay içinde tamamlanır
+10|Çarpışma yerine gidecek ambulansları hangi bakanlık ayarlıyor?|ilk ve acil yardım hizmetlerini planlamak
+2|Trafik kanunu neden çıkarıldı?|trafik düzenini sağlamak
+89|Birini ezip öldüren kişi arabasını hemen satıp kurtulabilir mi?|trafik kaydı üzerine şerh düşülmesi
+44|Sürücü belgesi için ilkokul mezunu olmak yeterli mi?|en az ilkokul düzeyinde eğitim almış
+52|Takograflı kamyonda dinlenme süresini patron da takip etmek zorunda mı?|gerekli tedbirleri almak ve denetimini yapmakla yükümlüdür
+59|Şehirde kavşağa gelmeden kaç metre önce şerit değiştirmem yasak olur, nereden sonra beklerim?|yerleşim yerlerinde ise otuz metre
+20|Belediye sınırında yol kenarına benzinlik kurmak için izin kimden alınır?|Belediyelerden izin alınması
+4|Yürüyüşe çıkan emekliler ve sokaktaki köpekler trafikten sayılır mı?|Yayaların, hayvanların ve araçların karayolları üzerindeki hal ve hareketleridir
+38|Ehliyetim hiç yokken motorla gezersem ne ceza yerim?|40.000 Türk lirası
+249|-|değişiklik tablosu
+137|Bazı saatlerde tırların yola çıkması yasaklanabilir mi?|belirli gün ve saatlerde kısıtlanabilir veya yasaklanabilir
+54|Şehirde hız sınırını 20 kilometre aşarsam cezası ne kadar?|16-20 km/s aşanlara 6.000 Türk lirası
+255|-|değişiklik tablosu
+50|Yeşil yanarken polis dur diyorsa hangisini dinleyeyim?|görevli trafik zabıtası
+69|Arabama kış lastiği taktırmazsam ne kadar ceza öderim?|6.000 Türk lirası
+165|Taksimetrenin hangi şehirde ne zaman başlayacağı nereden öğrenilir?|yönetmelikte gösterilir
+15|Kaldırımda inşaat varken yürüyenlere güvenli yer bırakmak gerekiyor mu?|güvenli geçiş sağlamak
+141|Korsan taksicilik yapıp yolcu alana belediye izni yoksa ne ceza var?|100.000 Türk lirası
+1|Trafik yasası hangi yıl kabul edildi?|13/10/1983
+100|Kazada çok yaralı varsa sigorta parası herkese yeter mi?|oranına göre indirime tabi tutulur
+116|Ehliyetimi elimden alma kararını polis mi mahkeme mi veriyor?|sulh ceza mahkemeleri karar verir
+6|Kazadan sonra tutanak tutma işi polisin mi yoksa hangi bakanlığın?|trafik kaza tespit tutanağı düzenlemek
+39|Çocuğum kaç yaşında elektrikli skuter sürebilir?|elektrikli skuter kullananların 15
+229|-|değişiklik tablosu
+47|Taşınınca ehliyetteki adresi kaç günde bildirmeliyim?|otuz gün içinde bildirmek
+40|-|yalnızca değişiklik dipnotu
+42|Ehliyetimin sınıfı yetmeyen bir araca binip sürersem ne kadar öderim?|700 Türk Lirası
+194|Kaydı olmayan motorumu yasallaştırmak için ne kadar vaktim vardı?|iki yıl içinde müracaat etmek
+126|Okul dışındaki trafik eğitimlerini kim denetliyor?|Emniyet ve Karayolları Genel Müdürlükleri yetkilidir
+168|Tescilsiz eski traktörümü bir yıl geçince de kaydettirebilir miyim?|bir yıla kadar uzatılabilir
+78|Işık olmayan yaya geçidinde yayaya durmamanın cezası ne kadar?|488 Türk lirası
+162|Eskiden sattığım araç üzerimde görünüyor, noter belgesiyle düşürebilir miyim?|noterlikçe düzenlenen satış belgesi
+147|Sigorta şirketleri sigortasız arabaları hangi kuruma söylemek zorunda?|İçişleri Bakanlığınca istenilecek bilgileri vermek zorundadırlar
+95|Sigortasız arabayla yola çıkarsam arabamı çekerler mi?|zorunlu mali sorumluluk sigortası bulunmayan araçlar trafikten men
+91|Arabamı arkadaşıma bedava verdim, yaralanırsa ben sorumlu muyum?|genel hükümlere tabidir
+148|Kaza tutanağı tutulurken iki tarafa eşit mi davranılıyor?|tarafların haklarının eşitlik ilkesine uygun
+80|Tren yolundan karşıya geçerken bariyer yoksa mutlaka durmalı mıyım?|sürücülerin durmaları
+56|Sola sapacağım, karşıdakiler geçene kadar durmalı mıyım?|taşıtların geçmesini beklemeye
+180|Eskiden açtığım dava yeni mahkeme kuralından etkilenir mi?|açılmış bulunan davalara uygulanmaz
+105|Şirket beni riskli bulup poliçe yapmayı reddedebilir mi?|zorunlu mali sorumluluk sigortasını yapmakla yükümlüdürler
+108|Motorum tamirdeyken usta çarparsa zararı kim öder?|işleten gibi sorumlu tutulur
+203|İlkokuldan sonra okumadım, eskiden ehliyet alabiliyor muydum?|İlkokul mezunu olmaları yeterli sayılır
+174|Televizyonlar yeni trafik yasasını haftada kaç saat anlatacaktı?|en az 2 saatini
+98|Arabamı sattım, sigortacıya ne zamana kadar haber vermeliyim?|15 gün içinde sigortacıya durumu bildirmek
+28|Özel aracıma sesli ve ışıklı uyarı cihazı taktırabilir miyim?|izin verilmeyen araçlara takılması ve kullanılması yasaktır
+233|-|değişiklik tablosu
+253|-|değişiklik tablosu
+21|Yeni aldığım arabayı üzerime kaydedip belge çıkartmam şart mı?|tescil ettirmek ve tescil belgesi almak zorundadırlar
+154|Cezaları postalamaya ayrılan bütçe biterse yüzde kaç daha eklenebilir?|gerçekleşmesinin yüzde 10
+167|Ceza puanı sistemi ne zaman başlayacak, kim duyuruyor?|İçişleri Bakanlığının tespit ve ilan edeceği tarihte
+121|-|yürürlükten kalkmış madde
+9|Yollara konan tabelaların hepsinin aynı görünmesini kim sağlıyor?|işaretleme standartlarını tespit etmek
+172|Kadrosu kaldırılan memurun eski maaşı kesilir mi?|şahıslarına bağlı olarak saklı tutulur
+103|Evrakları verdim, sigortacı paramı ne zamana kadar yatırmalı?|sekiz iş günü içinde
+142|Her sene cezalara ne kadar zam geleceği nasıl belli oluyor?|yeniden değerleme oranında artırılır
+94|Manevi tazminatta bu yasada kural yoksa hangi kanuna bakılır?|Türk Borçlar Kanununun haksız fiillere ilişkin hükümleri
+16|Trafik levhasına yazı yazarsam onarım masrafını öder miyim?|zarar karşılıkları ve masrafları sorumlulara ödetilir
+24|Çiftçiyim, iş makinemi hangi odaya tescil ettireceğim?|ziraat odalarınca
+135|Plakaların basımından hangi meslek kuruluşu sorumlu?|Otomobilciler Federasyonunca bastırılır
+23|Plakasız araçla yola çıkmanın cezası ne kadar?|46.000 Türk lirası
+102|SGK kaydım yoksa kazadan sonra tedavi param karşılanır mı?|Sosyal Güvenlik Kurumu tarafından karşılanır
+181|Elimdeki eski tip ehliyeti yenisiyle değiştirirken harç yatıracak mıyım?|harç alınmaz
+85|Park hâlindeki arabaya çarptım, sahibi yok, ne yapmalıyım?|mülkün sahibini veya ilgili kişileri bulmak
+186|2018 çıkışlı kamyonuma takograf için son tarih ne?|2016-2020 model araçlarda, 31/12/2027
+84|Kamyona en fazla ne kadar yük koyabileceğim nerede yazıyor?|yük ve yolcu taşınması ile ilgili diğer kurallar ve şartlar yönetmelikte
+76|Müzik sistemi kurallara uymayan arabayla kaç gün trafiğe çıkamam?|otuz gün süreyle trafikten menedilir
+157|Araba tescilini emniyet yerine noterde yaptırabilir miyim?|noterliklere devredilebilir
+160|Eski ehliyetimi süresinde yeniletmeyi unuttum, araba kullanabilir miyim?|değiştirilinceye kadar geçersiz sayılır
+256|-|değişiklik tablosu
+74|Şehrimizde halk için koşu düzenlemek istiyoruz, kime başvuralım?|o ilin valiliğinden
+213|-|değişiklik tablosu
+163|Eski trafik kanunundan kalan cezalar silindi mi?|anılan kanun hükümlerine göre devam olunur
+215|-|değişiklik tablosu
+62|Şehirler arası yolda keyfi durup çay içsem ceza yer miyim?|duraklamak veya park etmek yasaktır
+41|-|cümle ortasından başlayan madde parçası, cevabı yönetmeliğe bırakıyor
+151|Otoyolda açılan restoran alkol satmak için izin alabilir mi?|alkollü içki satılmasına izin verilmez
+46|Askerde verilen sürücü belgesini terhisten sonra kullanabilir miyim?|askerlik süresince geçerlidir
+3|AVM otoparkında da aynı trafik cezaları geçerli mi?|park yeri, garaj
+166|Kamu kurumlarının eski nakliye sözleşmelerinde fiyat farkını kim belirliyor?|Ekonomik İşler Yüksek Koordinasyon Kurulu yetkilidir
+111|Çalınan aracım kaza yaparsa kusurum yoksa sorumlu olur muyum?|kusurlu olmadığını ispat ederse, sorumlu tutulamaz
+230|-|değişiklik tablosu
+99|Sigorta şirketi sözleşmedeki bir şartı öne sürüp bana ödemeyi kesebilir mi?|zarar görene karşı ileri sürülemez
+86|Yoldan geçerken kaza görürsem durup ilgilenmem şart mı?|ilk yardım önlemlerini almaya
