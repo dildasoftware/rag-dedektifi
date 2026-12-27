@@ -1,0 +1,8 @@
+# 3. sınav, kura no 121 (yedek). Kodun lisansı MIT; metinler resmi kanun metni, bu depoya konmaz.
+# Projenin varsayılan araması: e5-small + mmarco yeniden sıralayıcı; ekran kartı, sunucu ve anahtar istemiyor.
+# Kod TypeScript; aynen çalıştırılıyor. Node, projenin istediği sürümde ve proje ortamının içine kuruluyor.
+kaynak = "https://github.com/Urthella/mevzuat-agent"
+commit = "83223d492cbccb1a5c92e7d244247c95442072fa"
+tur = "hibrit"
+paketler = ["nodejs-wheel==24.19.0"]
+hazirla = [["{aday}/kur.py"], ["{aday}/metin_denetimi.py"]]
