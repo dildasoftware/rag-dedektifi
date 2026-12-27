@@ -1,4 +1,4 @@
-"""Ölçüm önceki deneyimle birleştirilsin mi? Kural docs/birlestirme.md içinde, hesaptan önce yazıldı.
+"""Ölçüm önceki deneyimle birleştirilsin mi? Kural, docs/birlestirme.md içinde, önceden yazıldı.
 
 uv run python betikler/birlestirme.py
 """

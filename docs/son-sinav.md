@@ -155,7 +155,7 @@ Geçme oranı, gerçek kayıpları önceki 15 sisteminkine benzeyen uydurma proj
 
   | Keşif / `test` sorusu | 6 proje | 8 proje | 10 proje | 12 proje |
   |---|---:|---:|---:|---:|
-  | 60 / 60 | %23 | %44 | %59 | %66 |
+  | 60 / 60 | %24 | %44 | %59 | %66 |
   | 100 / 100 | %39 | %74 | %86 | %92 |
   | 150 / 150 | %56 | %89 | %97 | %99 |
   | 200 / 200 | %65 | %95 | %99 | %100 |
