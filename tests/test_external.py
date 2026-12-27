@@ -99,6 +99,28 @@ calistir(lambda soru, limit: time.sleep(60 * (soru == "takıl")) or [])
     assert search._process.poll() is not None  # arkada çalışan program kalmaz
 
 
+def test_passage_list_does_not_use_up_the_patience_for_the_first_search(start):
+    # Gerçek köprüler yerine küçük bir program: dizinini, parça listesinden sonra ilk aramada kurar.
+    code = """
+import json, sys, time
+aranan = 0
+for satir in sys.stdin:
+    istek = json.loads(satir)
+    if "parcalar" in istek:
+        cevap = {"parcalar": {"a": "metin"}}
+    else:
+        aranan += 1
+        time.sleep({1: 1, 2: 0}.get(aranan, 60))
+        cevap = {"sonuclar": [["a", 1]]}
+    print(json.dumps(cevap), flush=True)
+"""
+    search = start(code, bridge=False, first_timeout=30, timeout=0.3)
+    assert search.passages() == {"a": "metin"}
+    assert search.search("ilk") == search.search("ikinci") == [("a", 1.0)]
+    with pytest.raises(ExternalError, match="cevap vermedi"):
+        search.search("üçüncü")
+
+
 def test_missing_program_is_reported(tmp_path):
     with pytest.raises(ExternalError, match="başlatılamadı"):
         ExternalSearch(["boyle-bir-program-yok"], tmp_path, IDS)

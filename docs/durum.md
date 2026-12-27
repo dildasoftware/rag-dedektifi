@@ -52,6 +52,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Soruları değiştirmeyen yazım "sınanmadı" sayılır | Eski rapor böyle bir yazım için de "0 kayıp" diyordu | – |
 | Kurulum denetimi testlerden ayrı | GitHub'da boş Mac makinesi çıkmayınca testler de kırmızı görünüyordu | – |
 | Kurulum yolu araç her değiştiğinde altı ortamda denenir | Testler kaynak koddan çalışıyordu; kurulmuş araç Windows ve macOS'ta hiç denenmemişti | – |
+| İlk aramaya da 30 dakika tanınır | Süreyi parça listesi harcıyordu; dizinini ilk aramada kuran proje 120 saniyede kesiliyordu (3. sınav hazırlığında çıktı) | – |
 | ÖSYM projesi sınavdan çıktı | Belgeler GitHub'ın sunucularına verilmiyor; engel dolanılmaz | Belgelerin açıkça sunulması |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 

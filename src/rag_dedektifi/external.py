@@ -19,7 +19,8 @@ import threading
 from collections.abc import Collection, Sequence
 from pathlib import Path
 
-# İlk cevap paket kurulumunu, model indirmeyi ve dizin kurmayı bekleyebilir.
+# İlk cevap paket kurulumunu, model indirmeyi ve dizin kurmayı bekleyebilir. Parça listesi ve arama
+# için ayrı ayrı geçerlidir: çoğu proje modelini ve dizinini ilk aramada yükler.
 FIRST_TIMEOUT = 1800.0
 TIMEOUT = 120.0
 
@@ -45,7 +46,8 @@ class ExternalSearch:
     ) -> None:
         self._known = frozenset(known_ids)
         self.max_searches: int | None = None  # ücretli servis kullanan projeler için kesin sınır
-        self._waits = [timeout, first_timeout]
+        self._first_timeout, self._timeout = first_timeout, timeout
+        self._answered: set[bool] = set()  # hangi tür istek en az bir kez cevap aldı
         # Aynı metin farklı koşularda yinelenir; bütçeyi Lab sayar, burası yalnızca süre kazandırır.
         self._seen: dict[tuple[str, int], list[tuple[str, float]]] = {}
         self._log = tempfile.TemporaryFile()
@@ -109,7 +111,8 @@ class ExternalSearch:
         return len(self._seen)
 
     def _ask(self, request: dict) -> bytes:
-        wait = self._waits.pop() if len(self._waits) > 1 else self._waits[0]
+        is_search = "soru" in request
+        wait = self._timeout if is_search in self._answered else self._first_timeout
         try:
             # json.dumps ASCII üretir: iki tarafın karakter kodlaması farklı olsa da bozulmaz.
             self._process.stdin.write(json.dumps(request).encode() + b"\n")
@@ -122,6 +125,7 @@ class ExternalSearch:
         if line is None:
             self._process.wait(timeout=10)
             raise self._fail(f"dış arama durdu:\n{self._log_tail()}")
+        self._answered.add(is_search)
         return line
 
     def _reply(self, line: bytes) -> dict:
