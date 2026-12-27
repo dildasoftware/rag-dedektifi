@@ -153,6 +153,10 @@ Sayılar projenin kura sırasıyla verilir. Hepsi düzgün yazımladır; bozuk y
   (ortak kelime oranı üslubun sınırları dışında). Dosyayı bir geçici betik, denetimi atlayarak yazmıştı.
   Yedisi çıkarıldı, yerlerine taslakta sıradaki kurala uyan 7 soru kondu. Seçim arama sonucuna göre
   yapılmadı. Artık dosyayı `betikler/soru_grubu.py` yazıyor; kural dışı tek soruda duruyor.
+- Düzeltilmiş dosya: 200 sorunun 104'ü bulundu (terim 66/96, günlük 38/104). Hedef olan 100'e ulaşıldı.
+- 257 parça okundu, 57'si atlandı: geçici maddeler, kadro cetvelleri, yalnızca değişiklik dipnotu ya da
+  yarım cümle içeren parçalar, iki kanunda aynen geçen tanımlar, bahis konusu ve kurala uygun soru
+  yazılamayan 7 parça.
 - Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu. Bu 10 soru çıkarılanların arasında değil.
 
 ## Kime ne iş düşüyor?
