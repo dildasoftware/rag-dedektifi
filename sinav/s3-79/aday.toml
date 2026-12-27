@@ -1,0 +1,7 @@
+# 3. sınav, kura no 79. Kodun lisansı MIT; makalelerin hakları yazarlarında, metinleri bu depoya konmaz.
+# Proje sekiz aramayı karşılaştırıyor, varsayılan seçmiyor. Kendi ölçümünde anlam aramalarını geçen BM25 (RAG-7) ölçülüyor.
+kaynak = "https://github.com/Turkish-RAG-Benchmark/turkish-rag-benchmark"
+commit = "bb76b96ed153f5c0b30965485467c4de26fd70d4"
+tur = "kelime"
+paketler = ["llama-index-core==0.14.26", "pystemmer==3.2.1", "numpy==2.5.5", "scipy==1.18.1", "nltk==3.10.4", "tiktoken==0.14.0"]
+hazirla = [["{aday}/metin_denetimi.py"]]

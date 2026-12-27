@@ -39,7 +39,9 @@ def hazirla(ad: str) -> Path:
         calistir("git", "checkout", "-q", bilgi["commit"], yer=proje)
     calistir("uv", "venv", "-q", "--allow-existing", "--python", "3.12", ".venv", yer=proje)
     python = proje / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    # copy: uv'nin ortak dosya bağlantılarını yeni nltk güvenlik gerekçesiyle açmıyor.
     kur = ["uv", "pip", "install", "-q", "--python", python, "--torch-backend", "cpu"]
+    kur += ["--link-mode", "copy"]
     calistir(*kur, *bilgi["paketler"], yer=proje)
     calistir("uv", "pip", "freeze", "--python", python, yer=proje)
     for adim in bilgi["hazirla"]:
