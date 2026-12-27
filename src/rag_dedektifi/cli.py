@@ -33,7 +33,7 @@ from rag_dedektifi.experience import Memory, learn, save
 from rag_dedektifi.external import ExternalError, SearchLimitReached
 from rag_dedektifi.failure import DEFAULT_K, first_relevant_rank
 from rag_dedektifi.first_aid import fetch_source, write_corpus
-from rag_dedektifi.fixes import FIXES, QUERY_FIXES, with_fixes, with_query_fixes
+from rag_dedektifi.fixes import FIXES, QUERY_FIXES, TARGETED_FIXES, with_fixes, with_query_fixes
 from rag_dedektifi.hybrid import HybridSearch
 from rag_dedektifi.lab import Lab, LabError, ShuffledLab, Verdict
 from rag_dedektifi.llm import LLMError, Ollama
@@ -188,11 +188,11 @@ def run_check(dataset: Dataset, args: argparse.Namespace) -> int:
         return 1
     for note in quality_notes(found, dataset):
         print(f"DİKKAT {note}")
-    # Denediğimiz üç projede inceleme, bulunan soru başına 14-35 arama yaptı.
-    fewest, most = (max(1, round(n * found * seconds / 60)) for n in (15, 35))
+    # Denediğimiz projelerde inceleme, bulunan soru başına 14-42 arama yaptı.
+    fewest, most = (max(1, round(n * found * seconds / 60)) for n in (15, 45))
     minutes = f"{fewest}-{most}" if fewest < most else f"{most}"
     print(
-        f"İnceleme genelde {15 * found}-{35 * found} arama yapar (yaklaşık {minutes} dakika). "
+        f"İnceleme genelde {15 * found}-{45 * found} arama yapar (yaklaşık {minutes} dakika). "
         "Aramanız ücretli ya da yavaşsa sınır koyun: "
         f"--max-searches {max(500, 10 * total)}"
     )
@@ -215,6 +215,7 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
         lab.budget = min(lab.budget, 2 * (limit - args.opened.search_count) // 3)
     print(f"{len(lab.found)} soruyla, en çok {lab.budget} arama ile deneniyor...", flush=True)
     ucb_policy(lab, random.Random(args.seed))
+    lab.allow(TARGETED_FIXES)
     planned, findings, verdicts = user_findings(lab), [], []
     print(f"{len(planned)} bulgu yeni denemelerle sınanıyor...", flush=True)
     notes = quality_notes(len(lab.found), dataset)

@@ -154,6 +154,11 @@ class Lab:
             raise LabError("temiz yazımda bulunan soru yok; araştırılacak bir şey kalmıyor")
         self.budget = experiments * len(self.found) if budget is None else budget
 
+    def allow(self, fixes: Mapping[str, str]) -> None:
+        """Araştırma bittikten sonra, yalnızca doğrulamada kullanılacak düzeltmeleri ekler."""
+        self.fixes |= fixes
+        self.allowed_fixes = tuple(self.fixes)
+
     @property
     def measured(self) -> list[Experiment]:
         """Deneylerin gerçek sonuçları; puanlama hep bunları kullanır."""

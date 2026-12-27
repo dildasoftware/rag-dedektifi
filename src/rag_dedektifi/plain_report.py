@@ -4,6 +4,7 @@ import math
 from collections.abc import Sequence
 from itertools import count
 
+from rag_dedektifi.fixes import TARGETED_FIXES
 from rag_dedektifi.lab import MIN_LOSS, VERIFY_SEEDS, Experiment, Finding, Lab, Verdict
 from rag_dedektifi.metrics import wilson_interval
 from rag_dedektifi.report import verdict_text
@@ -15,7 +16,10 @@ FIX_ADVICE = {
     "(I → ı, İ → i; Python'un lower() işlevi bunu yapmaz).",
     "yazim_duzeltme": "Sorudaki kelimeleri aramadan önce belgelerinizde geçen yazımlarına "
     "yaklaştırın (yanik → yanık).",
+    "bitisik_ayirma": "Belgelerinizde geçmeyen bir kelimeyi, iki yarısı da geçiyorsa ayırın "
+    "(hangişehirde → hangi şehirde).",
 }
+SPACE = "bosluk_eksik"
 
 
 def user_findings(lab: Lab) -> list[Finding]:
@@ -35,9 +39,10 @@ def user_findings(lab: Lab) -> list[Finding]:
         e for e in notable if not e.fixes and len(e.components) > 1 and not alone & {*e.components}
     ]
     weak = [*single, *combined]
-    fixes = [
-        Finding(e.components, (fix,)) for e in weak[:FIXED_WEAKNESSES] for fix in lab.allowed_fixes
-    ]
+    general = [fix for fix in lab.allowed_fixes if fix not in TARGETED_FIXES]
+    fixes = [Finding(e.components, (fix,)) for e in weak[:FIXED_WEAKNESSES] for fix in general]
+    if "bitisik_ayirma" in lab.allowed_fixes:  # ucuz: yalnızca ilgili açık çıktıysa sınanır
+        fixes += [Finding(e.components, ("bitisik_ayirma",)) for e in weak if SPACE in e.components]
     return [Finding(e.components) for e in weak] + fixes
 
 
@@ -127,7 +132,7 @@ def plain_report(
         if examples := _examples(lab, finding):
             lines += ["Kaybolan sorulardan örnekler:", "", *examples, ""]
     lines += ["## Düzeltme önerileri", ""]
-    if tested := len({f.components for f, _ in pairs if f.fixes}):
+    if tested := len({f.components for f, _ in pairs if {*f.fixes} - TARGETED_FIXES.keys()}):
         lines += [f"Düzeltmeler en büyük {tested} açıkta sınandı.", ""]
     for fix, advice in FIX_ADVICE.items():
         if works := [(f, v) for f, v in fixed if f.fixes == (fix,)]:

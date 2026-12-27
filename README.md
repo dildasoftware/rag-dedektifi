@@ -85,7 +85,7 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 - **Belge ve sorularınız bilgisayarınızda kalır.** Araç hiçbir yere veri göndermez; kendi aramanız bir
   API çağırıyorsa o çağrılar sürer.
 - **Aramanız ücretli ya da yavaşsa sınır koyun:** `rag-dedektifi inspect . --max-searches 500`. Bu sayı aşılmaz;
-  sınır dolunca o ana kadarki sonuçlar rapora yazılır. Sınırsızken inceleme genelde soru başına 15-35
+  sınır dolunca o ana kadarki sonuçlar rapora yazılır. Sınırsızken inceleme genelde soru başına 15-45
   arama yapar.
 - **Projeniz Python değilse** (Node.js, C#...) aramanızı HTTP ile çağırın:
 
@@ -114,6 +114,20 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 - Projenizin koduna dokunulmaz; yalnızca `dedektif/` klasörüne yazılır.
 - Denediniz mi? [Nasıl gittiğini yazın](https://github.com/dildasoftware/rag-dedektifi/issues/new?template=geri-bildirim.yml);
   takıldığınız her yer aracı düzeltmemizi sağlar.
+
+## Onardığı yazım hataları
+
+Rapor, işe yarayan düzeltmeyi sizin sorularınızda deneyerek önerir:
+
+| Hata | Düzeltme | Sınanması |
+|---|---|---|
+| "yanik" (Türkçe harfsiz) | `yazim_duzeltme`: belgelerinizdeki yazıma çevirir | Sekiz projenin yeni sorularında |
+| "hangişehirde" (bitişik) | `bitisik_ayirma`: iki yarısı da belgelerinizdeyse ayırır | [Yedi projede](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/bitisik-yazim.md) 47 kaybın 37'si geri geldi, 374 düzgün soru bozulmadı |
+| "YANIK" (büyük harf) | `kucuk_harfe_cevir`: Türkçe kurala göre küçültür | Modelli aramalarda |
+
+**Yakın bir çalışma:** [turkish-rag-eval](https://github.com/RizgarOzan/turkish-rag-eval) da Türkçe harfsiz ve büyük harfli
+yazımı ölçüyor ve kendi 58 sorusunda kaybın çoğunu geri getiren bir düzeltici sunuyor. RAG Dedektifi ise sizin
+aramanızda çalışır, 11 yazım bozulmasını dener ve bulguyu yeni denemelerle doğrular.
 
 ## Genel bir yapay zekâdan farkı ne?
 

@@ -96,6 +96,8 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 |---|---|
 | `questions` komutu eklendi | Ölçüm en az 35 bulunan soru ister; hazır soru listesi olmayan proje aracı kullanamıyordu |
 | Rapor, yazım hatasını onarmayan düzeltmeyi ayrı yazar | Gerçek denemede sıfır onarıma "işe yarıyor" deniyordu |
+| `bitisik_ayirma` düzeltmesi eklendi | Önceden yazılmış kuralın üç koşulu da sağlandı ([bitisik-yazim.md](bitisik-yazim.md)) |
+| Tweet oranlarıyla ağırlıklı tek "gerçekçi kayıp" puanı eklenmedi | Oranlar hatalı kelimelerin dağılımı, sorguların değil; büyük harf hiç ölçülmemiş. Tek sayı yanıltır |
 | Belgeye benzeyen soru uyarısı eklenmedi | Yedi projede kanıtlanmadı (p = 0,11) |
 
 ## Sürüyor: görülmemiş projelerde kanıt

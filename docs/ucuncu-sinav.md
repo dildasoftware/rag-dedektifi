@@ -25,6 +25,10 @@ tahmin veriyor mu? Vermiyorsa kimsenin aracı çalıştırmasına gerek yoktur.
    - Kodu çalıştırılmadan önce okundu, sürümü (commit) sabitlendi.
 4. **Liste, ilk ölçümden önce kaydedilir** ve sonra değişmez.
 
+**Kura çekildi (27 Aralık 2026).** Altı sorgu 134, 445, 2, 59, 0 ve 27 sonuç verdi; ilk 100'ler birleşince 270 farklı
+depo kaldı. Sıralı liste bizde duruyor; `sha256` özeti:
+`491bfc69d3f359422aa61a3cfcaed4a1fb380166fb7e5e33a48c0b8c2007cacf`. Henüz hiçbiri ölçülmedi.
+
 ## Sorular
 
 1. Bütün projelerde sorular [soru-yazma.md](soru-yazma.md) yöntemiyle yazılır: iki üslup, kopya denetimi,
@@ -98,3 +102,21 @@ geçmesi, bunun yanlış başarı üretmediğini gösterir. Bütün soruları ay
 
 Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,
 15 projede 3.500. Dilara 80-150 soruya bakar. Bu yüzden iş proje proje yapılır; her proje kendi başına biter.
+
+## Varsayım tutmazsa ne olur?
+
+Yeni projelerin eskilere benzemesi, sonucun **doğruluğu** için gerekmez; Wilcoxon böyle bir varsayım yapmaz. Yalnızca
+geçme olasılığı değişir. 600'er uydurma sınav, 100 bulunan soru, 15 proje:
+
+| Yeni projeler nasılsa | Bizim kural geçer | Önerilen e-değer kuralı geçer |
+|---|---:|---:|
+| Eskilere benziyor (kırılganlık 1 / 1,5 / 2) | %83 / %96 / %99 | %57 / %78 / %86 |
+| Çok çeşitli (kayıplar %0-50) | %100 | %100 |
+| Hepsi sağlam (%2-10) | %2 | %2 |
+| Hepsi birbirinin aynısı | %0 | %0 |
+| Araç hiç ölçmüyor | %0 | %0 |
+
+- Projeler birbirine çok benzerse ya da hepsi sağlamsa sınav, araç iyi olsa da "kanıtlanmadı" der. Bu doğru cevaptır:
+  o durumda tek tek ölçmek, ortalamayı bilmekten az şey katar.
+- Kaynak taramasında önerilen işaret tabanlı e-değer kuralı (her projede bahis 0,5; 20'ye ulaşınca durur) aynı
+  koşullarda daha az geçti. Kural bu yüzden değişmedi.
