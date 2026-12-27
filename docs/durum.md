@@ -85,10 +85,23 @@ Kabul ölçütleri:
 4. Kurulum altı ortamda geçer; README'deki komutlar yayımlanan paketle aynen çalışır.
 5. Sürüm notu, hiç görülmemiş projelerde başarının kanıtlanmadığını açıkça söyler.
 
-## Öneri, onay bekliyor: görülmemiş projelerde kanıt
+## Sürüyor: görülmemiş projelerde kanıt
 
-On yeni proje, proje başına en az 200 soru (100 keşif, 100 `test`). Soru dosyası olmayan projeler de
-aday olabilir; eksik sorular belgelerden yazılır. Benzetimde geçme olasılığı %86.
+Dilara yolu 27 Aralık 2026'da onayladı. Hazırlık denemesinin soruları yazıldı (98 soru), 10 sorunun
+insan denetimi bekleniyor ([soru-yazma.md](soru-yazma.md)). Sorular beklenenden çok zor çıktı.
+
+On yeni proje. Soru dosyası olmayan projeler de aday olabilir; eksik sorular belgelerden yazılır.
+
+**Düzeltme:** benzetim, yazılan değil **düzgün yazımda bulunan** soruları sayar. Plan ise "proje başına
+200 soru yaz" diyordu. Yalnızca bulunan sorular ölçüme girdiği için 200 yazılan soruyla geçme olasılığı:
+
+| Düzgün yazımda bulunma | Keşif / `test`te kalan | 10 projeyle geçme olasılığı | 200 bulunan için yazılacak |
+|---:|---:|---:|---:|
+| %36 (hazırlıktaki sorularımız) | 36 / 36 | %28 | 556 |
+| %60 (iki üslup karışımı için varsayım) | 60 / 60 | %59 | 333 |
+| %86 (projenin kendi soruları) | 86 / 86 | %81 | 233 |
+
+Yeni hedef: proje başına yazılan değil, **bulunan** 200 soru (olasılık %86).
 
 Kabul ölçütleri:
 
