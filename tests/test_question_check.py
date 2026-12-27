@@ -58,6 +58,7 @@ def test_style_depends_only_on_the_passage_and_both_styles_occur():
 
 
 def test_questions_are_searched_only_after_they_are_committed(tmp_path, monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
     monkeypatch.setitem(sys.modules, "soru_denetle", check)
     spec = importlib.util.spec_from_file_location("soru_olc", SCRIPT.with_name("soru_olc.py"))
     measure = importlib.util.module_from_spec(spec)

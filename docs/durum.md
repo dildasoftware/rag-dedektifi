@@ -104,7 +104,8 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 
 Dilara yolu 27 Aralık 2026'da onayladı. Hazırlık bitti: iki üsluplu sorular insan
 denetimini ve bozuk yazım denemesinin ana ölçüsünü geçti ([soru-yazma.md](soru-yazma.md)). 3. sınavın
-kuralları ve planı yazıldı, onay bekliyor: [ucuncu-sinav.md](ucuncu-sinav.md). Hiçbir aday aranmadı.
+kuralları onaylandı, kura çekildi ve ilk sekiz uygun proje bulundu: [ucuncu-sinav.md](ucuncu-sinav.md). Hiçbiri
+ölçülmedi, hiçbir soru yazılmadı.
 
 Kabul ölçütleri:
 

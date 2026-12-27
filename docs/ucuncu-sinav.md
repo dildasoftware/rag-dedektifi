@@ -39,6 +39,35 @@ depo kaldı. Sıralı liste bizde duruyor; `sha256` özeti:
 - *Uygun* denmesi kod okumaya dayanır; çalıştırılınca koşula uymadığı görülen proje nedeni yazılarak çıkar ve
   sıradaki aday gelir.
 
+### İnceleme sonucu (27 Aralık 2026)
+
+Kura sırasında ilk 113 depoya bakıldı; sekizinci uygun projede durulduk. Kodlar okundu, çalıştırılmadı. Yalnızca parça
+saymak için belge bölen kod parçaları okunduktan sonra çalıştırıldı. Hiçbir arama yapılmadı.
+
+| Sonuç | Depo |
+|---|---:|
+| Lisans dosyası yok | 74 |
+| **Uygun** | **8** |
+| 200 parçadan az | 6 |
+| Belge, kullanıcının yükleyeceği dosya | 4 |
+| Belgesi yok ya da depoda değil | 7 |
+| Belgeleri Türkçe değil | 3 |
+| Belge araması yok | 4 |
+| Ücretli API istiyor | 2 |
+| Öteki: daha önce ölçülmüş, boş, lisansı izin vermiyor, ekran kartı istiyor, Türkiye IP adresi istiyor | 5 |
+
+Depo adları ve nedenleri bizde; dosyanın `sha256` özeti: `c7cb3bdda45eac07d224047e0ab8396b9a65e5df39713555c1f808262bc10430`. Sınav
+sonuçları depo adı olmadan yazılacak.
+
+- **Sekiz projenin biri koşullu:** belgelerini resmi mevzuat sitesinden indiriyor. Başka bir aday, bu sitenin Türkiye
+  dışına kapalı olduğunu not etmiş. İnmezse proje çıkar, sıradaki aday incelenir.
+- **Alan çeşitliliği az:** sekizin beşi mevzuat ya da yönetmelik, biri kısmen; dördünde aynı kanun (KVKK) var. Sonuç, mevzuat dışındaki alanlara
+  temkinle genellenmeli.
+
+**Hangi arama ölçülür?** Projenin varsayılan ya da kendi ölçümünde önerdiği arama. O biçim ayrı bir sunucu, ücretli
+servis ya da ekran kartı istiyorsa, aynı projenin bunlar olmadan çalışan araması kullanılır; birden çoksa varsayılana en yakın
+olan. Seçim, soru yazılmadan önce her proje için kaydedilir.
+
 ## Sorular
 
 1. Bütün projelerde sorular [soru-yazma.md](soru-yazma.md) yöntemiyle yazılır: iki üslup, kopya denetimi,

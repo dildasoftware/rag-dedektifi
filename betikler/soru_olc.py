@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from soru_denetle import uslup
+from soru_kayit import gonderilmis, ozet
 
 from rag_dedektifi.local import open_local
 
@@ -19,15 +20,14 @@ ILK = 5
 
 
 def kayitli(yol):
-    """Dosya git'te ve son kayıttan beri değişmemiş mi?"""
+    """Dosya git'te ve değişmemiş mi? Depoda değilse özeti GitHub'daki kayıtta mı?"""
 
     def git(*komut):
         return subprocess.run(["git", *komut, "--", yol.name], cwd=yol.parent, capture_output=True)
 
-    return (
-        git("ls-files", "--error-unmatch").returncode == 0
-        and git("diff", "--quiet", "HEAD").returncode == 0
-    )
+    if git("ls-files", "--error-unmatch").returncode == 0:
+        return git("diff", "--quiet", "HEAD").returncode == 0
+    return yol.exists() and ozet(yol) in gonderilmis()
 
 
 def main(proje, sorular):
