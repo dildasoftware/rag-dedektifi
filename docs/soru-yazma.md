@@ -146,3 +146,30 @@ betik artık "sınanamadı" yazar.
 **Sınav için iki yeni yazım kuralı:** alkol gibi uygun olmayan konular atlanır. Geçici maddeler de
 atlanır: bu denemede 80 sorunun 16'sı bugün geçerli olmayabilecek geçiş hükümlerine dayanıyor. Arama
 ölçümünü bozmaz (doğru parça yine bellidir), ama gerçek bir kullanıcının sorusuna benzemez.
+
+### Sonuç: ana ölçü geçti, ama sorularımız belirgin biçimde daha kırılgan
+
+27 Aralık 2026'da, kurallar kaydedildikten sonra bir kez çalıştırıldı. Düzgün yazımda bulunan soruların
+bozuk yazımda kaybolan kısmı:
+
+| Bozulma | Projenin soruları (77) | Bizim sorularımız (35) |
+|---|---:|---:|
+| `ascii` (Türkçe harfsiz) | %19,5 (net açık) | %37,1 |
+| `kismi_ascii` | %6,0 | %21,1 |
+| `bosluk_eksik` | %5,5 | %26,3 |
+| `harf_yer_degistirme` | %3,6 | %16,6 |
+| `harf_eksik` | %2,9 | %12,6 |
+| `komsu_tus` | %2,9 | %9,7 |
+| `okundugu_gibi` | %1,3 | %6,3 |
+| `gundelik` | %0 | %2,9 |
+| `noktalamasiz`, `buyuk_harf`, `kucuk_harf` | %0 | %0 |
+
+- **Ana ölçü: geçti.** Sorularımız projenin açığını gizlemiyor. Kanıt zayıf: sınanacak net açık yalnızca
+  bir taneydi.
+- **İkinci ölçü: soru kaynağı kaybı değiştiriyor** (ortalama fark 8,3 puan, p = 0,0001). Kural gereği
+  sınavda projelerin kendi soruları ile bizimkiler karıştırılmaz, ayrı raporlanır.
+- **Olası neden (sınanmadı):** belgeyle az ortak kelime taşıyan soruda tek bir kelimenin bozulması aramayı
+  düşürmeye yeter.
+- **Hangisi gerçeğe yakın, bilmiyoruz.** Belgeye çok benzeyen sorular kırılganlığı küçük, bizimkiler büyük
+  gösteriyor olabilir. Bunu yalnızca gerçek kullanıcı soruları ayırır.
+- **Genellenmez:** tek proje, tek kelime araması.
