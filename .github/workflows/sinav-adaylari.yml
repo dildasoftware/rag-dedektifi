@@ -7,6 +7,10 @@ on:
         description: sinav/ altındaki klasör adları (JSON listesi)
         required: true
         default: '["trafik", "vergi", "kap", "kayu", "notlar", "sozlesme", "belediye", "ansiklopedi"]'
+      parcalar:
+        description: İndirilen belgelerin parçalarını 1 günlük ek dosya yap (yalnızca dağıtımı serbest metinler)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -34,3 +38,9 @@ jobs:
       - run: uv run python betikler/sinav_hazirla.py "$ADAY"
       - if: hashFiles(format('sinav/{0}/sorular.csv', matrix.aday)) != ''
         run: uv run python betikler/soru_olc.py "dis/sinav-$ADAY" "sinav/$ADAY/sorular.csv"
+      - if: always() && inputs.parcalar
+        uses: actions/upload-artifact@v4
+        with:
+          name: parcalar-${{ matrix.aday }}
+          path: dis/sinav-${{ matrix.aday }}/data/chunks/
+          retention-days: 1
