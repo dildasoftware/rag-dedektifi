@@ -218,6 +218,23 @@ için bunun sonuca etkisi yok.
 - Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu. Yazan yapay zekâ birini zayıf buluyor (nafaka davasında
   kanun, çocuklar arasında seçim yapmıyor); bu görüş sorunun yanında yazılıydı.
 
+### No 79 (27 Aralık 2026)
+
+- **Ölçülecek arama:** BM25 (Türkçe kök bulma, 1.024 parçacıklık bölme), 235 akademik makaleden 3.808 parçada. Proje
+  birçok aramayı karşılaştırıyor ama birini varsayılan ilan etmiyor. Kendi ölçümünde bütün vektör aramalarını geçtiği ve
+  ekran kartı istemediği için BM25 seçildi; soru yazılmadan önce kaydedildi. Projenin kodu doğrudan çağrılıyor.
+  Projenin yapay zekâya yazdırdığı kendi sorularına bakılmadı.
+- **Kurulum bir kez durdu, arama yapılmadan:** yeni nltk sürümü, uv'nin ortak dosya bağlantılarını güvenlik gerekçesiyle
+  açmıyordu. Paketler artık kopyalanarak kuruluyor. Metinler depoda ama telifli; hiçbiri bizim depoya girmedi.
+- Gruplar: 100 soruda 41, 200'de 85, 300'de 132 bulundu (terim 100/147, günlük 32/153). Her grup aramadan önce
+  donduruldu.
+- 392 parça okundu, 92'si atlandı: 6'sı başka makalede büyük ölçüde tekrar ettiği için; 86'sı çoğu formül, tablo ya da
+  kaynakça olduğu, harfleri taramada bozulduğu, uygunsuz konu (suç, terör, ruhsal hastalık vakası) içerdiği ya da ayırt
+  edici bilgi taşımadığı için.
+- Yazılan her soru, donmadan önce kanıtının çevresindeki metinle karşılaştırıldı; altı soruda kanıt soruyu tam
+  karşılamıyordu, donmadan önce düzeltildi.
+- Dilara'nın rastgele 10 soruya bakması **bekliyor**.
+
 ## Kime ne iş düşüyor?
 
 Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,

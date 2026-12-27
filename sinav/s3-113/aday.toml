@@ -1,0 +1,7 @@
+# 3. sınav, kura no 113. Lisans: MIT (belgeler BDDK ve KVKK'nın resmî metinleri; projenin deposunda duruyor).
+# Projenin tek araması: kendi eğittiği vektör modeli, 600 karakterlik parçalar, kosinüs benzerliği.
+kaynak = "https://github.com/efeturkol/bddk-rag-assistant"
+commit = "c6a38868f18a2c1d19b15c8b86a8f8ad371bffb6"
+tur = "anlamsal"
+paketler = ["sentence-transformers==5.5.0", "transformers==5.8.1", "torch==2.12.0", "pdfplumber==0.11.10", "numpy==2.4.4"]
+hazirla = [["{aday}/metin_denetimi.py"]]
