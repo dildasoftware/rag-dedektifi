@@ -27,6 +27,9 @@ def score(verdicts: list[Verdict]) -> dict[str, float]:
     }
 
 
+QUIET = "BELİRGİN AÇIK YOK"
+
+
 def verdict_text(finding: Finding, verdict: Verdict) -> str:
     """Bağımsız doğrulamanın tek cümlelik sonucu."""
     low, high = wilson_interval(verdict.loss, verdict.total)
@@ -54,7 +57,7 @@ def verdict_text(finding: Finding, verdict: Verdict) -> str:
     return text
 
 
-def findings_json(findings: list[Finding], verdicts: list[Verdict]) -> str:
+def findings_json(findings: list[Finding], verdicts: list[Verdict], lab: Lab) -> str:
     """Kullanıcı raporundaki bulguların programla okunan hâli; oranlar 0-1 arasında."""
     rows = [
         {
@@ -67,6 +70,24 @@ def findings_json(findings: list[Finding], verdicts: list[Verdict]) -> str:
             "duzeltme_net": verdict.fix.net / verdict.total if verdict.fix else None,
         }
         for finding, verdict in zip(findings, verdicts, strict=True)
+    ]
+    # Denenip belirgin kayıp çıkmayanlar da yazılır: "sorun yok" ile "denenmedi" karışmasın.
+    reported = {finding.components for finding in findings if not finding.fixes}
+    rows += [
+        {
+            "bozulma": list(e.components),
+            "duzeltme": [],
+            "karar": QUIET,
+            "kayip": len(e.lost) / e.total,
+            "duzeltme_ise_yariyor": None,
+            "duzeltme_yazimi_onariyor": None,
+            "duzeltme_net": None,
+        }
+        for e in lab.measured
+        if len(e.components) == 1
+        and not e.fixes
+        and not e.is_notable
+        and e.components not in reported
     ]
     return json.dumps(rows, ensure_ascii=False, indent=2)
 

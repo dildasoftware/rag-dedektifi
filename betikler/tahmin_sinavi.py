@@ -1,4 +1,4 @@
-"""Üçüncü sınavın ölçüsü ve benzetimi. Kurallar: docs/son-sinav.md, "3. bölüm"
+"""Üçüncü sınavın ölçüsü ve ilk benzetimi; geçerli rakip ve karar ucuncu_sinav.py içinde.
 
     uv run python betikler/tahmin_sinavi.py benzetim
 

@@ -228,7 +228,7 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
         print(f"DİKKAT {notes[-1]}")
     output = args.project / LOCAL_FOLDER / "rapor.md"
     output.write_text(plain_report(args.dataset.name, lab, findings, verdicts, notes), "utf-8")
-    output.with_suffix(".json").write_text(findings_json(findings, verdicts), "utf-8")
+    output.with_suffix(".json").write_text(findings_json(findings, verdicts, lab), "utf-8")
     for finding, verdict in zip(findings, verdicts, strict=True):
         if verdict.is_confirmed:
             print(f"- {verdict_name(finding)}: {verdict_text(finding, verdict)}")

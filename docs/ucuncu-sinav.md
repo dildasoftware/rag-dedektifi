@@ -1,0 +1,99 @@
+# Üçüncü sınav: hiç görülmemiş projeler
+
+**Durum:** kurallar 27 Aralık 2026'da, hiçbir aday proje aranmadan yazıldı. Dilara'nın onayını bekliyor.
+Onaydan sonra değişmez. Aynı gün benzer araçlara bakılırken bazı
+Türkçe RAG depolarının tanıtımları görüldü; adaylar oradan değil, aşağıdaki sorgular ve kurayla gelir. Ölçü ve karar kodu: `betikler/ucuncu_sinav.py`.
+
+## Soru
+
+Aracı bir projede çalıştırmak, o projeyi hiç ölçmeden "benzer projeler şöyledir" demekten daha iyi bir
+tahmin veriyor mu? Vermiyorsa kimsenin aracı çalıştırmasına gerek yoktur.
+
+## Projeler nasıl seçilir?
+
+1. **Arama:** GitHub'da şu sorgular, bu sırayla: `Türkçe RAG`, `Turkish RAG`, `Türkçe doküman soru cevap`,
+   `mevzuat RAG`, `yönetmelik chatbot RAG`, `Turkish retrieval augmented generation`. Her sorgunun ilk
+   100 sonucu listeye girer, yinelenenler çıkar.
+2. **Sıra kurayla:** liste `sha256("900:" + depo adı)` değerine göre dizilir. Projelere bu sırayla bakılır;
+   uymayan atlanır ve nedeni yazılır. Kolay ya da kırılgan görünen proje öne alınamaz.
+3. **Uyma koşulları:** hepsi gerekir.
+   - Lisansı çalıştırmaya izin veren açık kaynak lisansı.
+   - Türkçe belgeler üzerinde kendi araması var; anahtar ya da ücretli servis istemeden çalışıyor.
+   - En az 200 tane, 20 kelime ve üstü parçası var.
+   - Aracımızla daha önce hiç ölçülmemiş. Aynı sahibin tek projesi alınır.
+   - Kodu çalıştırılmadan önce okundu, sürümü (commit) sabitlendi.
+4. **Liste, ilk ölçümden önce kaydedilir** ve sonra değişmez.
+
+## Sorular
+
+1. Bütün projelerde sorular [soru-yazma.md](soru-yazma.md) yöntemiyle yazılır: iki üslup, kopya denetimi,
+   uygun olmayan konular ve geçici hükümler atlanır.
+2. **Hedef, düzgün yazımda bulunan 100 soru.** Sorular 100'lük gruplar hâlinde yazılır, kaydedilir, sonra
+   sayılır. Hedefe ulaşılmadıysa yeni grup eklenir; yazılmış soru değişmez. Parçalar bitince 60'ın altında
+   kalan proje çıkar, yerine kuradaki sıradaki gelir.
+3. **Kayıt, dosyanın özetiyle:** sorular başkalarının belgelerinden alıntı içerdiği için yayımlanmaz.
+   Dosyanın `sha256` özeti depoya yazılır; ölçüm özeti tutmayan dosyada çalışmaz.
+4. **Dilara her projeden rastgele 10 soruya bakar.** Birden fazlası hatalıysa o projenin soruları yenilenir.
+5. **Projenin kendi soruları varsa ayrı bir tabloda** verilir. Karara karışmaz: hazırlıkta iki kaynağın
+   kayıpları belirgin biçimde farklı çıktı.
+
+## Ölçüm
+
+1. Soruların üçte biri, metinlerinin özetine göre, araçtan saklanır (`test`).
+2. Kullanıcının komutu projede **bir kez** çalışır: `inspect --seed 621`. Aracın tahmini, `rapor.json`
+   dosyasında kullanıcıya yazdığı kayıptır.
+3. Gerçek değer, saklanan sorularda beş denemenin ortalama kaybıdır.
+4. Araç sınavdan önce dondurulur; commit bu belgeye yazılır.
+
+## Puan ve karar
+
+- **Rakip:** sınavdaki öteki projelerin ortanca ölçümü. Aynı arama türünden (kelime ya da modelli) en az dört
+  başka proje varsa yalnızca onlar kullanılır.
+- **Proje puanı:** rakibin karesel hatası eksi aracınki, 11 bozulmanın ortalaması. Doğru yerde susmak da puan
+  getirir. Aracın denemediği bozulma puan getirmez.
+- **İki bakış:** kesin Wilcoxon, iki yönlü.
+
+  | Bakış | Proje | Geçme sınırı |
+  |---|---:|---:|
+  | İlk | 8 | p < 0,01 |
+  | Son | 15 | p < 0,04 |
+
+  İlk bakışta geçerse sınav biter. Geçmezse "başarısız" denmez, 15'e devam edilir. Toplam yanılma payı en çok
+  0,05.
+- **15 proje bulunmazsa:** 12-14 projeyle son bakış yapılır. 8-11 projeyle yalnızca ilk bakış yapılır. 8'den
+  azsa sınav yapılmaz ve "kanıtlanmadı" yazısı kalır. Koşullar proje bulmak için gevşetilmez.
+- **İkinci ölçü, yalnızca ana ölçü geçerse:** raporda yazım hatasını onardığı yazılan düzeltmelerin saklanan
+  sorulardaki net etkisi. En az altı projede, p < 0,05.
+- **Yalnızca bilgi için:** "DOĞRULANDI" ve "SINIRDA" bulguların kaçı saklanan sorularda da en az %5 kaybettirdi.
+- **Sonuç ne çıkarsa çıksın yayımlanır.** Başkalarının projeleri açıklarıyla birlikte adıyla yazılmaz.
+
+## Plan neye dayanıyor?
+
+1.000 uydurma sınav, önceki 15 sistemin kayıplarıyla. Kırılganlık, soruların eskilere göre ne kadar çok
+kaybettiği; hazırlıkta tek projede yaklaşık 3 kat ölçüldü.
+
+| Bulunan soru | Kırılganlık 1 | 1,5 | 2 | Ölçmeyen araç geçer |
+|---:|---:|---:|---:|---:|
+| 60 | %57 | %80 | %92 | en çok %0,7 |
+| **100** | **%80** | **%94** | **%99** | en çok %0,6 |
+| 120 | %86 | %97 | %99 | en çok %0,9 |
+
+100 soruyla proje sayısı azalırsa: 14 projede %81-98, 12 projede %77-98, 8 projede %35-60.
+
+**Taslaktan farkı:**
+
+- **Rakip değişti.** Taslaktaki rakip eski projelerdi. Yeni sorular daha kırılgan olduğu için, projeyi hiç
+  bilmeyen ve yalnızca "bu sorular daha çok kaybeder" diyen bir tahminci onu, 2-3 kat kırılganlıkta, 500 uydurma
+  sınavın %75-92'sinde yeniyordu.
+- **Soru sayısı azaldı** (120 yerine 100). Beş denemenin ortalaması, beş rastgele bozulmada varyansı %42-63
+  azaltıyor; taslak bunu saymıyordu.
+- **Erken bakış eklendi:** sınav ortalama 11-13 projede bitiyor.
+
+**Sınırlar:** benzetim, yeni projelerin eskilere benzediğini ve bozulmaların birbirinden bağımsız olduğunu
+varsayar. Rakip öteki projelerden kurulduğu için puanlar tam bağımsız değildir; ölçmeyen aracın en çok %0,9
+geçmesi, bunun yanlış başarı üretmediğini gösterir. Bütün soruları aynı yazar (Claude) yazar.
+
+## Kime ne iş düşüyor?
+
+Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,
+15 projede 3.500. Dilara 80-150 soruya bakar. Bu yüzden iş proje proje yapılır; her proje kendi başına biter.

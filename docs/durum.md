@@ -101,32 +101,8 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 ## Sürüyor: görülmemiş projelerde kanıt
 
 Dilara yolu 27 Aralık 2026'da onayladı. Hazırlık bitti: iki üsluplu sorular insan
-denetimini ve bozuk yazım denemesinin ana ölçüsünü geçti. Sorularımız projenin kendi sorularından çok
-daha kırılgan çıktı; ikisi sınavda ayrı raporlanacak ([soru-yazma.md](soru-yazma.md)). Sıradaki adım:
-3. bölümün kuralları, projeler seçilmeden önce.
-
-On yeni proje. Soru dosyası olmayan projeler de aday olabilir; eksik sorular belgelerden yazılır.
-
-**Düzeltme:** benzetim, yazılan değil **düzgün yazımda bulunan** soruları sayar. Plan ise "proje başına
-200 soru yaz" diyordu. Yalnızca bulunan sorular ölçüme girdiği için 200 yazılan soruyla geçme olasılığı:
-
-| Düzgün yazımda bulunma | Keşif / `test`te kalan | 10 projeyle geçme olasılığı | 200 bulunan için yazılacak |
-|---:|---:|---:|---:|
-| %36 (hazırlıktaki sorularımız) | 36 / 36 | %28 | 556 |
-| %60 (iki üslup karışımı için varsayım) | 60 / 60 | %59 | 333 |
-| %86 (projenin kendi soruları) | 86 / 86 | %81 | 233 |
-
-Araç soruların üçte ikisini keşfe, üçte birini `test`e ayırır. İkinci denemedeki %43 bulunma oranıyla
-üç plan (sınav kuralları yazılırken Dilara'nın onayına sunulacak):
-
-| Plan | Proje başına bulunan / yazılacak | Gereken parça | Toplam yazılacak | Geçme olasılığı |
-|---|---:|---:|---:|---:|
-| 10 proje | 200 / 463 | 538 | 4.630 | %90 |
-| **15 proje (öneri)** | 120 / 278 | 323 | 4.170 | %86 |
-| 20 proje | 90 / 209 | 242 | 4.180 | %81 |
-
-Parça başına bir soru yazıldığı için küçük belgeli projeler bu sınava giremez: hazırlık projesinde 205
-uygun parça vardı. Olasılıklar benzetimden gelir; yeni projelerin eskilere benzediğini varsayar.
+denetimini ve bozuk yazım denemesinin ana ölçüsünü geçti ([soru-yazma.md](soru-yazma.md)). 3. sınavın
+kuralları ve planı yazıldı, onay bekliyor: [ucuncu-sinav.md](ucuncu-sinav.md). Hiçbir aday aranmadı.
 
 Kabul ölçütleri:
 

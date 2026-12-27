@@ -7,6 +7,7 @@
 - **`demo`:** hazır, kurgusal bir projeyi inceler.
 - **`init`, `check`, `inspect`:** kendi projenizi iki dosyayla bağlar, dener ve inceler. Projenizin
   koduna dokunmaz; projeniz kendi Python ortamında çalışır.
+- **`rapor.json`:** denenip belirgin kayıp çıkmayan yazımları da "BELİRGİN AÇIK YOK" diye yazar.
 - **`questions`:** soru dosyası olmayan projeler için belgelerden rastgele parça seçer, yazılan
   soruları denetler. Soruyu siz ya da seçtiğiniz bir yapay zekâ yazar.
 - **11 yazım bozulması ve iki düzeltme** (küçük harfe çevirme, yazım düzeltme).
