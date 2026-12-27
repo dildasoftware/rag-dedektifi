@@ -44,15 +44,15 @@ def ayir(proje):
     print(f"{len(satirlar) - sinir} keşif, {sinir} test sorusu")
 
 
-def olc(proje, cikti):
+def olc(proje, cikti, duzeltmeler=QUERY_FIXES):
     with open_local(proje) as arama:
         veri = build_dataset(arama.passages(), proje / TEST)
         lab = Lab(
             veri,
-            lambda duzeltmeler: with_query_fixes(veri.corpus, arama, duzeltmeler),
+            lambda secilen: with_query_fixes(veri.corpus, arama, secilen),
             "kesif",  # build_dataset her soruyu böyle işaretler; dosyada yalnızca test soruları var
             seed=0,
-            fixes=QUERY_FIXES,
+            fixes=duzeltmeler,
         )
         toplam = len(lab.found)
         kayip = {ad: lab.verify(Finding((ad,))).loss / toplam for ad in COMPONENTS}
