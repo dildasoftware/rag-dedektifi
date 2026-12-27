@@ -27,3 +27,25 @@ Birleşik tahmin rapora ancak **dördü birden** sağlanırsa eklenir:
 
 **Baştan bilinenler:** aynı verilerle kabaca bir ön deneme yapılmıştı ve birleştirme umut verici
 görünüyordu. Bu yüzden olumlu bir sonuç bile yeni projeler için kanıt sayılmaz.
+
+## Sonuç: eklenmedi
+
+Hesap: `uv run python betikler/birlestirme.py`. Hatalar puan olarak, 15 sistemin ortalaması:
+
+| Soru | Ham ölçüm | Ortanca | Birleşik |
+|---:|---:|---:|---:|
+| 20 | 4,17 | 6,11 | 4,08 |
+| 35 | 3,15 | 6,11 | 3,21 |
+| 50 | 2,63 | 6,11 | 2,71 |
+| 100 | 1,86 | 6,11 | 1,92 |
+
+| Kural | Sonuç |
+|---|---|
+| 1. Ham ölçümden iyi | **Kaldı:** 15 sistemin 12'sinde iyi, ama ortalamada değil (p = 0,18) |
+| 1. Ortancadan iyi | Geçti: 11 / 15, p = 0,018 |
+| 2. En az 1 puan kazanç | **Kaldı:** -0,06 puan |
+| 3. Gerçek açığı gizleme en çok %5 | **Kaldı:** en kötü durumda %27,6 |
+
+**Neden?** Birleştirme tipik projelerde biraz kazandırıyor, çok kırılgan projelerde çok kaybettiriyor
+ve tam da en önemli açığı küçük gösteriyor. Aracın işi alışılmadık açığı bulmak olduğu için ham ölçüm
+kalıyor. Gürültünün doğru çaresi daha çok soru.

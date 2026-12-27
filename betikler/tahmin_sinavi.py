@@ -46,12 +46,12 @@ def ornekle(rng, oranlar, soru):
     return {ad: rng.binomial(soru, oran) / soru for ad, oran in oranlar.items()}
 
 
-def uydurma_proje(rng, havuz, bilgisiz):
+def uydurma_proje(rng, havuz, bilgisiz, soru_sayilari):
     """Gerçek kayıpları önceki bir projeninki gibi olan proje. Genel tahmin o projeyi görmez."""
     tur = str(rng.choice(list(havuz)))
     no = int(rng.integers(len(havuz[tur])))
     otekiler = [p for i, p in enumerate(havuz[tur]) if i != no]
-    kesif, test = SORU_SAYILARI[rng.integers(len(SORU_SAYILARI))]
+    kesif, test = soru_sayilari[rng.integers(len(soru_sayilari))]
     # Bilgisiz araç, inceldiği projeyi değil rastgele başka birini ölçmüş gibi davranır.
     olculen = otekiler[rng.integers(len(otekiler))] if bilgisiz else havuz[tur][no]
     return tahmin_farki(
@@ -61,10 +61,11 @@ def uydurma_proje(rng, havuz, bilgisiz):
     )
 
 
-def gecme_orani(proje_sayisi, bilgisiz=False, tekrar=1000, seed=0):
+def gecme_orani(proje_sayisi, bilgisiz=False, tekrar=1000, seed=0, sorular=SORU_SAYILARI):
     rng, havuz = np.random.default_rng(seed), json.loads(HAVUZ.read_text(encoding="utf-8"))
     sinavlar = (
-        [uydurma_proje(rng, havuz, bilgisiz) for _ in range(proje_sayisi)] for _ in range(tekrar)
+        [uydurma_proje(rng, havuz, bilgisiz, sorular) for _ in range(proje_sayisi)]
+        for _ in range(tekrar)
     )
     return sum(gecti(farklar) for farklar in sinavlar) / tekrar
 
@@ -75,3 +76,8 @@ if __name__ == "__main__":
     print("proje   geçme oranı   bilgisiz araçta")
     for n in (8, 12, 16, 20, 24):
         print(f"{n:5} {gecme_orani(n):12.1%} {gecme_orani(n, bilgisiz=True):16.1%}", flush=True)
+    print("\nProje başına keşif / test sorusu artarsa geçme oranı")
+    print("soru     " + "".join(f"{n:>4} proje" for n in (6, 8, 10, 12)))
+    for soru in (60, 100, 150, 200):
+        oranlar = [gecme_orani(n, sorular=[(soru, soru)]) for n in (6, 8, 10, 12)]
+        print(f"{soru:3}/{soru:<3}  " + "".join(f"{o:10.0%}" for o in oranlar), flush=True)

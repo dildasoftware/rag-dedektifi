@@ -45,7 +45,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Yeni proje sınavı `inspect` komutunu sınar | Kullanıcı bu yolu izliyor; yarış düzeni 1. bölümde sınandı | – |
 | Sınavda sekiz proje | Altı projede tek bir ters sonuç sınavı düşürürdü (p = 0,062) | – |
 | `inspect` ayrıca `rapor.json` yazar | Sınav ve başka programlar sonucu metinden ayıklamasın | – |
-| Üçüncü sınav tasarlandı ama koşulmadı | Ölçü artık doğru susmayı da sayıyor; ama %80 geçme olasılığı 24 yeni proje istiyor | 24 uygun yeni proje |
+| Ölçüm önceki deneyimle birleştirilmiyor | Kural önceden yazıldı, dört koşulun üçü sağlanmadı; en kötü durumda gerçek açığı %28 olasılıkla gizliyordu ([birlestirme.md](birlestirme.md)) | – |
+| Üçüncü sınav tasarlandı ama koşulmadı | Ölçü artık doğru susmayı da sayıyor; bugünkü soru sayılarıyla 24, proje başına 200 soruyla 10 yeni proje gerekiyor | 10 proje ve proje başına 200 soru |
 | Rakip, ortalama değil ortanca tahmin | Ortalamaya karşı 12 proje yeter görünüyordu; güçlü rakiple 24 gerekti | – |
 | Rapor "açık yok" demez, gözden kaçabilecek kaybı yazar | Yeni projelerin yarısında bulgu çıkmadı; 20 soruda hiç kayıp olmaması %17'lik bir kaybı bile dışlamaz | – |
 | Soruları değiştirmeyen yazım "sınanmadı" sayılır | Eski rapor böyle bir yazım için de "0 kayıp" diyordu | – |
@@ -84,16 +85,16 @@ Kabul ölçütleri:
 4. Kurulum altı ortamda geçer; README'deki komutlar yayımlanan paketle aynen çalışır.
 5. Sürüm notu, hiç görülmemiş projelerde başarının kanıtlanmadığını açıkça söyler.
 
-## Ondan bağımsız yürüyen görev: ölçümü önceki deneyimle birleştirmek
+## Öneri, onay bekliyor: görülmemiş projelerde kanıt
 
-Benzetim, aracın ham ölçümünün az soruda gürültülü olduğunu gösterdi. İstatistikteki olağan çözüm,
-ölçümü önceki projelerden gelen tahmine doğru, soru sayısına göre çekmektir. İlk denemede (aynı
-projelerle, bu yüzden kanıt değil) birleşik tahmin ham ölçümden daha isabetliydi.
+On yeni proje, proje başına en az 200 soru (100 keşif, 100 `test`). Soru dosyası olmayan projeler de
+aday olabilir; eksik sorular belgelerden yazılır. Benzetimde geçme olasılığı %86.
 
 Kabul ölçütleri:
 
-1. Çekme miktarı tek bir kuralla ve önceden seçilir; sonuçlara bakıp elle ayarlanmaz.
-2. Bir proje dışarıda bırakılarak sınanır: birleşik tahmin hem ham ölçümden hem ortancadan iyi olmalı.
-3. Alışılmadık, çok kırılgan projede gerçek açık gizlenmez; bu ayrı bir testle denetlenir.
-4. Ham sayılar raporda kalır; DOĞRULANDI ve SINIRDA kuralları değişmez.
-5. Kazanç küçükse eklenmez ve nedeni yazılır.
+1. Kurallar projeler seçilmeden yazılır ve Dilara onaylar; sonradan değişmez.
+2. Yazılan her sorunun cevabı doğru parçada geçer; soru, parçanın cümlesini kopyalamaz.
+3. Soruları yapay zekâ taslak olarak yazar, Dilara her projeden rastgele 10'unu denetler. Onda birden
+   çoğu hatalıysa o projenin soruları yenilenir.
+4. Önce tek projeyle hazırlık yapılır; o proje sınava girmez.
+5. Sonuç ne çıkarsa çıksın yayımlanır.

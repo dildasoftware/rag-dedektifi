@@ -148,8 +148,18 @@ Geçme oranı, gerçek kayıpları önceki 15 sisteminkine benzeyen uydurma proj
 | Araç bugünkü gibi ölçüyorsa | %28 | %47 | %62 | %75 | %80 |
 | Araç o projeyi değil başka birini ölçmüş olsaydı | %0 | %0,2 | %0 | %0 | %0 |
 
-- **Şimdi koşulmuyor.** 8-12 projeyle sınav, araç iyi olsa bile çoğu zaman "kanıtlanmadı" derdi.
-  %80 için 24 yeni proje gerekiyor.
+- **Bu soru sayılarıyla koşulmuyor.** 8-12 projeyle sınav, araç iyi olsa bile çoğu zaman
+  "kanıtlanmadı" derdi; %80 için 24 yeni proje gerekiyor.
+- **Daha kolay yol, proje başına daha çok soru.** Yukarıdaki tablo 2. bölümdeki sayılarla (keşifte
+  24-175, `test`te 14-90 soru) hesaplandı. Her projede eşit sayıda soru olsaydı:
+
+  | Keşif / `test` sorusu | 6 proje | 8 proje | 10 proje | 12 proje |
+  |---|---:|---:|---:|---:|
+  | 60 / 60 | %23 | %44 | %59 | %66 |
+  | 100 / 100 | %39 | %74 | %86 | %92 |
+  | 150 / 150 | %56 | %89 | %97 | %99 |
+  | 200 / 200 | %65 | %95 | %99 | %100 |
+
 - **Neden zor?** Araç az soruyla ölçtüğü için kendi ölçümü de gürültülü; tipik projelerde ortanca
   tahmin zaten iyi. Araç asıl farkı alışılmadık projelerde yaratıyor.
 - **Sınır:** benzetim, yeni projelerin eskilere benzediğini ve bozulmaların birbirinden bağımsız
