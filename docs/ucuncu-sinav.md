@@ -203,6 +203,21 @@ için bunun sonuca etkisi yok.
   soru yazılamaması yüzünden atlandı.
 - Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu.
 
+### No 78 (27 Aralık 2026)
+
+- **Ölçülecek arama:** projenin anlattığı arama (bge-m3 + BM25, RRF ile birleşik), 2.523 kanun maddesinde. Soru
+  yazılmadan önce kaydedildi. Kod not defterlerinde olduğu için aynen aktarıldı; ekran kartı yerine işlemci
+  kullanılıyor. Metinler projenin deposunda, sabitlenmiş sürümden okunuyor; değişemez.
+- **Kurulum iki kez durdu, ikisinde de arama yapılmadan:** önce bir paket eksikti. Sonra vektör hesabı araçtaki bekleme
+  süresine sığmadı. Vektörler artık projedeki gibi önceden hesaplanıyor. Bu sırada araçta bir hata bulundu ve
+  düzeltildi: ilk aramaya tanınan 30 dakikayı parça listesi harcıyordu. Araç henüz dondurulmadı.
+- 1. grup: 100 soruda 70 bulundu. 2. grupla 200 soruda 141 (terim 99/114, günlük 42/86). İki grup da aramadan önce
+  donduruldu; ikincisi, birincinin sonucu görülmeden.
+- 274 madde okundu, 74'ü atlandı: 20'ü başka maddelerde büyük ölçüde tekrar ettiği için (no 67'deki ölçü), 54'ü geçici madde, şiddet ve
+  cinsellik gibi uygunsuz konu, yarım cümle ya da kurala uygun soru yazılamaması yüzünden.
+- Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu. Yazan yapay zekâ birini zayıf buluyor (nafaka davasında
+  kanun, çocuklar arasında seçim yapmıyor); bu görüş sorunun yanında yazılıydı.
+
 ## Kime ne iş düşüyor?
 
 Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,
