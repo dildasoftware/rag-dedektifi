@@ -188,6 +188,21 @@ için bunun sonuca etkisi yok.
   parçalar, uygunsuz konular ve kurala uygun soru yazılamayanlar.
 - Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu.
 
+### No 67 (27 Aralık 2026)
+
+- **Ölçülecek arama:** projenin tek araması (çok dilli MiniLM + Chroma, 500 karakterlik parçalar). Soru yazılmadan önce
+  kaydedildi. Kod not defterinde olduğu için ayarları aynen aktarıldı. Her ölçüm, parçaların soruların yazıldığı
+  parçalarla aynı olduğunu denetliyor.
+- **Tekrar eden metin:** 685 parçalık belgede birkaç sigortanın şartları yan yana duruyor ve aynı maddeler yineleniyor.
+  Dörtlü kelime dizilerinin en az %30'u komşu olmayan tek bir parçada da geçen 222 parça atlandı. Kanıtın belgenin başka
+  hiçbir parçasında geçmemesi istendi. İkisi de ilk aramadan önce uygulandı; yoksa doğru cevabı başka yerde bulan arama
+  haksız yere "bulamadı" sayılırdı.
+- Gruplar: 100 soruda 34, 200'de 63, 300'de 96, belge bitince 330'da 107 (terim 76/174, günlük 31/156). Her grup
+  aramadan önce donduruldu. Son grup 30 soru, çünkü belgede kurala uyan başka soru kalmadı.
+- Taslaktaki 665 parçanın 222'si tekrar yüzünden, 113'ü içindekiler, araç listeleri, uygunsuz konular ya da kurala uygun
+  soru yazılamaması yüzünden atlandı.
+- İnsan denetimi bekliyor: rastgele 10 soru seçildi.
+
 ## Kime ne iş düşüyor?
 
 Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,
