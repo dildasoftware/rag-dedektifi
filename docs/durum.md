@@ -112,6 +112,9 @@ no 79 ile no 113'ünki bekliyor. Bozuk yazım hiçbirinde denenmedi; o yüzden a
 Kalan tek proje no 95: belgeleri Hugging Face'te ve çalışma ortamından erişilemiyor. Koşullara uyduğu için yerine yedek
 alınmadı; erişim bizim ortamımızın sorunu, projenin değil.
 
+Araç `af885a1` sürümünde donduruldu: sınav bitene kadar `src/` değişmez. Ölçüm ve karar kodu hazır, provası GitHub'da
+geçti.
+
 Kabul ölçütleri:
 
 1. Kurallar projeler seçilmeden yazılır ve Dilara onaylar; sonradan değişmez.

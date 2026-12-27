@@ -249,6 +249,19 @@ için bunun sonuca etkisi yok.
   `soru_grubu.py` dosyayı yazmadı. Üç yeni soru, hiç aranmadan taslaktan çıkarıldı; dondurulmuş 200 soru aynı kaldı.
 - Dilara'nın rastgele 10 soruya bakması **bekliyor**.
 
+### Sınavın kodu ve dondurulan araç (27 Aralık 2026)
+
+- **Araç donduruldu:** `af885a18ca4e5b587ea33b3fcc60a6a103b88208`. Sınav bitene kadar `src/`, `pyproject.toml` ve
+  `uv.lock` değişmez. İş akışı bunu her çalıştırmada denetliyor; fark varsa hiçbir proje ölçülmüyor.
+- **Karar kodu, sonuçlar görülmeden yazıldı:** `betikler/ucuncu_sinav.py karar`. Projeler kura sırasıyla dizilir.
+  Anlamsal ve hibrit aramalar "modelli" sayılır. Tek ölçüm bile eksikse sonuç yazılmaz.
+- **Bulunan ve düzeltilen eksik:** 2. sınavın ölçüm kodu, sonradan eklenen `bitisik_ayirma` düzeltmesini saklanan
+  sorularda ölçmüyordu. Araç onu önerseydi karar adımı hata verirdi. Artık aracın önerebildiği her düzeltme ölçülüyor.
+- Prova, aracın kendi kurgusal projesiyle GitHub'da baştan sona çalıştı. Dondurulan commit verilmeden başlatılınca
+  ölçüm yapmadan durduğu da denendi.
+- **Sınav henüz çalıştırılmadı.** Önce sekizinci projenin (no 95) soruları ve no 79, 95 ve 113'ün insan denetimleri
+  bitmeli.
+
 ## Kime ne iş düşüyor?
 
 Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,
