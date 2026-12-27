@@ -134,11 +134,16 @@ def plain_report(
             lines += [f"**{fix}:** {advice}", ""]
             for finding, verdict in works:
                 harm = verdict.fix.newly_lost + verdict.fix.clean_lost
-                lines.append(
-                    f"- {_title(finding)}: ortalama {_number(verdict.loss)} kaybın "
-                    f"{_number(verdict.fix.recovered)} tanesi geri geldi, "
-                    f"{_number(harm)} soru bozuldu."
-                )
+                gain = verdict.fix.clean_gained
+                extra = f", düzgün yazımda {_number(gain)} yeni soru bulundu" if gain else ""
+                if verdict.fix_repairs:
+                    result = (
+                        f"ortalama {_number(verdict.loss)} kaybın "
+                        f"{_number(verdict.fix.recovered)} tanesi geri geldi"
+                    )
+                else:
+                    result = "**bu yazım hatasını onarmıyor**"
+                lines.append(f"- {_title(finding)}: {result}{extra}, {_number(harm)} soru bozuldu.")
             lines.append("")
     if not fixed:
         lines += ["İşe yaradığı doğrulanan bir düzeltme yok.", ""]

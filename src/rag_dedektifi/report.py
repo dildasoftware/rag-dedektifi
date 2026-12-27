@@ -45,6 +45,8 @@ def verdict_text(finding: Finding, verdict: Verdict) -> str:
         text += ", ".join(verdict.unnecessary)
     if (fix := verdict.fix) is not None:
         works = "düzeltme işe yarıyor" if verdict.fix_works else "düzeltme İŞE YARAMIYOR"
+        if verdict.fix_works and not verdict.fix_repairs:
+            works = "düzeltme BU YAZIMI ONARMIYOR, yalnızca düzgün yazımda kazandırıyor"
         text += (
             f"; {works} (bozuk yazımda {fix.recovered:.1f} düzelen, {fix.newly_lost:.1f} yeni "
             f"kayıp; düzgün yazımda {fix.clean_gained:.1f} kazanılan, {fix.clean_lost:.1f} bozulan)"
@@ -61,6 +63,7 @@ def findings_json(findings: list[Finding], verdicts: list[Verdict]) -> str:
             "karar": verdict_text(finding, verdict).split(":")[0],
             "kayip": verdict.loss / verdict.total,
             "duzeltme_ise_yariyor": verdict.fix_works,
+            "duzeltme_yazimi_onariyor": verdict.fix_repairs if verdict.fix else None,
             "duzeltme_net": verdict.fix.net / verdict.total if verdict.fix else None,
         }
         for finding, verdict in zip(findings, verdicts, strict=True)

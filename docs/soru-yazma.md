@@ -213,3 +213,11 @@ komutuna uyarı eklenmedi. Trafik projesindeki farkın nedeni de açık kalıyor
 
 **Usul hatası:** kurallar ölçümden önce yazıldı, ama bir biçim hatası kaydı durdurduğu için git'e ölçümden
 sonra girdi. Sıra bu yüzden git geçmişinden doğrulanamaz.
+
+## Araca eklendi: `questions` komutu
+
+Yöntem artık herkese açık (`src/rag_dedektifi/questions.py`). Dil modeli çağırmaz; parçaları ve üslubu seçer,
+yazılan soruları yukarıdaki kurallarla denetler. Hazırlık projesinde soru dosyası boşken baştan sona
+denendi: yazdığımız 80 sorudan 79'u eklendi, bilerek bozulan 1'i nedeniyle geri çevrildi; 34'ü düzgün
+yazımda bulundu ve inceleme, yazım düzeltmenin Türkçe harfsiz yazımda 12 kaybın 10'unu geri getirdiğini
+ölçtü. Sınır: yöntem tek projede sınandı; başka alanlarda sorular ne kadar zor olur, bilmiyoruz.

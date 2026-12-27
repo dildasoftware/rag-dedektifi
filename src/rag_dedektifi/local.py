@@ -12,7 +12,7 @@ import io
 import os
 import shutil
 import sys
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from rag_dedektifi.dataset import Dataset, Passage, Query
@@ -96,22 +96,27 @@ def open_local(project: Path, python: str | None = None) -> ExternalSearch:
     return ExternalSearch([python, str(RUNNER), str(path)], project.resolve(), ())
 
 
-def _read_rows(path: Path) -> list[tuple[int, str, str]]:
-    """(satır numarası, soru, doğru parçalar). Excel'in kaydettiği dosyaları da okur."""
+Table = tuple[list[tuple[int, dict[str, str]]], list[str], str, str]
+
+
+def read_table(path: Path, required: Sequence[str]) -> Table:
+    """([(satır numarası, hücreler)], sütunlar, ayırıcı, kodlama). Excel dosyalarını da okur."""
     if not path.exists():
         raise LocalError(f"{path} yok; önce: rag-dedektifi init {path.parent.parent}")
-    raw = path.read_bytes()
+    raw, encoding = path.read_bytes(), "utf-8"
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
-        text = raw.decode("cp1254", errors="replace")  # Türkçe Windows'ta Excel'in varsayılanı
+        encoding = "cp1254"  # Türkçe Windows'ta Excel'in varsayılanı
+        text = raw.decode(encoding, errors="replace")
     header = text.split("\n", 1)[0]
     delimiter = max(",;\t", key=header.count)
     reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
-    if missing := {"soru", "dogru"} - {(name or "").strip() for name in reader.fieldnames or []}:
+    columns = [(name or "").strip() for name in reader.fieldnames or []]
+    if missing := set(required) - set(columns):
         raise LocalError(
             f"{path.name}: ilk satırda şu sütun yok: {', '.join(sorted(missing))}. "
-            "İlk satır şöyle olmalı: soru,dogru"
+            f"İlk satır şöyle olmalı: {','.join(required)}"
         )
     rows = []
     for row in reader:
@@ -120,11 +125,15 @@ def _read_rows(path: Path) -> list[tuple[int, str, str]]:
                 f"{path.name}, satır {reader.line_num}: fazladan ayırıcı var. İçinde '{delimiter}' "
                 "geçen soruyu çift tırnak içine alın"
             )
-        row = {(k or "").strip(): v for k, v in row.items()}
-        question, correct = (row["soru"] or "").strip(), (row["dogru"] or "").strip()
-        if question or correct:
-            rows.append((reader.line_num, question, correct))
-    return rows
+        cells = {(k or "").strip(): (v or "").strip() for k, v in row.items()}
+        rows.append((reader.line_num, cells))
+    return rows, columns, delimiter, encoding
+
+
+def _read_rows(path: Path) -> list[tuple[int, str, str]]:
+    """(satır numarası, soru, doğru parçalar)."""
+    rows = read_table(path, ("soru", "dogru"))[0]
+    return [(n, row["soru"], row["dogru"]) for n, row in rows if row["soru"] or row["dogru"]]
 
 
 def build_dataset(texts: Mapping[str, str], questions: Path) -> Dataset:
@@ -156,7 +165,8 @@ def build_dataset(texts: Mapping[str, str], questions: Path) -> Dataset:
         examples = ", ".join(list(corpus)[:3])
         raise LocalError(
             f"{questions} boş. Her satıra bir soru ve cevabın bulunduğu parçanın kimliğini "
-            f"yazın. Projenizdeki kimliklerden örnekler: {examples}"
+            f"yazın. Projenizdeki kimliklerden örnekler: {examples}. Hazır sorunuz yoksa: "
+            "rag-dedektifi questions komutu parça seçer ve yazılan soruları denetler"
         )
     return Dataset(corpus, queries, qrels)
 

@@ -85,6 +85,19 @@ Kabul ölçütleri:
 4. Kurulum altı ortamda geçer; README'deki komutlar yayımlanan paketle aynen çalışır.
 5. Sürüm notu, hiç görülmemiş projelerde başarının kanıtlanmadığını açıkça söyler.
 
+## Yön: aranan bir araç olmak
+
+27 Aralık 2026'da benzer araçlara bakıldı. Türkçe RAG için açık karşılaştırma setleri ve arama kitaplıkları
+var; genel RAG değerlendirme araçları da çok. Kullanıcının kendi Türkçe aramasında yazım hatalarını deneyen,
+bulguyu yeni denemelerle doğrulayan ve düzeltmeyi zararıyla birlikte ölçen bir araç bu taramada görülmedi.
+Tarama kısaydı; "ilk" ya da "tek" denmez.
+
+| Karar | Neden |
+|---|---|
+| `questions` komutu eklendi | Ölçüm en az 35 bulunan soru ister; hazır soru listesi olmayan proje aracı kullanamıyordu |
+| Rapor, yazım hatasını onarmayan düzeltmeyi ayrı yazar | Gerçek denemede sıfır onarıma "işe yarıyor" deniyordu |
+| Belgeye benzeyen soru uyarısı eklenmedi | Yedi projede kanıtlanmadı (p = 0,11) |
+
 ## Sürüyor: görülmemiş projelerde kanıt
 
 Dilara yolu 27 Aralık 2026'da onayladı. Hazırlık bitti: iki üsluplu sorular insan

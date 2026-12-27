@@ -61,6 +61,21 @@ Yanığa ne yapılır?,yanik-1
 "Burkulan bileğe buz mu, sıcak mı konur?",burkulma-2|burkulma-3
 ```
 
+**Hazır sorunuz yoksa** araç yazmanıza yardım eder; önce yalnızca `arama.py` dosyasını doldurun:
+
+```bash
+rag-dedektifi questions .   # belgelerinizden rastgele 100 parça seçer: dedektif/taslak.csv
+                            # soruları siz ya da seçtiğiniz bir yapay zekâ yazar
+rag-dedektifi questions .   # yazılanları denetler, uygun olanları sorular.csv dosyasına ekler
+```
+
+- **Neyi denetler?** Cevap gerçekten o parçada mı, soru belgenin cümlesini kopyalıyor mu, belgeden
+  çok mu uzak? Rastgele 10 soruyu sizin okumanız için ayırır.
+- **Neden gerekli?** Belgenin cümlesini kopyalayan soruyu arama kolayca bulur; sonuç gerçek
+  kullanıcınızınkini yansıtmayabilir. Yöntem [bir hazırlık projesinde](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/soru-yazma.md)
+  sınandı; başka projelerde henüz sınanmadı.
+- `taslak.csv` belgelerinizden metin içerir. Belgeleriniz gizliyse dışarıdaki bir servise vermeyin.
+
 Rapor; hangi yazımların soru kaybettirdiğini gerçek örneklerle, hangi düzeltmenin kaç soruyu geri
 getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 
@@ -100,6 +115,19 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 - Denediniz mi? [Nasıl gittiğini yazın](https://github.com/dildasoftware/rag-dedektifi/issues/new?template=geri-bildirim.yml);
   takıldığınız her yer aracı düzeltmemizi sağlar.
 
+## Genel bir yapay zekâdan farkı ne?
+
+Bir sohbet yapay zekâsı size "yazım düzeltme ekleyin" diye öneri verebilir. RAG Dedektifi öneriyi
+**sizin aramanızda dener:**
+
+| | Genel yapay zekâ | RAG Dedektifi |
+|---|---|---|
+| Sizin aramanızı çalıştırır | Kendi başına hayır | Evet, yüzlerce kez |
+| Sayılar nereden gelir? | Tahmin olabilir | Ölçümden; kod hesaplar |
+| Öneri işe yarıyor mu? | Söyler | Dener; bozduğu soruları da sayar |
+| Emin değilse | Belli olmayabilir | "SINIRDA" ya da "DOĞRULANMADI" yazar |
+| Belgeleriniz | Servise gidebilir | Bilgisayarınızda kalır |
+
 ## Durum
 
 | Adım | İçerik | Durum |
@@ -110,7 +138,7 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 | 3 | Anlamsal ve hibrit arama | Tamam |
 | 4 | Ajan | Tamam |
 | 5a | Başka projelerin gerçek aramasına bağlanma | Sekiz proje bağlandı (yedi alan) |
-| 5a+ | Kendi projesini kolay bağlama: `init`, `check`, `inspect` | Tamam; üç işletim sisteminde deneniyor |
+| 5a+ | Kendi projesini kolay bağlama: `init`, `questions`, `check`, `inspect` | Tamam; üç işletim sisteminde deneniyor |
 | 5b | Deneyim hafızası | Kelime aramasında az denemede faydalı (7 / 7 proje); modelli aramada kanıtlanmadı |
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | Tamam |
 | 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |

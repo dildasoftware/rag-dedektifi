@@ -112,6 +112,14 @@ class Verdict:
     def fix_works(self) -> bool | None:
         return None if self.fix is None else self.fix.net >= MIN_EFFECT * self.total
 
+    @property
+    def fix_repairs(self) -> bool:
+        """Düzeltme bu yazım hatasının kendisini mi onarıyor? Net kazanç yalnızca düzgün yazılmış
+        sorulardan da gelebilir; rapor ikisini ayırır, puanlar değişmez."""
+        if self.fix is None:
+            return False
+        return self.fix.recovered - self.fix.newly_lost >= MIN_EFFECT * self.total
+
 
 class Lab:
     def __init__(

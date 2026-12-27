@@ -7,8 +7,11 @@
 - **`demo`:** hazır, kurgusal bir projeyi inceler.
 - **`init`, `check`, `inspect`:** kendi projenizi iki dosyayla bağlar, dener ve inceler. Projenizin
   koduna dokunmaz; projeniz kendi Python ortamında çalışır.
+- **`questions`:** soru dosyası olmayan projeler için belgelerden rastgele parça seçer, yazılan
+  soruları denetler. Soruyu siz ya da seçtiğiniz bir yapay zekâ yazar.
 - **11 yazım bozulması ve iki düzeltme** (küçük harfe çevirme, yazım düzeltme).
-- **Rapor:** her bulgu yeni denemelerle sınanır; az soruya dayanan bulgu "SINIRDA" diye işaretlenir.
+- **Rapor:** bir düzeltme yazım hatasını onarmıyor, yalnızca düzgün yazımda kazandırıyorsa bunu
+  ayrıca söyler. Her bulgu yeni denemelerle sınanır; az soruya dayanan bulgu "SINIRDA" diye işaretlenir.
   Açık çıkmazsa ne kadar büyük bir kaybın gözden kaçabileceği yazılır.
 - **`--max-searches`:** ücretli ya da yavaş aramalar için aşılmayan sınır.
 - Ek paket, hesap, API anahtarı ya da dil modeli gerekmez.

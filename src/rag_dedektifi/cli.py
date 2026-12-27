@@ -47,8 +47,14 @@ from rag_dedektifi.local import (
     open_local,
 )
 from rag_dedektifi.local import warnings as quality_notes
-from rag_dedektifi.plain_report import nothing_found, plain_report, user_findings
+from rag_dedektifi.plain_report import (
+    nothing_found,
+    plain_report,
+    questions_needed,
+    user_findings,
+)
 from rag_dedektifi.projects import ProjectError, connect, load_project, open_search
+from rag_dedektifi.questions import DRAFT, GUIDE, collect, write_draft
 from rag_dedektifi.report import (
     findings_json,
     score,
@@ -116,6 +122,44 @@ def open_user_project(args: argparse.Namespace) -> Dataset:
     args.opened = args.resources.enter_context(search)
     args.search, args.dataset = "ara", Path(folder.name)
     return build_dataset(search.passages(), folder / LOCAL_FOLDER / "sorular.csv")
+
+
+def run_questions(args: argparse.Namespace) -> int:
+    """İlk çalıştırmada doldurulacak taslağı yazar, sonrakilerde yazılan soruları denetler."""
+    draft = args.project / LOCAL_FOLDER / DRAFT
+    again = f"rag-dedektifi questions {args.project}"
+    passages = args.resources.enter_context(open_local(args.project, args.python)).passages()
+    if not draft.exists():
+        count = write_draft(args.project, passages, args.count, args.seed)
+        print(f"{count} parça seçildi: {draft}")
+        print(
+            f"Soruları {draft.with_name(GUIDE)} dosyasındaki kurallara göre yazın ya da yazdırın."
+        )
+        print("Taslak belgelerinizden metin içerir; gizliyse dışarıdaki bir servise göndermeyin.")
+        print(f"Sonra aynı komut soruları denetler: {again}")
+        return 0
+    review = collect(args.project, passages)
+    for line, question, reasons in review.rejected[:20]:
+        print(f"  Satır {line}: {question}\n    düzeltin: {'; '.join(reasons)}")
+    print(
+        f"{len(review.accepted)} soru eklendi, {len(review.rejected)} soru düzeltilmeli, "
+        f"{review.empty} satır boş. sorular.csv: {review.total} soru"
+    )
+    if review.accepted:
+        print(
+            "\nKod, sorunun doğal olup olmadığını anlayamaz. Rastgele seçilen şu soruları okuyun;"
+        )
+        print("birden fazlası hatalıysa hepsini gözden geçirin:")
+        sample = random.Random(args.seed).sample(review.accepted, min(10, len(review.accepted)))
+        for question, _, evidence in sample:
+            print(f"  - {question}\n      cevap: {evidence}")
+    if review.total:
+        print(
+            "\nÖlçüm yalnızca düzgün yazımda bulunan soruları kullanır; en az "
+            f"{questions_needed()} olmalı. Kaçının bulunduğunu görün: "
+            f"rag-dedektifi check {args.project}"
+        )
+    return 0
 
 
 def run_check(dataset: Dataset, args: argparse.Namespace) -> int:
@@ -423,7 +467,12 @@ def main(argv: list[str] | None = None) -> int:
     start = commands.add_parser("init", help="kendi projeniz için doldurulacak iki dosyayı açar")
     check = commands.add_parser("check", help="kendi projenizin bağlantısını dener")
     inspect = commands.add_parser("inspect", help="kendi projenizi inceler ve rapor yazar")
-    for command in (start, check, inspect):
+    questions = commands.add_parser(
+        "questions", help="sorunuz yoksa: parça seçer, yazılan soruları denetler"
+    )
+    questions.add_argument("--count", type=int, default=100, help="taslağa kaç parça konsun")
+    questions.add_argument("--seed", type=int, default=1)
+    for command in (start, questions, check, inspect):
         command.add_argument("project", type=Path, help="projenizin ana klasörü")
     demo = commands.add_parser("demo", help="hazır bir örnek projeyi yazar ve inceler")
     demo.add_argument("project", type=Path, nargs="?", default=Path("rag-dedektifi-ornek"))
@@ -491,7 +540,7 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--analyzer", choices=ANALYZERS, default="ilk5")
         command.add_argument("--project", type=Path, help="dış proje klasörü (önce: connect)")
         command.add_argument("--search", help="dış projenin arama biçimi (varsayılan: ilki)")
-    for command in (check, inspect, measure, strain, detective, simple):
+    for command in (questions, check, inspect, measure, strain, detective, simple):
         command.add_argument("--python", help="projenizin Python'u (varsayılan: kendisi bulur)")
     link = commands.add_parser("connect", help="bir dış projeyi indirir ve sorularını hazırlar")
     link.add_argument("project", type=Path, help="örneğin projeler/turkish-regulation-rag")
@@ -519,7 +568,10 @@ def run(args: argparse.Namespace) -> int:
         for path in create(args.project):
             print(f"Oluşturuldu: {path}")
         print(f"İki dosyayı doldurun, sonra: rag-dedektifi check {args.project}")
+        print(f"Hazır sorunuz yoksa arama.py yeter; sonra: rag-dedektifi questions {args.project}")
         return 0
+    if args.command == "questions":
+        return run_questions(args)
     if args.command == "demo":
         copy_example(args.project)
         print(f"Örnek proje yazıldı: {args.project}")

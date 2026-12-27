@@ -8,80 +8,23 @@ uyan ilk N soruyu `<taslak klasörü>/sorular.csv` dosyasına yazar.
 """
 
 import csv
-import hashlib
-import re
 import sys
 from pathlib import Path
 
 from rag_dedektifi.local import open_local
+from rag_dedektifi.questions import STYLES as USLUPLAR
+from rag_dedektifi.questions import problems
+from rag_dedektifi.questions import shared_ratio as ortak_oran
+from rag_dedektifi.questions import style_of as uslup
 
-EN_UZUN_ORTAK = 3
-EN_COK_ORTAK_ORAN = 0.60
-# Üslup -> içerik kelimelerinin parçada geçebilecek en az ve en çok kısmı.
-USLUPLAR = {"terim": (0.40, 0.60), "gunluk": (0.01, 0.39)}
-KOK_HARFI = 5
-EN_KISA_KOK = 4
-# İçerik taşımayan kelimeler oranı şişirmesin.
-BOS = set(
-    "ve ile bir bu şu o da de için mi mı mu mü ne nasıl kim kimden nerede neresi nereden hangi kaç "
-    "kadar çok en daha hep ben beni bana var yok ya veya olur olmalı gerekir gerekiyor".split()
-)
+# İlk denemede üslup yoktu: yalnızca "fazla kolay" sınırı vardı.
+USLUPSUZ = (0, 0.60)
 
-
-def kokler(metin):
-    """Kelimelerin ilk harfleri; ekler ortaklığı gizlemesin diye."""
-    kucuk = metin.replace("İ", "i").replace("I", "ı").lower()
-    return [k[:KOK_HARFI] for k in re.findall(r"\w+", kucuk)]
-
-
-def uslup(kimlik):
-    """Parçanın üslubunu seçer; yazan karışamasın diye yalnızca parçanın kimliğine bağlıdır."""
-    return sorted(USLUPLAR)[hashlib.sha256(f"703:{kimlik}".encode()).digest()[0] % 2]
-
-
-def ayni(x, y):
-    """Kökler aynı mı? Kısa kökün ekli hâli de sayılır: iade - iadesi."""
-    kisa, uzun = sorted((x, y), key=len)
-    return x == y or (len(kisa) >= EN_KISA_KOK and uzun.startswith(kisa))
-
-
-def en_uzun_ortak(soru, parca):
-    """Soruda ve parçada art arda geçen en uzun ortak kelime dizisi."""
-    a, b, en_uzun = kokler(soru), kokler(parca), 0
-    onceki = [0] * (len(b) + 1)
-    for x in a:
-        simdi = [0] * (len(b) + 1)
-        for j, y in enumerate(b, 1):
-            if ayni(x, y):
-                simdi[j] = onceki[j - 1] + 1
-                en_uzun = max(en_uzun, simdi[j])
-        onceki = simdi
-    return en_uzun
-
-
-def ortak_oran(soru, parca):
-    bos = {k[:KOK_HARFI] for k in BOS}
-    icerik = [k for k in kokler(soru) if k not in bos]
-    parcada = set(kokler(parca))
-    return sum(any(ayni(k, p) for p in parcada) for k in icerik) / len(icerik) if icerik else 1.0
+__all__ = ["ortak_oran", "sorunlar", "uslup"]
 
 
 def sorunlar(soru, kanit, parca, secilen=None):
-    en_az, en_cok = USLUPLAR.get(secilen, (0, EN_COK_ORTAK_ORAN))
-    bulunan = []
-    if " ".join(kanit.split()) not in " ".join(parca.split()):
-        bulunan.append("kanıt parçada yok")
-    if (uzun := en_uzun_ortak(soru, parca)) > EN_UZUN_ORTAK:
-        bulunan.append(f"art arda {uzun} ortak kelime")
-    oran = ortak_oran(soru, parca)
-    if not en_az <= oran <= en_cok:
-        zorluk = "kolay" if oran > en_cok else "zor"
-        bulunan.append(f"fazla {zorluk}: içerik kelimelerinin %{100 * oran:.0f}'i parçada")
-    if re.search(r"\bmadde|bu metne|bu kanuna göre", soru.lower()):
-        bulunan.append("maddeye ya da metne gönderme")
-    if not soru.endswith("?"):
-        bulunan.append("soru işareti yok")
-    return bulunan
+    return problems(soru, kanit, parca, USLUPLAR.get(secilen, USLUPSUZ))
 
 
 def oku(yol):
