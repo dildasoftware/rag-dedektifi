@@ -159,6 +159,29 @@ Sayılar projenin kura sırasıyla verilir. Hepsi düzgün yazımladır; bozuk y
   yazılamayan 7 parça.
 - Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu. Bu 10 soru çıkarılanların arasında değil.
 
+### No 45 (27 Aralık 2026)
+
+Hazırlama sırası değişti: no 44'ün belgeleri beklenirken bu projeye geçildi. Sekiz proje önceden seçildiği
+için bunun sonuca etkisi yok.
+
+- **Ölçülecek arama:** projenin varsayılanı (vektör + BM25). Soru yazılmadan önce kaydedildi. Dizin depoda hazır
+  geliyor ve başka bir bilgisayarda üretilmiş. Sınav makinesindeki model aynı metinlere neredeyse aynı vektörü veriyor
+  (16 parçada kosinüs en az 0,97); her çalıştırmada denetleniyor.
+- **Eklenen denetim, ilk aramadan önce:** bu projede komşu parçalar birbirine 150 karakter biniyor. Kanıt komşu
+  parçada da geçiyorsa soru kabul edilmiyor. No 28 bu denetimden önce donduruldu; orada 4 sorunun kanıtı komşu
+  parçada da var. O dosya değiştirilmedi.
+- 1. grup: 100 soruda 61 bulundu. 2. grupla 200 soruda 119 (terim 79/96, günlük 40/104).
+- 300 parça okundu, 100'ü atlandı: site menüleri, İngilizce ders tanımları, komşusuyla örtüşen kısa parçalar,
+  yürürlük maddeleri, uygunsuz konular ve kurala uygun soru yazılamayanlar.
+- **İnsan denetimi eksik:** seçilen 10 sorunun 4'üne Dilara baktı, 4'ü de uygun. Kalan 6'sının kararını soruları yazan
+  yapay zekâya bıraktı; bu bağımsız denetim sayılmaz. Yazanın görüşü: 5'i uygun, 1'i zayıf (belge bursun süresini
+  yıl olarak söylemiyor). Sınavdan önce tamamlanmalı; tamamlanmazsa sonuçla birlikte yazılır.
+
+### No 44 (27 Aralık 2026)
+
+- Beş kanun resmî siteden GitHub'ın makinesine indi: 314 parça. Ölçülecek arama (bge-m3 + Chroma) kaydedildi.
+- Soru yazılmadı; metinler bekleniyor.
+
 ## Kime ne iş düşüyor?
 
 Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,
