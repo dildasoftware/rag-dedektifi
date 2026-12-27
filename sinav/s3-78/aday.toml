@@ -1,0 +1,7 @@
+# 3. sınav, kura no 78. Lisans: MIT (belgeler sekiz kanun; metinler projenin deposunda hazır).
+# Projenin anlattığı arama: bge-m3 + BM25, RRF ile birleşik. Not defteri ekran kartı istiyor; burada aynı model işlemcide.
+kaynak = "https://github.com/arda-can/mevzuat-asistani"
+commit = "cc3ade3ac6808156b0d79bc0a07dda5f1120d96a"
+tur = "hibrit"
+paketler = ["sentence-transformers==5.2.0", "torch==2.9.1", "rank-bm25==0.2.2"]
+hazirla = []
