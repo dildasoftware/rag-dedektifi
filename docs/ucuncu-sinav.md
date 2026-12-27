@@ -1,8 +1,9 @@
 # Üçüncü sınav: hiç görülmemiş projeler
 
-**Durum:** kurallar 27 Aralık 2026'da, hiçbir aday proje aranmadan yazıldı. Dilara'nın onayını bekliyor.
-Onaydan sonra değişmez. Aynı gün benzer araçlara bakılırken bazı
-Türkçe RAG depolarının tanıtımları görüldü; adaylar oradan değil, aşağıdaki sorgular ve kurayla gelir. Ölçü ve karar kodu: `betikler/ucuncu_sinav.py`.
+**Durum:** kesinleşti. Kurallar 27 Aralık 2026'da, hiçbir aday proje aranmadan yazıldı (`77dc97e`); Dilara
+aynı gün onayladı. Bundan sonra değişmez. Aynı gün benzer araçlara bakılırken bazı Türkçe RAG depolarının
+tanıtımları görüldü; adaylar oradan değil, aşağıdaki sorgular ve kurayla gelir. Ölçü ve karar kodu:
+`betikler/ucuncu_sinav.py`.
 
 ## Soru
 
