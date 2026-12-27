@@ -1,0 +1,7 @@
+# 3. sınav, kura no 45. Lisans: MIT (belgeler üniversitenin kamuya açık yönetmelikleri).
+# Projenin varsayılan araması: qwen3-embedding-0.6b (Foundry Local, işlemcide) + BM25, eşit ağırlık. Dizin depodaki hazır dosya.
+kaynak = "https://github.com/Furkanahii/foundry-rag-lab"
+commit = "73526c7bc4a413a9fbe533439d8643d19a1dcb61"
+tur = "hibrit"
+paketler = ["numpy==2.5.5", "sqlite-vec==0.1.9", "beautifulsoup4==4.15.0", "lxml==6.2.1", "pypdf==7.0.0", "pyyaml==6.0.5", "foundry-local-sdk==1.2.4"]
+hazirla = []
