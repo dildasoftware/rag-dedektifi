@@ -264,7 +264,7 @@ için bunun sonuca etkisi yok.
 - **Bekliyor:** sorular, belgeler okunmadan yazılamaz; belgeler çalışma ortamına kapalı bir sitede. GitHub'ın makinesi
   üzerinden dolaştırılmadı, çünkü bu, ortamın ağ sınırını aşmak olurdu. Dilara'nın izin vermesi gerekiyor.
 
-### Yedekler: 15 projeye kadar (28 Aralık 2026)
+### Yedekler: 15 projeye kadar (27 Aralık 2026)
 
 İlk bakış 8 projeyle yapılacak ve geçme olasılığı %35-60. Geçmezse 15'e devam edilecek. Kalan yedi proje **sınav
 çalışmadan, hiçbir projede bozuk yazım denenmeden** belirlendi; böylece "sonuca göre proje seçildi" kuşkusu kalmıyor.
