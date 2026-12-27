@@ -26,7 +26,8 @@ dördünü de geri getiriyor:
 - ascii (düzeltme: yazim_duzeltme): ... düzeltme işe yarıyor (bozuk yazımda 4.0 düzelen, 0.0 yeni kayıp; ...)
 ```
 
-Kurulum her değişiklikte Windows, macOS ve Linux'ta, Python 3.11 ve 3.14 ile baştan sona denenir.
+Kurulum, araç her değiştiğinde Windows, macOS ve Linux'ta, Python 3.11 ve 3.14 ile baştan sona
+denenir.
 
 **Sonra kendi projeniz:**
 
@@ -93,6 +94,8 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
   ```
 
 - Projenizin paketleri kendi ortamından (`.venv`) kullanılır; bulunamazsa `--python` ile gösterin.
+- **Açık çıkmadıysa** rapor, soru sayınızla ne kadar büyük bir kaybın gözden kaçabileceğini yazar.
+  %10'luk bir kaybı dışlamak için düzgün yazımda bulunan en az 35 soru gerekir.
 - Projenizin koduna dokunulmaz; yalnızca `dedektif/` klasörüne yazılır.
 - Denediniz mi? [Nasıl gittiğini yazın](https://github.com/dildasoftware/rag-dedektifi/issues/new?template=geri-bildirim.yml);
   takıldığınız her yer aracı düzeltmemizi sağlar.

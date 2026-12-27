@@ -45,7 +45,10 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Yeni proje sınavı `inspect` komutunu sınar | Kullanıcı bu yolu izliyor; yarış düzeni 1. bölümde sınandı | – |
 | Sınavda sekiz proje | Altı projede tek bir ters sonuç sınavı düşürürdü (p = 0,062) | – |
 | `inspect` ayrıca `rapor.json` yazar | Sınav ve başka programlar sonucu metinden ayıklamasın | – |
-| Kurulum yolu her değişiklikte altı ortamda denenir | Testler kaynak koddan çalışıyordu; kurulmuş araç Windows ve macOS'ta hiç denenmemişti | – |
+| Rapor "açık yok" demez, gözden kaçabilecek kaybı yazar | Yeni projelerin yarısında bulgu çıkmadı; 20 soruda hiç kayıp olmaması %17'lik bir kaybı bile dışlamaz | – |
+| Soruları değiştirmeyen yazım "sınanmadı" sayılır | Eski rapor böyle bir yazım için de "0 kayıp" diyordu | – |
+| Kurulum denetimi testlerden ayrı | GitHub'da boş Mac makinesi çıkmayınca testler de kırmızı görünüyordu | – |
+| Kurulum yolu araç her değiştiğinde altı ortamda denenir | Testler kaynak koddan çalışıyordu; kurulmuş araç Windows ve macOS'ta hiç denenmemişti | – |
 | ÖSYM projesi sınavdan çıktı | Belgeler GitHub'ın sunucularına verilmiyor; engel dolanılmaz | Belgelerin açıkça sunulması |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
@@ -65,22 +68,19 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Eş anlamlı ifade, kelime sırası ve Türkçe-İngilizce karışık sorgular henüz üretilmiyor; bunlar
   anlamı değiştirebileceği için insan onayı ister.
 
-## Sıradaki görev: "açık bulunamadı" raporunu güçlendirmek, sonra ilk sürüm
+## Sıradaki görev: 0.1.0 sürümünü yayımlamak
 
-Yeni proje sınavında sekiz projenin dördünde araç hiçbir şey bildirmedi. Demek ki pek çok kullanıcı
-boş bir rapor görecek; bu rapor da işe yaramalı.
+Paket hazır; PyPI'da yayımlamak herkese açık ve geri alınması zor olduğu için Dilara'nın onayını ve
+kendi PyPI hesabını bekler.
 
 Kabul ölçütleri:
 
-1. Rapor bugün neyin denendiğini yazıyor; buna, bu soru sayısıyla hangi büyüklükteki kaybın
-   gözden kaçabileceği eklenir.
-2. "Açık yok" demez; "bu sorularla %10'u aşan açık bulunamadı" der.
-3. Eşik, yöntem ve bozulmalar değişmez; önceki sayılar aynı kalır.
-4. Metin uydurma sağlam ve kırılgan projelerle sınanır; altı kurulum ortamında geçer.
-5. Ardından 0.1.0 sürümü hazırlanır; PyPI'da yayımlamak Dilara'nın onayını bekler.
+1. PyPI hesabını Dilara açar; parola ya da anahtar depoya ve sohbete yazılmaz. GitHub'dan anahtarsız
+   yayımlama (Trusted Publishing) kullanılır.
+2. Önce deneme deposu TestPyPI'da yayımlanır ve oradan kurulup denenir.
+3. Yayımlanan paketin içinde başka projelerin kodu, belgesi ya da sorusu bulunmaz.
+4. Kurulum altı ortamda geçer; README'deki komutlar yayımlanan paketle aynen çalışır.
+5. Sürüm notu, hiç görülmemiş projelerde başarının kanıtlanmadığını açıkça söyler.
 
 Sonraki sınav için ders: ölçü, aracın doğru yerde susmasını da saymalı. Kuralı yeni projeler
-seçilmeden yazılmalı; bu sekiz proje artık "görülmemiş" değil.
-
-Sınav sürerken yapılan iş: paket yayına hazırlandı (bilgileri, `--version`, küçük kaynak paketi) ve
-kurulum yolu altı ortamda denendi.
+seçilmeden yazılmalı; bilinen sekiz yeni proje artık "görülmemiş" değil.

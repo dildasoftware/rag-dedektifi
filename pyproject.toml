@@ -1,6 +1,6 @@
 [project]
 name = "rag-dedektifi"
-version = "0.0.1"
+version = "0.1.0"
 description = "Türkçe arama sistemlerinin başarısız olduğu sorguları araştıran ajan"
 readme = "README.md"
 requires-python = ">=3.11"

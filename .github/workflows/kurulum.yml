@@ -1,0 +1,32 @@
+# Yeni kullanıcının yolu: paketi kur, örneği çalıştır, kendi projesini bağla.
+# CI'dan ayrı: GitHub'da boş Mac makinesi bulunamayınca iş iptal oluyor ve testler kırmızı
+# görünüyordu. Yalnızca aracı ya da paketi etkileyen değişikliklerde çalışır.
+name: Kurulum
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - pyproject.toml
+      - betikler/kurulum_dene.py
+      - .github/workflows/kurulum.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kurulum:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build --out-dir paket
+      - shell: bash
+        run: |
+          uv tool install --python ${{ matrix.python }} paket/*.whl
+          echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
+      - run: uv run --no-project --python ${{ matrix.python }} betikler/kurulum_dene.py

@@ -1,8 +1,11 @@
 """Kendi projesini inceleyen kullanıcı için kısa ve sade rapor. Bütün sayılar koddan gelir."""
 
+import math
 from collections.abc import Sequence
+from itertools import count
 
-from rag_dedektifi.lab import VERIFY_SEEDS, Finding, Lab, Verdict
+from rag_dedektifi.lab import MIN_LOSS, VERIFY_SEEDS, Experiment, Finding, Lab, Verdict
+from rag_dedektifi.metrics import wilson_interval
 from rag_dedektifi.report import verdict_text
 from rag_dedektifi.variations import COMPONENTS
 
@@ -53,6 +56,52 @@ def _examples(lab: Lab, finding: Finding, count: int = 2) -> list[str]:
     return [f"  - “{clean}” → “{asked}”" for clean, asked in pairs[:count]]
 
 
+def _highest_loss(lost: int, total: int) -> int:
+    """Bu ölçümle bağdaşan en büyük kayıp, yüzde (%95 aralığın üst ucu, yukarı yuvarlanır)."""
+    return math.ceil(100 * wilson_interval(lost, total)[1])
+
+
+def questions_needed() -> int:
+    """Hiç kayıp çıkmadığında MIN_LOSS kadar bir kaybı dışlamaya yeten en az soru sayısı."""
+    return next(n for n in count(1) if wilson_interval(0, n)[1] < MIN_LOSS)
+
+
+def nothing_found(lab: Lab) -> str:
+    """Bulgu çıkmayınca ne söylenebilir? "Açık yok" demek için soru sayısı çoğu zaman yetmez."""
+    total, needed = len(lab.found), questions_needed()
+    limit = f"%{round(100 * MIN_LOSS)}"
+    # Şüpheli bir kayıp görülüp doğrulanmadıysa "bulunamadı" demek onu gizlerdi.
+    verb = "doğrulanmadı" if user_findings(lab) else "bulunamadı"
+    text = f"Bu {total} soruyla, en az {limit} kaybettiren bir açık {verb}. "
+    if total < needed:
+        return text + (
+            "Bu, açık yok demek değildir: hiç kayıp görülmeyen bir yazımda bile gerçek kayıp "
+            f"%{_highest_loss(0, total)} olabilir. {limit} kaybı dışlamak için düzgün yazımda "
+            f"bulunan en az {needed} soru gerekir."
+        )
+    return text + (
+        "Daha küçük kayıplar gözden kaçmış olabilir: hiç kayıp görülmeyen bir yazımda bile "
+        f"gerçek kayıp %{_highest_loss(0, total)} olabilir."
+    )
+
+
+def _quiet_table(lab: Lab, singles: dict[str, Experiment], names: list[str]) -> list[str]:
+    total = len(lab.found)
+    rows = [
+        f"| {_title(Finding((c,)))} | {singles[c].changed} / {total} | "
+        f"{len(singles[c].lost)} / {total} | %{_highest_loss(len(singles[c].lost), total)} |"
+        for c in names
+    ]
+    return [
+        "| Yazım | Değişen soru | Kayıp | Gerçek kayıp en çok |",
+        "|---|---:|---:|---:|",
+        *rows,
+        "",
+        "Son sütun, bu kadar soruyla dışlanamayan en büyük kayıptır (%95 aralığın üst ucu; her "
+        "yazım için ayrı). Az soruyu değiştiren bir yazım az sınanmış demektir.",
+    ]
+
+
 def plain_report(
     name: str, lab: Lab, findings: Sequence[Finding], verdicts: Sequence[Verdict], notes: list[str]
 ) -> str:
@@ -72,7 +121,7 @@ def plain_report(
         "",
     ]
     if not weak:
-        lines += ["Denenen yazımlarda, en az %10 kaybettiren bir açık doğrulanmadı.", ""]
+        lines += [nothing_found(lab), ""]
     for finding, verdict in weak:
         lines += [f"### {_title(finding)}", "", f"{verdict_text(finding, verdict)}.", ""]
         if examples := _examples(lab, finding):
@@ -100,13 +149,14 @@ def plain_report(
         lines += ["## İlk denemede kaybettiren, yeni denemelerde doğrulanmayanlar", ""]
         lines += [*(f"- {_title(finding)}" for finding in unsure), ""]
     singles = {e.components[0]: e for e in lab.measured if not e.fixes and len(e.components) == 1}
-    quiet = [c for c in COMPONENTS if c in singles and not singles[c].is_notable]
+    harmless = [c for c in COMPONENTS if c in singles and not singles[c].is_notable]
+    quiet = [c for c in harmless if singles[c].changed]
+    absent = [COMPONENTS[c][1] for c in harmless if not singles[c].changed]
     untried = [COMPONENTS[c][1] for c in COMPONENTS if c not in singles]
     lines += ["## Belirgin açık görülmeyen yazımlar", ""]
-    lines += [
-        f"- {_title(Finding((c,)))} ({len(singles[c].lost)} / {len(lab.found)} kayıp)"
-        for c in quiet
-    ] or ["Yok."]
+    lines += _quiet_table(lab, singles, quiet) if quiet else ["Yok."]
+    if absent:
+        lines += ["", "Hiçbir sorunuzu değiştirmediği için sınanmadı: " + "; ".join(absent) + "."]
     if untried:
         lines += ["", "Bütçe yetmediği için denenmedi: " + "; ".join(untried) + "."]
     lines += [

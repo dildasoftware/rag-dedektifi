@@ -47,7 +47,7 @@ from rag_dedektifi.local import (
     open_local,
 )
 from rag_dedektifi.local import warnings as quality_notes
-from rag_dedektifi.plain_report import plain_report, user_findings
+from rag_dedektifi.plain_report import nothing_found, plain_report, user_findings
 from rag_dedektifi.projects import ProjectError, connect, load_project, open_search
 from rag_dedektifi.report import (
     findings_json,
@@ -188,6 +188,8 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
     for finding, verdict in zip(findings, verdicts, strict=True):
         if verdict.is_confirmed:
             print(f"- {verdict_name(finding)}: {verdict_text(finding, verdict)}")
+    if not any(verdict.is_confirmed for verdict in verdicts):
+        print(nothing_found(lab))
     print(f"Projenizde {args.opened.search_count} arama yapıldı")
     print(f"Rapor: {output} (programlar için: {output.with_suffix('.json').name})")
     return 0

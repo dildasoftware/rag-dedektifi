@@ -1,3 +1,4 @@
+import math
 import sys
 from pathlib import Path
 
@@ -7,7 +8,13 @@ from rag_dedektifi import local
 from rag_dedektifi.cli import main
 from rag_dedektifi.lab import Finding, Verdict
 from rag_dedektifi.local import LocalError, build_dataset, find_python
-from rag_dedektifi.plain_report import plain_report, user_findings
+from rag_dedektifi.metrics import wilson_interval
+from rag_dedektifi.plain_report import (
+    nothing_found,
+    plain_report,
+    questions_needed,
+    user_findings,
+)
 
 # Projenin kendi modülü `arama` adını taşıyor: dedektif/arama.py onu gölgelememeli.
 MODULE = """
@@ -90,7 +97,9 @@ def test_check_then_inspect(project, capsys):
     assert "ş→s, ı→i, ğ→g: ortalama 24 kaybın 24 tanesi geri geldi, 0 soru bozuldu." in report
     assert "- kucuk_harfe_cevir: Türkçe harfler hiç" in report  # işe yaramayan da yazılır
     assert "### İki kelime bitişik" in report  # "Iki" değil
-    assert "Bütün harfler küçük yazılır (0 / 24 kayıp)" in report
+    # Sorular zaten küçük harfli ve noktasız: bu bozulmalar onları değiştirmez.
+    absent = report.split("değiştirmediği için sınanmadı: ")[1].split("\n")[0]
+    assert absent.endswith("noktalama işaretleri yazılmaz; bütün harfler küçük yazılır.")
     # Yalnızca kullanıcının klasörüne yazılır.
     names = {p.name for p in (project / "dedektif").iterdir()} - {"__pycache__"}
     assert names == {"arama.py", "sorular.csv", "rapor.md", "rapor.json"}
@@ -243,3 +252,52 @@ def ara(soru, limit):
     out = capsys.readouterr().out
     assert "18 parça, 24 soru" in out
     assert "24 / 24" in out
+
+
+SOLID = """
+from arama import PARCALAR
+YERI = {f"konu{p.kimlik}": p.kimlik for p in PARCALAR}
+
+def parcalar():
+    return {p.kimlik: p.metin for p in PARCALAR}
+
+def ara(soru, limit):
+    import re
+    return [int(re.search(r"[0-9]+", soru)[0])]  # yalnızca sayıya bakar: yazım bozulsa da bulur
+"""
+
+
+def test_solid_project_is_not_called_free_of_weaknesses(project, capsys):
+    """24 soruda hiç kayıp yok; rapor yine de neyin gözden kaçabileceğini söylemeli."""
+    rows = "".join(f"şu konu {n} nedir?,{n}\n" for n in range(24))
+    fill(project, "soru,dogru\n" + rows, SOLID)
+    assert run("inspect", project) == 0
+    out = capsys.readouterr().out
+    report = (project / "dedektif" / "rapor.md").read_text("utf-8")
+    for text in (out, report):
+        assert "Bu 24 soruyla, en az %10 kaybettiren bir açık bulunamadı." in text
+        assert "açık yok demek değildir" in text and "%14 olabilir" in text
+        assert "en az 35 soru gerekir" in text
+    # "konu" ve "nedir" okunduğu gibi yazılır: bu bozulma hiçbir soruyu değiştirmez.
+    assert "sınanmadı: kelime okunduğu gibi yazılır" in report
+    assert "Bütün harfler BÜYÜK yazılır | 24 / 24 | 0 / 24 | %14 |" in report
+
+
+def test_suspected_loss_is_reported_as_unconfirmed(make_lab):
+    lab = make_lab()
+    lab.run(["ascii"])
+    assert "bir açık doğrulanmadı." in nothing_found(lab)
+
+
+def test_upper_limit_rarely_understates_the_real_loss():
+    """Tam olasılıkla: gerçek kayıp, yazdığımız üst sınırı en çok %5 olasılıkla aşar."""
+    for total in (20, 27, 35, 60, 150):
+        highest = [wilson_interval(lost, total)[1] for lost in range(total + 1)]
+        for real in (n / 100 for n in range(2, 60)):
+            chance = sum(
+                math.comb(total, lost) * real**lost * (1 - real) ** (total - lost)
+                for lost in range(total + 1)
+                if highest[lost] < real
+            )
+            assert chance < 0.05
+    assert questions_needed() == 35

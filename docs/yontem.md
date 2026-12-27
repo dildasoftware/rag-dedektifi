@@ -103,6 +103,9 @@ yazımdaki isabetin büyük kısmı bu yüzden şansla da gelebilir; projeler ar
 - **Düzeltmeler en büyük üç açıkta ayrıca sınanır.** Bütçe hepsine yetmeyebiliyor.
 - **Bütün sorular keşifte kullanılır;** ayrı bir `test` bölümü yoktur. SINIRDA etiketi ve yeni
   seed'ler bir ölçüde korur, bağımsız soruyla sınamanın yerini tutmaz.
+- **Açık çıkmayınca** rapor "açık yok" demez. Her yazım için, ölçümle bağdaşan en büyük kaybı yazar:
+  %95 Wilson aralığının üst ucu. 20-300 soru için tam olasılıkla hesaplandı; gerçek kayıp bu sınırı en
+  çok %3,4 olasılıkla aşıyor. Hiçbir soruyu değiştirmeyen yazım "sınanmadı" sayılır.
 - **Arama sınırı:** `--max-searches` arama gönderilmeden önce denetlenir ve aşılmaz. Kalan aramaların
   en az üçte biri doğrulamaya ayrılır; sınır dolunca sınanamayan bulgular raporda adıyla yazılır.
 - **Sayfa ya da belge düzeyinde etiketler:** `parcalar()` aynı kimliği birden çok kez verebilir;
