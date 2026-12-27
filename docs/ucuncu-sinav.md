@@ -253,7 +253,7 @@ için bunun sonuca etkisi yok.
   8, 9 ve 10. sorular henüz yanıtlanmadı.
   Hatalı dediği yok.
 
-### No 95 (27 Aralık 2026, sürüyor)
+### No 95 (27-28 Aralık 2026)
 
 - **Ölçülecek arama:** BM25 (Türkçe kök bulma, başlık ve cümle sınırına göre 256 parçacıklık bölme), 2.790 Vikipedi
   makalesinde. Projenin önerdiği düzen buna bir vektör araması ile yeniden sıralayıcı ekliyor. README'ye göre ikisi de
@@ -263,8 +263,17 @@ için bunun sonuca etkisi yok.
 - Kurulum GitHub'da çalıştı: indirilen her dosyanın özeti projenin kaydıyla aynı. 33.341 parça çıktı; projenin
   raporundaki sayı da bu. 24.041 tanesi 20 kelime ve üstünde.
 - Kök bulma 181.503 kelimede 4 dakika sürdüğü için sonuçları bir kez hesaplanıp saklanıyor; kök bulucu aynı.
-- **Bekliyor:** sorular, belgeler okunmadan yazılamaz; belgeler çalışma ortamına kapalı bir sitede. GitHub'ın makinesi
-  üzerinden dolaştırılmadı, çünkü bu, ortamın ağ sınırını aşmak olurdu. Dilara'nın izin vermesi gerekiyor.
+- **Belgeler:** Hugging Face çalışma ortamına kapalı ve GitHub'ın makinesi üzerinden dolaştırılmadı. Dilara 28 Aralık'ta
+  dosyaları kendi bilgisayarına indirdi. 2.791 dosyanın hepsinin özeti projenin kaydıyla, çıkan 33.341 parça da
+  GitHub'dakiyle birebir aynı.
+- Gruplar: iki yüzlük grup, aramadan önce ayrı ayrı donduruldu ve GitHub'a gönderildi. İkisi birlikte sayıldı, çünkü
+  100 bulunan soruya tek grupla ulaşmak ancak hepsi bulunursa mümkündü. 200 soruda 116 bulundu (terim 80/99,
+  günlük 36/101).
+- 300 parça okundu, 100'ü atlandı: 9'u büyük ölçüde tekrar ettiği için; 91'i kaynakça, film ya da kişi listesi, yarım
+  cümle ya da uygun olmayan konu olduğu için.
+- Dondurmadan önce 200 soru kanıtıyla tek tek karşılaştırıldı; kanıtı soruyu cevaplamayan ya da ifadesi yanlış veya
+  belirsiz kalan on soru düzeltildi.
+- **İnsan denetimi bekliyor:** 10 soru çekildi, henüz yanıtlanmadı.
 
 ### Yedekler: 15 projeye kadar (27 Aralık 2026)
 
@@ -324,7 +333,7 @@ olduğu için ona sonra dönülecek. Yedeklerin hepsi önceden seçildiğinden h
   sorularda ölçmüyordu. Araç onu önerseydi karar adımı hata verirdi. Artık aracın önerebildiği her düzeltme ölçülüyor.
 - Prova, aracın kendi kurgusal projesiyle GitHub'da baştan sona çalıştı. Dondurulan commit verilmeden başlatılınca
   ölçüm yapmadan durduğu da denendi.
-- **Sınav henüz çalıştırılmadı.** Önce sekizinci projenin (no 95) soruları ve no 79, 95 ve 113'ün insan denetimleri
+- **Sınav henüz çalıştırılmadı.** Sekiz projenin de soruları hazır. Önce no 95'in ve no 113'ün insan denetimi
   bitmeli.
 
 ## Kime ne iş düşüyor?
