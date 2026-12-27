@@ -70,8 +70,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 ## Sıradaki görev: 0.1.0 sürümünü yayımlamak
 
-Paket hazır; PyPI'da yayımlamak herkese açık ve geri alınması zor olduğu için Dilara'nın onayını ve
-kendi PyPI hesabını bekler.
+Paket ve yayın akışı hazır ([yayin.md](yayin.md)). PyPI'da yayımlamak herkese açık ve geri alınması
+zor olduğu için Dilara'nın onayını ve kendi PyPI hesabını bekler.
 
 Kabul ölçütleri:
 

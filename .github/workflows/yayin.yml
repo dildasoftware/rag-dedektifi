@@ -1,0 +1,80 @@
+# Paketi yayımlar. Yalnızca Dilara'nın onayıyla ve elle başlatılır; kendiliğinden çalışmaz.
+# Parola ya da anahtar yok: PyPI bu iş akışını "Trusted Publisher" olarak tanır (docs/yayin.md).
+name: Yayın
+on:
+  workflow_dispatch:
+    inputs:
+      hedef:
+        description: prova hiçbir şey yayımlamaz; sonra testpypi, orada sorun yoksa pypi
+        type: choice
+        options: [prova, testpypi, pypi]
+        default: prova
+      surum:
+        description: Yayımlanacak sürüm (pyproject.toml ile aynı olmalı)
+        required: true
+permissions: {}
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      HEDEF: ${{ inputs.hedef }}
+      SURUM: ${{ inputs.surum }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run pytest
+      - run: uv build --out-dir paket && rm -f paket/.gitignore
+      - run: uvx twine check --strict paket/*
+      - run: uv run python betikler/paket_denetle.py paket "$SURUM" $([ "$HEDEF" = pypi ] && echo --yayin)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paket
+          path: paket/
+
+  # Yayımlama izni yalnızca bu işte; projenin kodu burada çalışmaz.
+  yayimla:
+    needs: paket
+    if: inputs.hedef != 'prova'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.hedef }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: paket
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ inputs.hedef == 'pypi' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
+
+  # Yayımlanan paketi, kullanıcının kuracağı yerden kurup baştan sona dener.
+  dene:
+    needs: yayimla
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    env:
+      DIZIN: ${{ inputs.hedef == 'pypi' && 'https://pypi.org/simple/' || 'https://test.pypi.org/simple/' }}
+      SURUM: ${{ inputs.surum }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - shell: bash
+        run: |
+          # Yeni sürümün dizinde görünmesi birkaç dakika sürebilir.
+          for deneme in 1 2 3 4 5 6 7 8 9 10; do
+            uv tool install --refresh --default-index "$DIZIN" "rag-dedektifi==$SURUM" && break
+            sleep 30
+          done
+          echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
+      - run: uv run --no-project betikler/kurulum_dene.py

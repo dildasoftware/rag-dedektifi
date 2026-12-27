@@ -242,4 +242,4 @@ Durum ve kararlar: [docs/durum.md](https://github.com/dildasoftware/rag-dedektif
 
 ## Lisans
 
-Kod ve sorular [MIT](LICENSE). Kaynak belgeler bu lisansın kapsamında değildir.
+Kod ve sorular [MIT](https://github.com/dildasoftware/rag-dedektifi/blob/main/LICENSE). Kaynak belgeler bu lisansın kapsamında değildir.
