@@ -233,7 +233,8 @@ için bunun sonuca etkisi yok.
   edici bilgi taşımadığı için.
 - Yazılan her soru, donmadan önce kanıtının çevresindeki metinle karşılaştırıldı; altı soruda kanıt soruyu tam
   karşılamıyordu, donmadan önce düzeltildi.
-- Dilara'nın rastgele 10 soruya bakması **bekliyor**.
+- **İnsan denetimi sürüyor:** Dilara 10 sorunun 6'sını uygun buldu, 4'ünde (6, 7, 8 ve 9. soru) emin olamadı. Hatalı dediği
+  yok. "Emin değilim" uygun sayılmadı.
 
 ### No 113 (27 Aralık 2026)
 
@@ -247,7 +248,8 @@ için bunun sonuca etkisi yok.
   için; 121'i yarım cümle, tanım listesi, geçici hüküm ya da tek başına anlaşılmayan hesap ayrıntısı olduğu için.
 - **Kodun yakaladığı hata:** önce boş geçilen üç parçaya sonradan soru yazılınca dondurulmuş soruların sırası kaydı.
   `soru_grubu.py` dosyayı yazmadı. Üç yeni soru, hiç aranmadan taslaktan çıkarıldı; dondurulmuş 200 soru aynı kaldı.
-- Dilara'nın rastgele 10 soruya bakması **bekliyor**.
+- **İnsan denetimi sürüyor:** Dilara 6 soruyu uygun buldu, 1. soruda emin olamadı; 8, 9 ve 10. sorular henüz yanıtlanmadı.
+  Hatalı dediği yok.
 
 ### No 95 (27 Aralık 2026, sürüyor)
 
