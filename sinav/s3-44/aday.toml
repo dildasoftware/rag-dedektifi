@@ -8,5 +8,6 @@ ollama = "bge-m3"
 paketler = ["chromadb==1.5.9", "pypdf==7.0.0", "requests==2.34.2"]
 hazirla = [
     ["-c", "import sys; sys.path.insert(0, 'src'); from mevzuat_rag.ingest.__main__ import main; main(['all'])"],
+    ["{aday}/metin_denetimi.py"],
     ["-c", "import sys; sys.path.insert(0, 'src'); from mevzuat_rag.indexing.build import main; main([])"],
 ]
