@@ -264,6 +264,36 @@ için bunun sonuca etkisi yok.
 - **Bekliyor:** sorular, belgeler okunmadan yazılamaz; belgeler çalışma ortamına kapalı bir sitede. GitHub'ın makinesi
   üzerinden dolaştırılmadı, çünkü bu, ortamın ağ sınırını aşmak olurdu. Dilara'nın izin vermesi gerekiyor.
 
+### Yedekler: 15 projeye kadar (28 Aralık 2026)
+
+İlk bakış 8 projeyle yapılacak ve geçme olasılığı %35-60. Geçmezse 15'e devam edilecek. Kalan yedi proje **sınav
+çalışmadan, hiçbir projede bozuk yazım denenmeden** belirlendi; böylece "sonuca göre proje seçildi" kuşkusu kalmıyor.
+Kura sırası 114'ten sürdü, yedinci uygun projede (215) durdu. Kodlar okundu, çalıştırılmadı; arama yapılmadı.
+
+| Sonuç (114-215 arası 102 depo) | Depo |
+|---|---:|
+| Lisans dosyası yok | 57 |
+| **Uygun:** 116, 121, 146, 208, 212, 214, 215 | **7** |
+| 200 parçadan az | 8 |
+| Belge, kullanıcının yükleyeceği dosya | 6 |
+| Belge araması yok | 6 |
+| Belgesi yok ya da depoda değil | 6 |
+| Daha önce ölçülmüş | 4 |
+| Ücretli API istiyor | 2 |
+| Araması yalnızca veritabanı sunucusunda çalışıyor | 2 |
+| Öteki: boş, lisansı izin vermiyor, belgeleri hesap ya da özel izin istiyor | 4 |
+
+Depo adları ve nedenleri bizde; dosyanın `sha256` özeti: `8d3f8367eb2d73b320e6517085402935271611ef7b9ea5ad84f9f0c7b8c30255`.
+
+- **Üçü koşullu:** 116 ile 212'nin belgeleri Hugging Face'ten, 146'nınkiler bir üniversitenin sitesinden iniyor. İnmezse
+  proje çıkar, kura 216'dan sürer.
+- **212, no 95 ile aynı Vikipedi makalelerini de kullanıyor;** araması ve parçaları farklı. İki proje tam bağımsız
+  sayılmaz. Kurallar bunu yasaklamadığı için çıkarılmadı, sonuç yazılırken belirtilecek.
+- **214'ün önerdiği eğitilmiş modeller gizli depoda** ve ekran kartıyla kullanılıyor; ölçülecek arama, projenin açık
+  modelle çalışan temel sürümü olur.
+- **215'in 20 kelimeyi geçen yalnızca 203 parçası var.** 60 bulunan soruya ulaşamazsa kural gereği çıkar.
+- Alan yine mevzuat ağırlıklı: yedinin dördü kanun, biri üniversite yönetmeliği.
+
 ### Sınavın kodu ve dondurulan araç (27 Aralık 2026)
 
 - **Araç donduruldu:** `af885a18ca4e5b587ea33b3fcc60a6a103b88208`. Sınav bitene kadar `src/`, `pyproject.toml` ve

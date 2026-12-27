@@ -112,6 +112,7 @@ no 79 ile no 113'ünki yarıda (altışar soru uygun, hatalı yok). Bozuk yazım
 Kalan tek proje no 95: araması kuruldu ve kaydedildi (33.341 parça), ama soru yazmak için gereken belgeleri Hugging Face'te ve çalışma ortamından erişilemiyor. Koşullara uyduğu için yerine yedek
 alınmadı; erişim bizim ortamımızın sorunu, projenin değil.
 
+İlk bakış geçmezse gerekecek yedi yedek proje de sınavdan önce, kura sırasıyla belirlendi.
 Araç `af885a1` sürümünde donduruldu: sınav bitene kadar `src/` değişmez. Ölçüm ve karar kodu hazır, provası GitHub'da
 geçti.
 
