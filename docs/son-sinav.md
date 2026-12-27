@@ -128,6 +128,36 @@ Dilara 27 Aralık 2026'da, koşudan önce onayladı. Sınavın çalıştığı a
 olabileceğini, aracın orada susmasının doğru davranış olacağını hesaba katmadık. Kural sonuçtan
 sonra değiştirilmedi; ders bir sonraki sınavın tasarımına kalır.
 
+## 3. bölüm: ölçmek, tahmin etmekten iyi mi? (TASLAK, koşulmadı)
+
+2. bölümün ölçüsü, araç bir projede hiçbir şey bildirmeyince o projeyi saymıyordu. Yeni soru her
+projede sorulabiliyor: **aracı çalıştırmak, projeyi hiç ölçmeden "tipik bir proje şöyledir" demekten
+daha iyi bir tahmin veriyor mu?** Vermiyorsa kimsenin aracı çalıştırmasına gerek yoktur.
+
+- **Ölçü:** her bozulma için genel tahminin karesel hatası eksi aracın ölçümünün karesel hatası;
+  gerçek değer, araçtan saklanan `test` sorularındaki kayıp. Proje puanı 11 bozulmanın ortalaması.
+  Sağlam bir projede "kayıp yok" demek de puan getirir.
+- **Rakip:** aynı türdeki (kelime ya da modelli) önceki projelerin ortanca kaybı. Ortalama daha zayıf
+  bir rakip olurdu: çok kırılgan tek bir proje onu şişiriyor.
+- **Karar:** projeler üzerinde kesin Wilcoxon, iki yönlü, sınır 0,05.
+
+Geçme oranı, gerçek kayıpları önceki 15 sisteminkine benzeyen uydurma projelerle hesaplandı:
+
+| Yeni proje sayısı | 8 | 12 | 16 | 20 | 24 |
+|---|---:|---:|---:|---:|---:|
+| Araç bugünkü gibi ölçüyorsa | %28 | %47 | %62 | %75 | %80 |
+| Araç o projeyi değil başka birini ölçmüş olsaydı | %0 | %0,2 | %0 | %0 | %0 |
+
+- **Şimdi koşulmuyor.** 8-12 projeyle sınav, araç iyi olsa bile çoğu zaman "kanıtlanmadı" derdi.
+  %80 için 24 yeni proje gerekiyor.
+- **Neden zor?** Araç az soruyla ölçtüğü için kendi ölçümü de gürültülü; tipik projelerde ortanca
+  tahmin zaten iyi. Araç asıl farkı alışılmadık projelerde yaratıyor.
+- **Sınır:** benzetim, yeni projelerin eskilere benzediğini ve bozulmaların birbirinden bağımsız
+  olduğunu varsayar. Yeni projelerin seçimi bu ölçü değişmeden yapılmalı.
+
+Yeniden hesaplamak için: `uv run python betikler/tahmin_sinavi.py benzetim`. Kayıplar
+[genel_kayiplar.json](../sinav/genel_kayiplar.json) içinde, proje adı olmadan.
+
 ## Ortak kurallar
 
 1. Araç dondurulur: sınavın çalıştığı commit bu dosyaya yazılır, sonrasında eşik, yöntem ya da

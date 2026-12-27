@@ -9,6 +9,8 @@ from rag_dedektifi.local import copy_example
 from rag_dedektifi.variations import COMPONENTS
 
 SCRIPT = Path(__file__).parents[1] / "betikler" / "yeni_sinav.py"
+if not SCRIPT.exists():
+    pytest.skip("betikler/ yalnızca depoda var", allow_module_level=True)
 _spec = importlib.util.spec_from_file_location("yeni_sinav", SCRIPT)
 exam = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(exam)

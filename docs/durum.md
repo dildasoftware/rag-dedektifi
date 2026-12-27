@@ -45,6 +45,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Yeni proje sınavı `inspect` komutunu sınar | Kullanıcı bu yolu izliyor; yarış düzeni 1. bölümde sınandı | – |
 | Sınavda sekiz proje | Altı projede tek bir ters sonuç sınavı düşürürdü (p = 0,062) | – |
 | `inspect` ayrıca `rapor.json` yazar | Sınav ve başka programlar sonucu metinden ayıklamasın | – |
+| Üçüncü sınav tasarlandı ama koşulmadı | Ölçü artık doğru susmayı da sayıyor; ama %80 geçme olasılığı 24 yeni proje istiyor | 24 uygun yeni proje |
+| Rakip, ortalama değil ortanca tahmin | Ortalamaya karşı 12 proje yeter görünüyordu; güçlü rakiple 24 gerekti | – |
 | Rapor "açık yok" demez, gözden kaçabilecek kaybı yazar | Yeni projelerin yarısında bulgu çıkmadı; 20 soruda hiç kayıp olmaması %17'lik bir kaybı bile dışlamaz | – |
 | Soruları değiştirmeyen yazım "sınanmadı" sayılır | Eski rapor böyle bir yazım için de "0 kayıp" diyordu | – |
 | Kurulum denetimi testlerden ayrı | GitHub'da boş Mac makinesi çıkmayınca testler de kırmızı görünüyordu | – |
@@ -82,5 +84,16 @@ Kabul ölçütleri:
 4. Kurulum altı ortamda geçer; README'deki komutlar yayımlanan paketle aynen çalışır.
 5. Sürüm notu, hiç görülmemiş projelerde başarının kanıtlanmadığını açıkça söyler.
 
-Sonraki sınav için ders: ölçü, aracın doğru yerde susmasını da saymalı. Kuralı yeni projeler
-seçilmeden yazılmalı; bilinen sekiz yeni proje artık "görülmemiş" değil.
+## Ondan bağımsız yürüyen görev: ölçümü önceki deneyimle birleştirmek
+
+Benzetim, aracın ham ölçümünün az soruda gürültülü olduğunu gösterdi. İstatistikteki olağan çözüm,
+ölçümü önceki projelerden gelen tahmine doğru, soru sayısına göre çekmektir. İlk denemede (aynı
+projelerle, bu yüzden kanıt değil) birleşik tahmin ham ölçümden daha isabetliydi.
+
+Kabul ölçütleri:
+
+1. Çekme miktarı tek bir kuralla ve önceden seçilir; sonuçlara bakıp elle ayarlanmaz.
+2. Bir proje dışarıda bırakılarak sınanır: birleşik tahmin hem ham ölçümden hem ortancadan iyi olmalı.
+3. Alışılmadık, çok kırılgan projede gerçek açık gizlenmez; bu ayrı bir testle denetlenir.
+4. Ham sayılar raporda kalır; DOĞRULANDI ve SINIRDA kuralları değişmez.
+5. Kazanç küçükse eklenmez ve nedeni yazılır.

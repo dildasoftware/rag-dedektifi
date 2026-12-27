@@ -8,7 +8,6 @@ projelerin farkları işaretli sıra testiyle (Wilcoxon) sınanır.
 import json
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
-from itertools import product
 from pathlib import Path
 from statistics import mean
 
@@ -47,11 +46,16 @@ def signed_rank_p(differences: Sequence[float]) -> float:
     ranks = [mean(i for i, other in enumerate(sizes, 1) if other == size) for size in sizes]
     positive = sum(rank for rank, d in zip(ranks, values, strict=True) if d > 0)
     extreme = min(positive, sum(ranks) - positive)
-    totals = [
-        sum(rank for rank, up in zip(ranks, signs, strict=True) if up)
-        for signs in product((False, True), repeat=len(ranks))
-    ]
-    return min(1.0, 2 * sum(total <= extreme for total in totals) / len(totals))
+    # Her sıra toplamını kaç işaret dizilişinin verdiği adım adım sayılır; 2^n dizilişi tek tek
+    # denemek 20 projede dakikalar sürerdi. Ortalama sıralar .5 olabildiği için iki katı alınır.
+    counts = {0: 1}
+    for rank in ranks:
+        step, wider = round(2 * rank), dict(counts)
+        for total, ways in counts.items():
+            wider[total + step] = wider.get(total + step, 0) + ways
+        counts = wider
+    tail = sum(ways for total, ways in counts.items() if total <= round(2 * extreme))
+    return min(1.0, 2 * tail / 2 ** len(ranks))
 
 
 def compare(scores: Scores, first: str, second: str, budget: int) -> dict[str, float]:
