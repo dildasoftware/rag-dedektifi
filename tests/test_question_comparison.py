@@ -53,9 +53,11 @@ def test_hidden_weakness_fails_and_visible_weakness_passes(script):
     assert weak == ["buyuk_harf"]  # 4 / 40 yalnızca SINIRDA
     assert script.gizlenen(weak, table(script, 35)) == ["buyuk_harf"]
     assert script.gizlenen(weak, table(script, 35, buyuk_harf=4)) == []
-    assert script.karar(weak, weak).startswith("GEÇMEDİ")
-    assert script.karar(weak, []).startswith("GEÇTİ")
-    assert script.karar([], []).startswith("SINANAMADI")
+    assert script.karar(weak, weak, 35).startswith("GEÇMEDİ")
+    assert script.karar(weak, [], 35).startswith("GEÇTİ")
+    assert script.karar([], [], 35).startswith("SINANAMADI")
+    # 34 soruda kural hiçbir açığı yakalayamaz; boş yere "geçti" denmez.
+    assert script.karar(weak, [], 34).startswith("SINANAMADI")
 
 
 def test_permutation_separates_same_and_different_sources(script):

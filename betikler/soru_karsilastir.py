@@ -88,7 +88,9 @@ def gizlenen(aciklar, bizim):
     return [ad for ad in aciklar if wilson_interval(oran[ad] * n, n)[1] < MIN_LOSS]
 
 
-def karar(aciklar, saklanan):
+def karar(aciklar, saklanan, soru):
+    if wilson_interval(0, soru)[1] >= MIN_LOSS:  # hiç kayıp olmasa bile "gizleniyor" denemezdi
+        return f"SINANAMADI: bulunan {soru} soru, gizlenen açığı yakalamaya yetmez"
     if not aciklar:
         return "SINANAMADI: projenin kendi sorularında net açık yok"
     if saklanan:
@@ -114,7 +116,7 @@ def main(proje, sorular, denetim):
     print(f"{'bozulma':22}projenin ({len(kendi)})  bizim ({len(bizim)})")
     for ad in sorted(COMPONENTS, key=lambda ad: -a[ad]):
         print(f"{ad:22}{a[ad]:12.1%}{b[ad]:12.1%}{'  net açık' if ad in aciklar else ''}")
-    print(f"\nAna ölçü   {karar(aciklar, gizlenen(aciklar, bizim))}")
+    print(f"\nAna ölçü   {karar(aciklar, gizlenen(aciklar, bizim), len(bizim))}")
     p = karistirma_p(kendi, bizim)
     sonuc = "soru kaynağı kaybı değiştiriyor" if p < SINIR else "fark gösterilemedi"
     print(f"İkinci ölçü  ortalama fark {100 * fark(kendi, bizim):.1f} puan, p = {p:.4f}: {sonuc}")

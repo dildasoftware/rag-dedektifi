@@ -130,3 +130,19 @@ sorularının gösterdiği açıkları da gösteriyor mu? Kod: `betikler/soru_ka
 
 **Sınır:** projenin kendi sorularının sonucu 2. bölümde görülmüştü; bizim sorularımızın bozuk hali hiç
 denenmedi. Tek proje olduğu için sonuç bütün projelere genellenmez.
+
+### İnsan denetimi ve denemeden önceki son düzeltme
+
+Dilara 10 sorudan 2'sine "olmaz" dedi (5 ve 6). Nedenleri sorulunca biri değişti:
+
+- **5. soru olur sayıldı.** "Olmaz" ile sorunun cevabını vermişti; soruyu iyi ve anlaşılır buluyor. Karar,
+  bozuk yazım denenmeden önce düzeltildi; ilk hali git geçmişinde duruyor.
+- **6. soru olmaz:** konusu uygun değil (alkol). Parça yalnızca bu konuda olduğu için soru çıkarıldı.
+
+Geriye 80 soru kaldı, 35'i düzgün yazımda bulunuyor. Bu, ana ölçünün çalışabildiği en küçük sayıdır: 34
+soruda hiç kayıp olmasa bile üst sınır %10'u aşar ve kural her zaman "geçti" derdi. Daha az soruda
+betik artık "sınanamadı" yazar.
+
+**Sınav için iki yeni yazım kuralı:** alkol gibi uygun olmayan konular atlanır. Geçici maddeler de
+atlanır: bu denemede 80 sorunun 16'sı bugün geçerli olmayabilecek geçiş hükümlerine dayanıyor. Arama
+ölçümünü bozmaz (doğru parça yine bellidir), ama gerçek bir kullanıcının sorusuna benzemez.
