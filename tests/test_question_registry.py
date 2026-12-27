@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import subprocess
 from pathlib import Path
 
@@ -33,3 +34,10 @@ def test_only_a_pushed_digest_unlocks_the_unchanged_file(tmp_path):
     assert registry.kaydet("proje", questions, tmp_path) == second != first
     text = (tmp_path / registry.KAYIT).read_text(encoding="utf-8")
     assert text.count(first) == text.count(second) == 1
+
+
+@pytest.mark.parametrize("path", sorted(registry.DEPO.glob("sinav/s3-*/sorular.csv")), ids=str)
+def test_published_exam_questions_match_their_digest_and_carry_no_quotes(path):
+    recorded = json.loads((registry.DEPO / registry.KAYIT).read_text(encoding="utf-8"))
+    assert registry.ozet(path) == recorded[path.parent.name][-1]
+    assert path.read_text(encoding="utf-8").splitlines()[0] == "soru,dogru"

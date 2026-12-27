@@ -77,6 +77,10 @@ olan. Seçim, soru yazılmadan önce her proje için kaydedilir.
    kalan proje çıkar, yerine kuradaki sıradaki gelir.
 3. **Kayıt, dosyanın özetiyle:** sorular başkalarının belgelerinden alıntı içerdiği için yayımlanmaz.
    Dosyanın `sha256` özeti depoya yazılır; ölçüm özeti tutmayan dosyada çalışmaz.
+   *Uygulama notu (27 Aralık 2026, Dilara'nın onayıyla, ilk aramadan önce):* belge alıntısı yalnızca
+   taslaktaki `kanit` ve `metin` sütunlarında var. Onlar yine yayımlanmaz; `soru,dogru` dosyası depoya
+   konur. Neden: bazı projelerin arama modeli yalnızca GitHub'ın makinelerinde iniyor. Kazanç: soruları
+   herkes denetleyebilir.
 4. **Dilara her projeden rastgele 10 soruya bakar.** Birden fazlası hatalıysa o projenin soruları yenilenir.
 5. **Projenin kendi soruları varsa ayrı bir tabloda** verilir. Karara karışmaz: hazırlıkta iki kaynağın
    kayıpları belirgin biçimde farklı çıktı.

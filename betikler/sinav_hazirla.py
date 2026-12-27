@@ -48,8 +48,11 @@ def hazirla(ad: str) -> Path:
     klasor = proje / "dedektif"
     klasor.mkdir(exist_ok=True)
     shutil.copy(aday / "arama.py", klasor)
-    yazici = KOK / "sinav" / "soru_yaz.py"
-    calistir(python, yazici, aday / "sorular.py", klasor / "sorular.csv", yer=proje)
+    if (aday / "sorular.csv").exists():  # 3. sınav: soruları biz yazdık
+        shutil.copy(aday / "sorular.csv", klasor)
+    else:
+        yazici = KOK / "sinav" / "soru_yaz.py"
+        calistir(python, yazici, aday / "sorular.py", klasor / "sorular.csv", yer=proje)
     if fark := degisen(proje):
         raise SystemExit(f"{ad}: projenin dosyaları değişmiş:\n{fark}")
     return proje

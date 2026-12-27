@@ -1,9 +1,9 @@
-"""Yayımlanamayan soru dosyalarının özetini kaydeder. Kurallar: docs/ucuncu-sinav.md
+"""Soru dosyalarının özetini kaydeder. Kurallar: docs/ucuncu-sinav.md
 
     uv run python betikler/soru_kayit.py <proje adı> <sorular.csv>
 
-Sorular başkalarının belgelerinden alıntı içerdiği için depoya konmaz; yalnızca dosyanın sha256
-özeti yazılır. Ölçüm betikleri, özeti GitHub'daki kayıtta bulunmayan dosyada arama yapmaz.
+Dosyanın sha256 özeti depoya yazılır. Ölçüm betikleri, özeti GitHub'daki kayıtta bulunmayan ya da
+git'te kayıtlı olmayan dosyada arama yapmaz. Belge alıntısı içeren taslaklar depoya konmaz.
 """
 
 import hashlib

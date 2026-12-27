@@ -32,3 +32,5 @@ jobs:
         with:
           modeller: ${{ steps.model.outputs.ad }}
       - run: uv run python betikler/sinav_hazirla.py "$ADAY"
+      - if: hashFiles(format('sinav/{0}/sorular.csv', matrix.aday)) != ''
+        run: uv run python betikler/soru_olc.py "dis/sinav-$ADAY" "sinav/$ADAY/sorular.csv"
