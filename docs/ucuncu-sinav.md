@@ -235,6 +235,20 @@ için bunun sonuca etkisi yok.
   karşılamıyordu, donmadan önce düzeltildi.
 - Dilara'nın rastgele 10 soruya bakması **bekliyor**.
 
+### No 113 (27 Aralık 2026)
+
+- **Ölçülecek arama:** projenin kendi eğittiği anlamsal model, kosinüs benzerliği; 15 bankacılık ve veri koruma
+  mevzuatından 1.145 parçada. Projenin tek araması bu; soru yazılmadan önce kaydedildi. Projenin kodu içe aktarılınca
+  model indirip belge işlediği için bölme ve arama işlevleri aynen aktarıldı, ayarlar değişmedi. Parçaların bizim
+  makinede ve GitHub'da birebir aynı çıktığı özetle doğrulandı.
+- Gruplar: 100 soruda 40, 200'de 71, 300'de 105 bulundu (terim 71/148, günlük 34/152). Her grup aramadan önce
+  donduruldu.
+- 491 parça okundu, 191'i atlandı: 70'i başka mevzuatta ya da aynı metnin başka yerinde büyük ölçüde tekrar ettiği
+  için; 121'i yarım cümle, tanım listesi, geçici hüküm ya da tek başına anlaşılmayan hesap ayrıntısı olduğu için.
+- **Kodun yakaladığı hata:** önce boş geçilen üç parçaya sonradan soru yazılınca dondurulmuş soruların sırası kaydı.
+  `soru_grubu.py` dosyayı yazmadı. Üç yeni soru, hiç aranmadan taslaktan çıkarıldı; dondurulmuş 200 soru aynı kaldı.
+- Dilara'nın rastgele 10 soruya bakması **bekliyor**.
+
 ## Kime ne iş düşüyor?
 
 Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,

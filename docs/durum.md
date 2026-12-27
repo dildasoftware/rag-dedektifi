@@ -106,10 +106,11 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 Dilara yolu 27 Aralık 2026'da onayladı. Hazırlık bitti: iki üsluplu sorular insan
 denetimini ve bozuk yazım denemesinin ana ölçüsünü geçti ([soru-yazma.md](soru-yazma.md)). 3. sınavın
 kuralları onaylandı, kura çekildi ve ilk sekiz uygun proje bulundu: [ucuncu-sinav.md](ucuncu-sinav.md).
-**Sekiz projenin altısının soruları yazıldı:** no 28 (200 soruda 104 bulundu), no 45 (200'de 119), no 44 (200'de 156),
-no 67 (330'da 107), no 78 (200'de 141) ve no 79 (300'de 132). İlk beşinin insan denetimi 10/10; no 79'unki bekliyor.
-Bozuk yazım hiçbirinde denenmedi; o yüzden araç hakkında henüz yeni bir sonuç yok. Sıradaki: no 113. No 95'in belgeleri
-Hugging Face'te; çalışma ortamından erişilemediği için sona bırakıldı.
+**Sekiz projenin yedisinin soruları yazıldı:** no 28 (200 soruda 104 bulundu), no 45 (200'de 119), no 44 (200'de 156),
+no 67 (330'da 107), no 78 (200'de 141), no 79 (300'de 132) ve no 113 (300'de 105). İlk beşinin insan denetimi 10/10;
+no 79 ile no 113'ünki bekliyor. Bozuk yazım hiçbirinde denenmedi; o yüzden araç hakkında henüz yeni bir sonuç yok.
+Kalan tek proje no 95: belgeleri Hugging Face'te ve çalışma ortamından erişilemiyor. Koşullara uyduğu için yerine yedek
+alınmadı; erişim bizim ortamımızın sorunu, projenin değil.
 
 Kabul ölçütleri:
 
