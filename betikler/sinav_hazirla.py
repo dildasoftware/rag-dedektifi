@@ -50,6 +50,8 @@ def hazirla(ad: str) -> Path:
     shutil.copy(aday / "arama.py", klasor)
     if (aday / "sorular.csv").exists():  # 3. sınav: soruları biz yazdık
         shutil.copy(aday / "sorular.csv", klasor)
+    elif not (aday / "sorular.py").exists():
+        raise SystemExit(f"{ad}: proje kuruldu, soru dosyası henüz yok.")
     else:
         yazici = KOK / "sinav" / "soru_yaz.py"
         calistir(python, yazici, aday / "sorular.py", klasor / "sorular.csv", yer=proje)

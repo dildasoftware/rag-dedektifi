@@ -1,0 +1,12 @@
+# 3. sınav, kura no 44. Lisans: MIT.
+# Projenin varsayılan araması: Ollama'da bge-m3 + Chroma. İlk soruda yeniden yazma yok, soru olduğu gibi aranıyor.
+# Belgeler (beş kanun) projenin kendi komutuyla resmî mevzuat sitesinden iniyor.
+kaynak = "https://github.com/KeremOzcn/mevzuat-rag"
+commit = "2148b4f2b3695b1320ef310b796ac00ad79297c0"
+tur = "anlamsal"
+ollama = "bge-m3"
+paketler = ["chromadb==1.5.9", "pypdf==7.0.0", "requests==2.34.2"]
+hazirla = [
+    ["-c", "import sys; sys.path.insert(0, 'src'); from mevzuat_rag.ingest.__main__ import main; main(['all'])"],
+    ["-c", "import sys; sys.path.insert(0, 'src'); from mevzuat_rag.indexing.build import main; main([])"],
+]
