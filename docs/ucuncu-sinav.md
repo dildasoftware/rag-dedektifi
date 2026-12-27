@@ -173,9 +173,9 @@ için bunun sonuca etkisi yok.
 - 1. grup: 100 soruda 61 bulundu. 2. grupla 200 soruda 119 (terim 79/96, günlük 40/104).
 - 300 parça okundu, 100'ü atlandı: site menüleri, İngilizce ders tanımları, komşusuyla örtüşen kısa parçalar,
   yürürlük maddeleri, uygunsuz konular ve kurala uygun soru yazılamayanlar.
-- **İnsan denetimi eksik:** seçilen 10 sorunun 4'üne Dilara baktı, 4'ü de uygun. Kalan 6'sının kararını soruları yazan
-  yapay zekâya bıraktı; bu bağımsız denetim sayılmaz. Yazanın görüşü: 5'i uygun, 1'i zayıf (belge bursun süresini
-  yıl olarak söylemiyor). Sınavdan önce tamamlanmalı; tamamlanmazsa sonuçla birlikte yazılır.
+- **İnsan denetimi:** Dilara 10 sorunun 10'unu uygun buldu (4'ü ilk bakışta, kalan 6'sı aynı gün ikinci bakışta). Soruları
+  yazan yapay zekâ birini zayıf buluyor: belge, yatay geçişle gelenin burs süresini yıl olarak söylemiyor, kararı
+  komisyona bırakıyor. Bu görüş ikinci bakışta sorunun yanında yazılıydı.
 
 ### No 44 (27 Aralık 2026)
 
@@ -186,7 +186,7 @@ için bunun sonuca etkisi yok.
   önce donduruldu.
 - 299 parça okundu, 96'sı atlandı: geçici maddeler, yürürlük maddeleri, kadro cetvelleri, yalnızca değişiklik bildiren
   parçalar, uygunsuz konular ve kurala uygun soru yazılamayanlar.
-- İnsan denetimi bekliyor: rastgele 10 soru seçildi.
+- Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu.
 
 ## Kime ne iş düşüyor?
 

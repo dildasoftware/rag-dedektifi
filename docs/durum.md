@@ -105,9 +105,9 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 Dilara yolu 27 Aralık 2026'da onayladı. Hazırlık bitti: iki üsluplu sorular insan
 denetimini ve bozuk yazım denemesinin ana ölçüsünü geçti ([soru-yazma.md](soru-yazma.md)). 3. sınavın
 kuralları onaylandı, kura çekildi ve ilk sekiz uygun proje bulundu: [ucuncu-sinav.md](ucuncu-sinav.md).
-**Sekiz projenin üçünün soruları hazır**, her birinde 200 soru: no 28 (104 bulundu, insan denetimi 10/10), no 45
-(119 bulundu, insan denetimi 4/10, eksik) ve no 44 (156 bulundu, insan denetimi bekliyor). Bozuk yazım hiçbirinde
-denenmedi; o yüzden araç hakkında henüz yeni bir sonuç yok. Sıradaki: no 67.
+**Sekiz projenin üçünün soruları hazır.** Her birinde 200 soru var ve üçünün de insan denetimi 10/10: no 28 (104 bulundu),
+no 45 (119 bulundu), no 44 (156 bulundu). Bozuk yazım hiçbirinde denenmedi; o yüzden araç hakkında henüz yeni bir
+sonuç yok. Sıradaki: no 67.
 
 Kabul ölçütleri:
 
