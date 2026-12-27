@@ -57,7 +57,7 @@ def test_style_depends_only_on_the_passage_and_both_styles_occur():
     assert 70 < styles.count("terim") < 130
 
 
-def test_questions_are_searched_only_after_they_are_committed(tmp_path, monkeypatch):
+def test_questions_are_searched_only_after_they_are_committed(tmp_path, monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "soru_denetle", check)
     spec = importlib.util.spec_from_file_location("soru_olc", SCRIPT.with_name("soru_olc.py"))
     measure = importlib.util.module_from_spec(spec)
@@ -79,3 +79,10 @@ def test_questions_are_searched_only_after_they_are_committed(tmp_path, monkeypa
     assert not measure.kayitli(questions)
     with pytest.raises(SystemExit, match="kaydedilmemiş"):
         measure.main(tmp_path, questions)
+
+    sample = SCRIPT.parents[1] / "src" / "rag_dedektifi" / "ornek"
+    rows = (sample / "dedektif" / "sorular.csv").read_text(encoding="utf-8-sig").splitlines()
+    questions.write_text("\n".join(rows[:4]) + "\n", encoding="utf-8")
+    git("commit", "-am", "örnek sorular")
+    measure.main(sample, questions)
+    assert "/ 3" in capsys.readouterr().out

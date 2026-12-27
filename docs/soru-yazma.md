@@ -79,3 +79,24 @@ Dilara 27 Aralık 2026'da onayladı. Bu bölüm, sorular yazılmadan önce kayde
 bir "gerçekçi" sayı iddia edilmez. Yayınlar da yapay soruların mutlak başarı ölçümünü saptırabildiğini,
 sistemleri birbiriyle karşılaştırmada etkisinin daha küçük olabildiğini yazıyor
 ([Rahmani ve ark. 2025](https://arxiv.org/abs/2506.10301); 51 gerçek, 31 yapay İngilizce soru).
+
+### Sonuç: yöntem iki koşulu da geçti (27 Aralık 2026)
+
+94 parçanın 13'ü atlandı (11 değişiklik tablosu ya da dipnot, 1 yürürlükten kalkmış madde, 1 yarım madde);
+81 soru yazıldı. Denetim ilk yazımda 16 soruyu geri çevirdi (15 fazla kolay, 1 fazla zor); hepsi
+aramadan önce yeniden yazıldı. Sorular kaydedildikten sonra bir kez arandı:
+
+| Üslup | Doğru parça ilk 5'te | %95 güven aralığı |
+|---|---:|---:|
+| `terim` | 24 / 42 (%57) | %42-71 |
+| `gunluk` | 11 / 39 (%28) | %17-44 |
+| Toplam | 35 / 81 (%43) | %33-54 |
+
+- **Koşullar:** fark 29 puan (en az 20), toplam %43 (en az %40). İkinci koşul az farkla geçti; soru sayısı
+  küçük olduğu için gerçek oran %40'ın altında da olabilir.
+- **Betik hatası:** ölçüm ilk çalıştırmada sonuç vermeden durdu (parçalar yüklenmiyordu). Betik
+  düzeltildi, sorular değişmedi; şimdi gerçek arama yapan bir test var.
+- **İlk 98 soru emekliye ayrıldı:** üslup denetimi olmadan yazıldılar. Dilara'nın denetimi yeni 81
+  sorunun rastgele 10'u üzerinden yapılır.
+- **Sınır:** tek belge, tek kelime araması, tek yazan. Modelli aramada oranlar farklı çıkabilir.
+

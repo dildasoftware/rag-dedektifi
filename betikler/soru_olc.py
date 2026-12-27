@@ -37,6 +37,7 @@ def main(proje, sorular):
         satirlar = list(csv.DictReader(dosya))
     sayim = {}
     with open_local(proje) as arama:
+        arama.passages()  # arama sonuçları bu kimliklerle denetlenir
         for satir in satirlar:
             bulunan = {kimlik for kimlik, _ in arama.search(satir["soru"], ILK)}
             for ad in (uslup(satir["dogru"]), "toplam"):

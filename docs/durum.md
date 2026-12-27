@@ -87,8 +87,9 @@ Kabul ölçütleri:
 
 ## Sürüyor: görülmemiş projelerde kanıt
 
-Dilara yolu 27 Aralık 2026'da onayladı. Hazırlık denemesinin soruları yazıldı (98 soru), 10 sorunun
-insan denetimi bekleniyor ([soru-yazma.md](soru-yazma.md)). Sorular beklenenden çok zor çıktı.
+Dilara yolu 27 Aralık 2026'da onayladı. İlk deneme fazla zor sorular üretti; iki
+üsluplu ikinci deneme önceden yazılmış koşulları geçti. 10 sorunun insan denetimi bekleniyor
+([soru-yazma.md](soru-yazma.md)).
 
 On yeni proje. Soru dosyası olmayan projeler de aday olabilir; eksik sorular belgelerden yazılır.
 
@@ -101,7 +102,17 @@ On yeni proje. Soru dosyası olmayan projeler de aday olabilir; eksik sorular be
 | %60 (iki üslup karışımı için varsayım) | 60 / 60 | %59 | 333 |
 | %86 (projenin kendi soruları) | 86 / 86 | %81 | 233 |
 
-Yeni hedef: proje başına yazılan değil, **bulunan** 200 soru (olasılık %86).
+Araç soruların üçte ikisini keşfe, üçte birini `test`e ayırır. İkinci denemedeki %43 bulunma oranıyla
+üç plan (sınav kuralları yazılırken Dilara'nın onayına sunulacak):
+
+| Plan | Proje başına bulunan / yazılacak | Gereken parça | Toplam yazılacak | Geçme olasılığı |
+|---|---:|---:|---:|---:|
+| 10 proje | 200 / 463 | 538 | 4.630 | %90 |
+| **15 proje (öneri)** | 120 / 278 | 323 | 4.170 | %86 |
+| 20 proje | 90 / 209 | 242 | 4.180 | %81 |
+
+Parça başına bir soru yazıldığı için küçük belgeli projeler bu sınava giremez: hazırlık projesinde 205
+uygun parça vardı. Olasılıklar benzetimden gelir; yeni projelerin eskilere benzediğini varsayar.
 
 Kabul ölçütleri:
 
