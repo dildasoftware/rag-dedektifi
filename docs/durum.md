@@ -88,7 +88,8 @@ Kabul ölçütleri:
 ## Sürüyor: görülmemiş projelerde kanıt
 
 Dilara yolu 27 Aralık 2026'da onayladı. İlk deneme fazla zor sorular üretti; iki
-üsluplu ikinci deneme önceden yazılmış koşulları geçti. 10 sorunun insan denetimi bekleniyor
+üsluplu ikinci deneme önceden yazılmış koşulları geçti. 10 sorunun insan denetimi bekleniyor.
+Bozuk yazım denemesinin kuralları ve kodu hazır; denetim kaydedilmeden çalışmıyor
 ([soru-yazma.md](soru-yazma.md)).
 
 On yeni proje. Soru dosyası olmayan projeler de aday olabilir; eksik sorular belgelerden yazılır.

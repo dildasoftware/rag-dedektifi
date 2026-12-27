@@ -100,3 +100,33 @@ aramadan önce yeniden yazıldı. Sorular kaydedildikten sonra bir kez arandı:
   sorunun rastgele 10'u üzerinden yapılır.
 - **Sınır:** tek belge, tek kelime araması, tek yazan. Modelli aramada oranlar farklı çıkabilir.
 
+## Bozuk yazım denemesi: kurallar
+
+Deneme yapılmadan önce yazıldı (27 Aralık 2026). Soru: bizim yazdığımız sorular, projenin kendi
+sorularının gösterdiği açıkları da gösteriyor mu? Kod: `betikler/soru_karsilastir.py`.
+
+1. **Ön koşul kodda:** sorular ve Dilara'nın 10 kararı git'e kaydedilmeden hiçbir bozuk soru aranmaz. İki
+   ya da daha çok "olmaz" varsa bütün sorular yeniden yazılır; tek "olmaz" varsa o soru düzeltilir.
+2. **Ölçüm:** 11 bozulma, 5 yeni seed (1001-1005), yalnızca düzgün yazımda bulunan sorular. Beklenen
+   sayı: projenin 77, bizim 35 sorumuz. Bir kez çalıştırılır.
+3. **Ana ölçü, gizlenen açık:** projenin kendi sorularında net olan her açık için (kayıp en az %10,
+   güven aralığının altı en az %5) bizim sorularımızda kaybın üst sınırına bakılır. Üst sınır
+   %10'un altındaysa sorularımız o açığı gizliyor demektir.
+   - Hiçbiri gizlenmiyorsa **geçti**, biri bile gizleniyorsa **geçmedi** ve yöntem yeniden düşünülür.
+   - Projede net açık yoksa **sınanamadı** yazılır; bu, geçti sayılmaz.
+4. **İkinci ölçü, kaynak farkı:** 11 kaybın ortalama mutlak farkı, soruların kaynağı 10.000 kez
+   karıştırılarak sınanır. p < 0,05 ise sınavda projelerin kendi soruları ile bizim sorularımız
+   karıştırılmaz, ayrı raporlanır. Değilse "aynı" değil, "fark gösterilemedi" yazılır.
+5. Sonuç ne çıkarsa çıksın yazılır.
+
+**Kurallar ne kadar güvenilir?** Uydurma verilerle, 77 ve 35 soruyla ölçüldü:
+
+| Bizim sorularımızda gerçek kayıp | %0 | %2 | %5 | %10 | %15 | %20 |
+|---|---:|---:|---:|---:|---:|---:|
+| Açık "gizleniyor" sayılır | %100 | %50 | %16 | %2,7 | %0,4 | %0 |
+
+İkinci ölçü, dört açıkta 10 puanlık farkı %47, 15 puanlık farkı %84 olasılıkla yakalar; fark yokken
+%5 yanılır. Yani küçük farkları göremeyebilir.
+
+**Sınır:** projenin kendi sorularının sonucu 2. bölümde görülmüştü; bizim sorularımızın bozuk hali hiç
+denenmedi. Tek proje olduğu için sonuç bütün projelere genellenmez.
