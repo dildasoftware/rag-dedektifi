@@ -84,7 +84,7 @@
 215|-|değişiklik tablosu
 62|Şehirler arası yolda keyfi durup çay içsem ceza yer miyim?|duraklamak veya park etmek yasaktır
 41|-|cümle ortasından başlayan madde parçası, cevabı yönetmeliğe bırakıyor
-151|Otoyolda açılan restoran alkol satmak için izin alabilir mi?|alkollü içki satılmasına izin verilmez
+151|-|konu uygun değil (insan denetimi); parça yalnızca bu konuda
 46|Askerde verilen sürücü belgesini terhisten sonra kullanabilir miyim?|askerlik süresince geçerlidir
 3|AVM otoparkında da aynı trafik cezaları geçerli mi?|park yeri, garaj
 166|Kamu kurumlarının eski nakliye sözleşmelerinde fiyat farkını kim belirliyor?|Ekonomik İşler Yüksek Koordinasyon Kurulu yetkilidir
