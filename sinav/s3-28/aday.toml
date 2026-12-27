@@ -1,5 +1,5 @@
 # 3. sınav, kura no 28. Lisans: MIT.
-# Projenin varsayılan araması (hibrit): BM25 + O2.5.5X MiniLM; ekran kartı ya da anahtar istemiyor.
+# Projenin varsayılan araması (hibrit): BM25 + ONNX MiniLM; ekran kartı ya da anahtar istemiyor.
 kaynak = "https://github.com/DanielYamanoglu/mevzuat-rag"
 commit = "5244708ce69a49f7244d6f067a0115a94dc6fdb8"
 tur = "hibrit"
