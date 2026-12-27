@@ -1,0 +1,101 @@
+soru,dogru
+Öğretmen olacaklara toplumun okula etkisi anlatılıyor mu?,pedagojik_formasyon::16
+Aynı disiplin suçunu tekrar işlersem cezam artar mı?,ogrenci_disiplin_yonetmeligi::14
+Kalabalık sınıfta düzen ve disiplin kurmayı öğreten ders hangisi?,pedagojik_formasyon::18
+Vize sırasında kopya çekerken yakalanırsam bir dönem okuldan atılır mıyım?,ogrenci_disiplin_yonetmeligi::8
+Sertifika başvurusu ne zaman başlıyor?,sertifika_programlari_yonergesi::5
+Master tezimi savunurken karşımda kaç hoca oturacak?,lisansustu_egitim_ogretim_yonetmeligi::68
+Doktora yeterlikte bir senede kaç deneme hakkım var?,lisansustu_egitim_ogretim_yonetmeligi::88
+Yüksek lisansta not yanlış girildiyse öğretim elemanı düzeltebilir mi?,lisansustu_egitim_ogretim_yonetmeligi::56
+Lojman başvuru kâğıdını dekana mı imzalatacağım?,konut_tahsis_yonergesi::19
+Danışman onay verirse lisansta DD aldığım dersi tekrarlayabilir miyim?,lisans_egitim_ogretim_yonetmeligi::40
+Branşıma özel anlatım yöntem ve teknikleri hangi derste veriliyor?,pedagojik_formasyon::19
+"Yüksek lisansta hastalanıp ders seçimini kaçırdım, sonradan yapabilir miyim?",lisansustu_egitim_ogretim_yonetmeligi::39
+"Danışmanım seçtiğim dersleri geri çevirdi, süre bitince ne yapayım?",kayit_yonergesi::31
+Bilimsel hazırlık notları master bitirme ortalamama girer mi?,lisansustu_egitim_ogretim_yonetmeligi::33
+"Mastera asıldan girdim, eksik evrakımı geç getirsem olur mu?",kayit_yonergesi::11
+Başka üniversitede doktora yaparken burada özel öğrenci olabilir miyim?,lisansustu_egitim_ogretim_yonetmeligi::20
+Bilimsel hazırlıkta en fazla ne kadar kalabilirim?,lisansustu_egitim_ogretim_yonetmeligi::32
+Ders ekleme kuralları hangi yönergede anlatılıyor?,kayit_yonergesi::0
+Okuldan atılan öğrenci aynı üniversiteye geri dönebilir mi?,ogrenci_disiplin_yonetmeligi::2
+Savunmadan sonra tezin ciltli hâlini ne zaman vermeliyim?,lisansustu_egitim_ogretim_yonetmeligi::72
+"Mastera kabul edildim ama lisans bitmedi, kesin kaydım olur mu?",lisansustu_egitim_ogretim_yonetmeligi::35
+"Mastera yeni başladım, ders seçiminde danışman bana yol gösterir mi?",lisansustu_egitim_ogretim_yonetmeligi::38
+Tezsiz masterı bitirmek için en az kaç ders lazım?,lisansustu_egitim_ogretim_yonetmeligi::74
+Doktorayı bırakıp tezsiz mastera dönmek mümkün mü?,lisansustu_egitim_ogretim_yonetmeligi::85
+Disiplin kurulunda dosyayı okuyan hoca ne kadar sürede özet çıkarmalı?,ogrenci_disiplin_yonetmeligi::28
+Sertifika programını bitirince elime ikinci diploma geçer mi?,sertifika_programlari_yonergesi::2
+Programımı hazırlayınca hocama nasıl yollayacağım?,kayit_yonergesi::16
+Savunmada hocalar beğenmezse tekrar denemek için ne kadar zaman var?,lisansustu_egitim_ogretim_yonetmeligi::71
+"Sertifika düşünüyorum, merak ettiklerimi kim anlatır?",sertifika_programlari_yonergesi::7
+Ortalamam çok yüksekse mastera devam etmeden doktoraya atlayabilir miyim?,lisansustu_egitim_ogretim_yonetmeligi::28
+Disiplin kurulu ikiye bölünürse kimin kararı geçerli?,ogrenci_disiplin_yonetmeligi::29
+"Yüksek lisansta finale giremedim, NP işareti ne zaman F olur?",lisansustu_egitim_ogretim_yonetmeligi::52
+Soruşturma yazısını elden alırsam imza atacak mıyım?,ogrenci_disiplin_yonetmeligi::36
+Enstitüler gelecek dönem kaç kişi alacağını nasıl belirliyor?,lisansustu_egitim_ogretim_yonetmeligi::21
+Üniversite boyunca toplam kaç kere ders bırakabilirim?,lisans_egitim_ogretim_yonetmeligi::26
+Lisans okurken yazın da derse girebilir miyim?,lisans_egitim_ogretim_yonetmeligi::15
+"Yüksek lisansta raporluyum, finali kaçırdım, hangi komisyona gitmeliyim?",lisansustu_egitim_ogretim_yonetmeligi::57
+İki ayrı vakıftan nakdi burs almam yasak mı?,burs_yonergesi::10
+Tutuklu öğrenci disiplin savunmasını nasıl yapacak?,ogrenci_disiplin_yonetmeligi::23
+Azami süre dolunca son sınıf öğrencisine ek sınav hakkı veriliyor mu?,lisans_egitim_ogretim_yonetmeligi::48
+Üniversitede üç yıldan uzun çalışan hoca lojmana nasıl giriyor?,konut_tahsis_yonergesi::4
+Ders programı değişirse yeni kuralları en son kim onaylıyor?,lisans_egitim_ogretim_yonetmeligi::11
+"Bazı masterlarda yıl üçe bölünüyormuş, doğru mu?",lisansustu_egitim_ogretim_yonetmeligi::17
+Lisansta notum zamanında girilmezse F notuna mı dönüşür?,lisans_egitim_ogretim_yonetmeligi::37
+Ders seçimi için hangi internet adresine bakmalıyım?,kayit_yonergesi::15
+Tezli mastera en uzun kaç sene devam edebilirim?,lisansustu_egitim_ogretim_yonetmeligi::15
+"Tezli masterda kaç derse girmem gerekiyor, kredi sınırı ne?",lisansustu_egitim_ogretim_yonetmeligi::63
+Mastera girerken İngilizce seviyem yetmezse dil eğitimi alıyor muyum?,lisansustu_egitim_ogretim_yonetmeligi::29
+Sertifika belgemi ne zaman verirler?,sertifika_programlari_yonergesi::10
+Süresi dolan biri konuttan çıkmazsa ne yapılır?,konut_tahsis_yonergesi::23
+"Üniversiteye yeni başladım, ilk sene derslerimi kendim mi seçiyorum?",kayit_yonergesi::17
+Doktorada tezimi takip eden kurulda kimler var?,lisansustu_egitim_ogretim_yonetmeligi::92
+Lisansta peş peşe kötü giden biri hangi statüye düşer?,lisans_egitim_ogretim_yonetmeligi::43
+Okulda burs işlerine bakan yer neresi?,burs_yonergesi::2
+Sahte evrakla girip bitiren biri yakalanırsa ne olur?,lisansustu_egitim_ogretim_yonetmeligi::36
+Arkadaşıma kimlik kartımı versem ceza alır mıyım?,ogrenci_disiplin_yonetmeligi::6
+Master yaparken sertifika programına yazılabilir miyim?,sertifika_programlari_yonergesi::4
+Hocam seçimimi onaylamayı unutursa iş halledilebilir mi?,kayit_yonergesi::30
+Başka okula geçersem hakkımdaki soruşturma düşer mi?,ogrenci_disiplin_yonetmeligi::20
+Erasmusla gelenlerin girişini hangi ofis hallediyor?,kayit_yonergesi::5
+Lisansta transkriptime yazılan ortalama nasıl yuvarlanıyor?,lisans_egitim_ogretim_yonetmeligi::41
+Master öğrencisi suç işlerse dosyayı kim açar?,ogrenci_disiplin_yonetmeligi::15
+"Lojman isteklerini komisyon mu inceliyor, kararı o mu veriyor?",konut_tahsis_yonergesi::15
+Sınavla dolmayan bölümlere ÖSYM sonradan ek öğrenci gönderiyor mu?,kayit_yonergesi::7
+Disiplin soruşturması en geç ne kadar sürede biter?,ogrenci_disiplin_yonetmeligi::17
+E-Devlet'ten kayıt olamayan evrakı elden getirebilir mi?,kayit_yonergesi::6
+Masterda dersin kaç kredi tutacağı neye göre çıkıyor?,lisansustu_egitim_ogretim_yonetmeligi::14
+Farklı bölümden gelip mastera girenler eksiklerini nasıl kapatıyor?,lisansustu_egitim_ogretim_yonetmeligi::31
+Birkaç bölümün ortak açtığı masterda hocaları kim belirliyor?,lisansustu_egitim_ogretim_yonetmeligi::18
+Lisansı en fazla kaç senede bitirmek zorundayım?,lisans_egitim_ogretim_yonetmeligi::14
+Masterda BB notu kaç puana denk geliyor?,lisansustu_egitim_ogretim_yonetmeligi::46
+"Masterda hastalık yüzünden telafi sınavını da kaçırdım, hakkım var mı?",lisansustu_egitim_ogretim_yonetmeligi::58
+Doktoraya başlayınca bana yol gösterecek hocayı kim seçiyor?,lisansustu_egitim_ogretim_yonetmeligi::81
+"GRE sonucum altı yıl önce alınmış, hâlâ işe yarar mı?",lisansustu_egitim_ogretim_yonetmeligi::25
+Derslerimi öne çekip dönemde daha çok yüklenebilir miyim?,lisans_egitim_ogretim_yonetmeligi::23
+Başka okuldan ders almak için hocanın evet demesi yeter mi?,ozel_ogrenci_yonergesi::6
+Masterdayken yurt dışında araştırmaya gidersem o süre sayılır mı?,lisansustu_egitim_ogretim_yonetmeligi::42
+Doktora öğrencisine yapılan maddi destek kaç yıl sürer?,burs_yonergesi::16
+Yeterlikte iki kere kalırsam okuldan atılır mıyım?,lisansustu_egitim_ogretim_yonetmeligi::90
+Lojman komisyonunda başkan yoksa toplantıyı kim yönetiyor?,konut_tahsis_yonergesi::14
+Başka okulda okuyup burada derse giren kişiye ne deniyor?,ozel_ogrenci_yonergesi::1
+Hiçbir okula yazılı olmayan biri gelip ders dinleyebilir mi?,kayit_yonergesi::1
+İngilizce hazırlık okuyanlar internetten seçim yapmadan geçebilir mi?,kayit_yonergesi::19
+"Lisansta ödevimi yetiştiremedim, hoca bana zaman tanır mı?",lisans_egitim_ogretim_yonetmeligi::35
+Başka okuldan gelenin İngilizcesi nasıl ölçülüyor?,ozel_ogrenci_yonergesi::5
+Süre bitince kimin derse yazılmadığını hangi birim buluyor?,kayit_yonergesi::20
+Sicili temiz olmayan biri dışarıdan derse kabul edilir mi?,ozel_ogrenci_yonergesi::4
+Suçlanan öğrenciye ifade vermeden ne kadar önce haber gidiyor?,ogrenci_disiplin_yonetmeligi::22
+Masterda kaçın altında alırsam dersten kalırım?,lisansustu_egitim_ogretim_yonetmeligi::47
+Emekli olunca lojmanı ne kadar sürede boşaltmalıyım?,konut_tahsis_yonergesi::20
+Burslu öğrenci yazın bedava ders alabilir mi?,burs_yonergesi::12
+Başka okulda geçtiğim ders sertifikama yazılır mı?,sertifika_programlari_yonergesi::9
+Tıp bitiren biri master okumadan doktoraya yazılabilir mi?,lisansustu_egitim_ogretim_yonetmeligi::23
+Masterda kaldığım zorunlu dersin yerine başkasını seçebilir miyim?,lisansustu_egitim_ogretim_yonetmeligi::59
+Diplomamda hangi alanı okuduğum yazar mı?,lisans_egitim_ogretim_yonetmeligi::49
+"Masterda derse katılmazsam ne olur, yoklamaya kim bakıyor?",lisansustu_egitim_ogretim_yonetmeligi::44
+Doktorada tez danışmanım hangi döneme kadar belli olur?,lisansustu_egitim_ogretim_yonetmeligi::87
+"Ders bırakmayı kaçırdım, raporla kurula başvurabilir miyim?",kayit_yonergesi::37
+Doktora derslerini bitirmek için en fazla kaç dönemim var?,lisansustu_egitim_ogretim_yonetmeligi::83
+Çocukların nasıl geliştiğini ve büyüdüğünü hangi formasyon dersi anlatıyor?,pedagojik_formasyon::22
