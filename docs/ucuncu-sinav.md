@@ -323,6 +323,17 @@ olduğu için ona sonra dönülecek. Yedeklerin hepsi önceden seçildiğinden h
 - Bu arama öteki projelerden belirgin biçimde iyi buluyor (%79). Parçalar uzun ve az olduğu için beklenen bir sonuç.
 - Dilara'nın rastgele 10 soruya bakması **bekliyor**; yalnızca bu proje sınava girecekse istenecek.
 
+### No 208 (28 Aralık 2026, yedek, sürüyor)
+
+Bu da yalnızca ilk bakış geçmezse sınava girer.
+
+- **Ölçülecek arama:** projenin kendi sınıfı aynen çağrılıyor. Anayasa'nın 1.127 fıkrasında kelime araması ile anlamsal
+  model birleşiyor, küçük bir model yeniden sıralıyor. Soru yazılmadan ve arama yapılmadan önce kaydedildi.
+- **Uygulamadan farkı:** uygulama soruyu aramadan önce yerel bir dil modeline genişlettiriyor. Ölçümde bu adım yok.
+- **Yalnızca 3 sonuç dönüyor;** yeniden sıralayıcının varsayılan ayarı bu ve değiştirilmedi. "İlk 5'te" ölçüsü burada
+  "dönen 3 sonuçta" demek.
+- Projede paket sürümleri yazmadığı için bugünkü sürümler sabitlendi.
+
 ### Sınavın kodu ve dondurulan araç (27 Aralık 2026)
 
 - **Araç donduruldu:** `af885a18ca4e5b587ea33b3fcc60a6a103b88208`. Sınav bitene kadar `src/`, `pyproject.toml` ve
