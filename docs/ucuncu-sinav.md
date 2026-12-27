@@ -213,8 +213,8 @@ için bunun sonuca etkisi yok.
   düzeltildi: ilk aramaya tanınan 30 dakikayı parça listesi harcıyordu. Araç henüz dondurulmadı.
 - 1. grup: 100 soruda 70 bulundu. 2. grupla 200 soruda 141 (terim 99/114, günlük 42/86). İki grup da aramadan önce
   donduruldu; ikincisi, birincinin sonucu görülmeden.
-- 274 madde okundu, 74'ü atlandı: 20'ü başka maddelerde büyük ölçüde tekrar ettiği için (no 67'deki ölçü), 54'ü geçici madde, şiddet ve
-  cinsellik gibi uygunsuz konu, yarım cümle ya da kurala uygun soru yazılamaması yüzünden.
+- 274 madde okundu, 74'ü atlandı: 20'si başka maddelerde büyük ölçüde tekrar ettiği için (no 67'deki ölçü), 54'ü
+  geçici madde, şiddet ve cinsellik gibi uygunsuz konu, yarım cümle ya da kurala uygun soru yazılamaması yüzünden.
 - Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu. Yazan yapay zekâ birini zayıf buluyor (nafaka davasında
   kanun, çocuklar arasında seçim yapmıyor); bu görüş sorunun yanında yazılıydı.
 
