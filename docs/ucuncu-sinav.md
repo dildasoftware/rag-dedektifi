@@ -29,6 +29,16 @@ tahmin veriyor mu? Vermiyorsa kimsenin aracı çalıştırmasına gerek yoktur.
 depo kaldı. Sıralı liste bizde duruyor; `sha256` özeti:
 `491bfc69d3f359422aa61a3cfcaed4a1fb380166fb7e5e33a48c0b8c2007cacf`. Henüz hiçbiri ölçülmedi.
 
+**Koşulların uygulanışı** (hiçbir adayın koduna bakılmadan yazıldı):
+
+- *Lisans:* depoda GitHub'ın tanıdığı açık kaynak lisans dosyası olmalı. Tanınmayan lisans dosyası okunur. Dosya
+  yoksa, README'de lisans adı geçse de aday elenir.
+- *Belgeler:* depoda bulunmalı ya da deponun kendi komutuyla, açık bir kaynaktan anahtarsız indirilebilmeli. Belgeyi
+  bizim seçmemiz gereken "kendi dosyanızı yükleyin" projeleri elenir.
+- *Çalışma:* büyük modeller GitHub'ın ücretsiz makinelerine (16 GB bellek, ekran kartı yok) sığmalı.
+- *Uygun* denmesi kod okumaya dayanır; çalıştırılınca koşula uymadığı görülen proje nedeni yazılarak çıkar ve
+  sıradaki aday gelir.
+
 ## Sorular
 
 1. Bütün projelerde sorular [soru-yazma.md](soru-yazma.md) yöntemiyle yazılır: iki üslup, kopya denetimi,
