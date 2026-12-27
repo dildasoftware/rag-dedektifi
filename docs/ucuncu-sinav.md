@@ -141,6 +141,20 @@ kaybettiği; hazırlıkta tek projede yaklaşık 3 kat ölçüldü.
 varsayar. Rakip öteki projelerden kurulduğu için puanlar tam bağımsız değildir; ölçmeyen aracın en çok %0,9
 geçmesi, bunun yanlış başarı üretmediğini gösterir. Bütün soruları aynı yazar (Claude) yazar.
 
+## Uygulama günlüğü
+
+Sayılar projenin kura sırasıyla verilir. Hepsi düzgün yazımladır; bozuk yazım yalnızca sınavda denenir.
+
+### No 28 (27 Aralık 2026)
+
+- 1. grup: 100 soru yazıldı, özeti gönderildi, sonra arandı: 47'si bulundu.
+- 2. grup: 200 soruda 103 bulundu.
+- **Hata ve düzeltme:** 2. gruba, yazım denetiminin aramadan önce geri çevirdiği 7 soru da girmişti
+  (ortak kelime oranı üslubun sınırları dışında). Dosyayı bir geçici betik, denetimi atlayarak yazmıştı.
+  Yedisi çıkarıldı, yerlerine taslakta sıradaki kurala uyan 7 soru kondu. Seçim arama sonucuna göre
+  yapılmadı. Artık dosyayı `betikler/soru_grubu.py` yazıyor; kural dışı tek soruda duruyor.
+- Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu. Bu 10 soru çıkarılanların arasında değil.
+
 ## Kime ne iş düşüyor?
 
 Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,
