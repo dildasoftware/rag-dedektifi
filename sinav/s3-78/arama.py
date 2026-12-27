@@ -25,19 +25,21 @@ def kelimeler(metin):
 
 
 @cache
+def gomucu():
+    from sentence_transformers import SentenceTransformer
+
+    model = SentenceTransformer("BAAI/bge-m3", device="cpu")
+    model.max_seq_length = 1024
+    return model
+
+
+@cache
 def dizin():
     import numpy as np
     from rank_bm25 import BM25Okapi
-    from sentence_transformers import SentenceTransformer
 
-    gomucu = SentenceTransformer("BAAI/bge-m3", device="cpu")
-    gomucu.max_seq_length = 1024
-    vektorler = gomucu.encode(
-        [madde_belgesi(m) for m in maddeler().values()], batch_size=32, normalize_embeddings=True
-    )
     bm25 = BM25Okapi([kelimeler(f"{m['baslik']} {m['metin']}") for m in maddeler().values()])
-    # Proje vektörleri yarı duyarlıkla saklayıp geri okuyor.
-    return gomucu, vektorler.astype(np.float16).astype(np.float32), bm25
+    return np.load("madde_vektorleri.npy").astype(np.float32), bm25
 
 
 def parcalar():
@@ -47,8 +49,8 @@ def parcalar():
 def ara(soru, limit):
     import numpy as np
 
-    gomucu, vektorler, bm25 = dizin()
-    yogun = np.argsort(-(vektorler @ gomucu.encode(soru, normalize_embeddings=True)))[:ADAY]
+    vektorler, bm25 = dizin()
+    yogun = np.argsort(-(vektorler @ gomucu().encode(soru, normalize_embeddings=True)))[:ADAY]
     kelime = np.argsort(-bm25.get_scores(kelimeler(soru)))[:ADAY]
     puan = {}
     for liste in (yogun, kelime):
