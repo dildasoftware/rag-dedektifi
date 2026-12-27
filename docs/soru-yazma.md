@@ -53,6 +53,29 @@ Soruların zorluğu, belgeyle paylaşılan kelimeye bağlı:
   soru ondan sonra yeniden yazıldı. Aynı çıktıda projenin kendi sorularından üçü göründü.
 - Bozuk yazım denenmedi; önce insan denetimi yapılacak.
 
-**Öneri, onay bekliyor:** her parçaya kod iki üsluptan birini atar: belgenin terimlerini bilen kullanıcı
-(ortak oran %40-60) ya da günlük dille soran kullanıcı (%40'tan az). Sonuçlar iki üslup için ayrı
-yazılır.
+## İkinci deneme: iki üslup
+
+Dilara 27 Aralık 2026'da onayladı. Bu bölüm, sorular yazılmadan önce kaydedildi.
+
+1. **Üslubu kod seçer:** parçanın kimliğinden hesaplanır (`uslup`), yazan değiştiremez.
+
+   | Üslup | Soran | İçerik kelimelerinin parçada geçen kısmı |
+   |---|---|---:|
+   | `terim` | belgenin terimlerini bilen biri | %40-60 |
+   | `gunluk` | günlük dille soran biri | %40'tan az, ama en az bir ortak kelime |
+
+2. **İki yön de denetlenir:** kod "fazla kolay" ve "fazla zor" soruyu geri çevirir. Art arda en çok 3
+   ortak kelime ve kanıt kuralı sürer.
+3. **Önce kayıt, sonra arama:** `soru_olc.py`, git'e kaydedilmemiş ya da kayıttan sonra değişmiş soru
+   dosyasında arama yapmaz ve projenin kendi sorularını açmaz. İlk denemedeki kural ihlali böylece
+   yinelenemez.
+4. **Parçalar:** ilk denemede kullanılmayan 94 parçanın hepsi, aynı sırayla.
+5. **Yöntem kabul edilir:** (a) `terim` sorularının bulunma oranı `gunluk` sorularınkinden en az 20 puan
+   yüksekse (üsluplar gerçekten farklıysa) ve (b) toplam bulunma en az %40 ise. Yoksa yöntem yeniden
+   düşünülür.
+6. Bozuk yazım, Dilara'nın denetimi bitmeden denenmez.
+
+**Gerçek kullanıcı hangisine benziyor?** Bilmiyoruz. Bu yüzden sonuçlar iki üslup için ayrı verilir, tek
+bir "gerçekçi" sayı iddia edilmez. Yayınlar da yapay soruların mutlak başarı ölçümünü saptırabildiğini,
+sistemleri birbiriyle karşılaştırmada etkisinin daha küçük olabildiğini yazıyor
+([Rahmani ve ark. 2025](https://arxiv.org/abs/2506.10301); 51 gerçek, 31 yapay İngilizce soru).

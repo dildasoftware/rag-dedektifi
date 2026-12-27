@@ -1,12 +1,14 @@
 """Yazılan soruları kurallara göre denetler: docs/soru-yazma.md
 
     uv run python betikler/soru_denetle.py <proje> <taslak.txt> [soru sayısı]
+    uv run python betikler/soru_denetle.py <proje> <taslak.txt> iki-uslup
 
 Taslağın her satırı: parça|soru|kanıt; atlanan parçada soru "-", kanıt yerine neden yazılır. Kurala
 uyan ilk N soruyu `<taslak klasörü>/sorular.csv` dosyasına yazar.
 """
 
 import csv
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -15,6 +17,8 @@ from rag_dedektifi.local import open_local
 
 EN_UZUN_ORTAK = 3
 EN_COK_ORTAK_ORAN = 0.60
+# Üslup -> içerik kelimelerinin parçada geçebilecek en az ve en çok kısmı.
+USLUPLAR = {"terim": (0.40, 0.60), "gunluk": (0.01, 0.39)}
 KOK_HARFI = 5
 EN_KISA_KOK = 4
 # İçerik taşımayan kelimeler oranı şişirmesin.
@@ -28,6 +32,11 @@ def kokler(metin):
     """Kelimelerin ilk harfleri; ekler ortaklığı gizlemesin diye."""
     kucuk = metin.replace("İ", "i").replace("I", "ı").lower()
     return [k[:KOK_HARFI] for k in re.findall(r"\w+", kucuk)]
+
+
+def uslup(kimlik):
+    """Parçanın üslubunu seçer; yazan karışamasın diye yalnızca parçanın kimliğine bağlıdır."""
+    return sorted(USLUPLAR)[hashlib.sha256(f"703:{kimlik}".encode()).digest()[0] % 2]
 
 
 def ayni(x, y):
@@ -57,14 +66,17 @@ def ortak_oran(soru, parca):
     return sum(any(ayni(k, p) for p in parcada) for k in icerik) / len(icerik) if icerik else 1.0
 
 
-def sorunlar(soru, kanit, parca):
+def sorunlar(soru, kanit, parca, secilen=None):
+    en_az, en_cok = USLUPLAR.get(secilen, (0, EN_COK_ORTAK_ORAN))
     bulunan = []
     if " ".join(kanit.split()) not in " ".join(parca.split()):
         bulunan.append("kanıt parçada yok")
     if (uzun := en_uzun_ortak(soru, parca)) > EN_UZUN_ORTAK:
         bulunan.append(f"art arda {uzun} ortak kelime")
-    if (oran := ortak_oran(soru, parca)) > EN_COK_ORTAK_ORAN:
-        bulunan.append(f"içerik kelimelerinin %{100 * oran:.0f}'i parçada")
+    oran = ortak_oran(soru, parca)
+    if not en_az <= oran <= en_cok:
+        zorluk = "kolay" if oran > en_cok else "zor"
+        bulunan.append(f"fazla {zorluk}: içerik kelimelerinin %{100 * oran:.0f}'i parçada")
     if re.search(r"\bmadde|bu metne|bu kanuna göre", soru.lower()):
         bulunan.append("maddeye ya da metne gönderme")
     if not soru.endswith("?"):
@@ -79,7 +91,7 @@ def oku(yol):
             yield parca, soru, kanit
 
 
-def main(proje, taslak, sayi):
+def main(proje, taslak, sayi=None, iki_uslup=False):
     with open_local(proje) as arama:
         parcalar = arama.passages()
     kimlik = {k.rsplit("_", 1)[-1]: k for k in parcalar} | {k: k for k in parcalar}
@@ -88,7 +100,8 @@ def main(proje, taslak, sayi):
         if soru == "-":
             atlanan += 1
             continue
-        hatalar = sorunlar(soru, kanit, parcalar[kimlik[parca]])
+        secilen = uslup(kimlik[parca]) if iki_uslup else None
+        hatalar = sorunlar(soru, kanit, parcalar[kimlik[parca]], secilen)
         if soru in gorulen:
             hatalar.append("aynı soru iki kez")
         gorulen.add(soru)
@@ -102,4 +115,6 @@ def main(proje, taslak, sayi):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else None)
+    ek = sys.argv[3] if len(sys.argv) > 3 else None
+    iki = ek == "iki-uslup"
+    main(Path(sys.argv[1]), Path(sys.argv[2]), int(ek) if ek and not iki else None, iki)
