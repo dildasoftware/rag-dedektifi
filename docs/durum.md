@@ -113,6 +113,7 @@ Kalan tek proje no 95: araması kuruldu ve kaydedildi (33.341 parça), ama soru 
 alınmadı; erişim bizim ortamımızın sorunu, projenin değil.
 
 İlk bakış geçmezse gerekecek yedi yedek proje de sınavdan önce, kura sırasıyla belirlendi.
+Birinin (no 121) soruları da hazır: 178 soruda 140 bulundu.
 Araç `af885a1` sürümünde donduruldu: sınav bitene kadar `src/` değişmez. Ölçüm ve karar kodu hazır, provası GitHub'da
 geçti.
 

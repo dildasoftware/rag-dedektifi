@@ -294,6 +294,24 @@ Depo adları ve nedenleri bizde; dosyanın `sha256` özeti: `8d3f8367eb2d73b320e
 - **215'in 20 kelimeyi geçen yalnızca 203 parçası var.** 60 bulunan soruya ulaşamazsa kural gereği çıkar.
 - Alan yine mevzuat ağırlıklı: yedinin dördü kanun, biri üniversite yönetmeliği.
 
+### No 121 (28 Aralık 2026, yedek)
+
+İlk bakışın sekiz projesinden biri değil; yalnızca ilk bakış geçmezse sınava girer. No 116'nın belgeleri Hugging Face'te
+olduğu için ona sonra dönülecek. Yedeklerin hepsi önceden seçildiğinden hazırlama sırası sonucu etkilemez.
+
+- **Ölçülecek arama:** projenin varsayılanı. Anlamsal model 1.291 kanun satırından en yakın 40'ını buluyor, ikinci bir
+  model yeniden sıralıyor, kullanıcıya ilk 5 madde gösteriliyor. Soru yazılmadan önce kaydedildi. Kod TypeScript;
+  yeniden yazılmadı, aynen çağrılıyor. Paketler projenin kilit dosyasından, kurulum betikleri çalıştırılmadan kuruluyor.
+- **Parça, bütün maddedir,** çünkü proje kullanıcıya maddenin tamamını gösteriyor: 250 madde, üç kanun.
+- Gruplar: 100 soruda 79, 178'de 140 bulundu (terim 81/90, günlük 59/88). İkinci grup 78 soru, çünkü parçalar bitti. İki
+  grup da aramadan önce donduruldu.
+- 240 parça okundu, 62'si atlandı: 19'u başka maddede büyük ölçüde tekrar ettiği için; 43'ü geçici madde, yalnızca başka
+  maddeye ya da yönetmeliğe gönderme, tek başına anlaşılmayan ya da uygunsuz konulu (suç, alkol) olduğu için.
+- Donmadan önce her soru kanıtıyla karşılaştırıldı. 35 kadar soruda kanıt ya da soru düzeltildi: uzun maddelerde ilk
+  seçilen cümle, sorunun cevabı olan cümle değildi.
+- Bu arama öteki projelerden belirgin biçimde iyi buluyor (%79). Parçalar uzun ve az olduğu için beklenen bir sonuç.
+- Dilara'nın rastgele 10 soruya bakması **bekliyor**; yalnızca bu proje sınava girecekse istenecek.
+
 ### Sınavın kodu ve dondurulan araç (27 Aralık 2026)
 
 - **Araç donduruldu:** `af885a18ca4e5b587ea33b3fcc60a6a103b88208`. Sınav bitene kadar `src/`, `pyproject.toml` ve
