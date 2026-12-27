@@ -249,6 +249,19 @@ için bunun sonuca etkisi yok.
   `soru_grubu.py` dosyayı yazmadı. Üç yeni soru, hiç aranmadan taslaktan çıkarıldı; dondurulmuş 200 soru aynı kaldı.
 - Dilara'nın rastgele 10 soruya bakması **bekliyor**.
 
+### No 95 (27 Aralık 2026, sürüyor)
+
+- **Ölçülecek arama:** BM25 (Türkçe kök bulma, başlık ve cümle sınırına göre 256 parçacıklık bölme), 2.790 Vikipedi
+  makalesinde. Projenin önerdiği düzen buna bir vektör araması ile yeniden sıralayıcı ekliyor. README'ye göre ikisi de
+  ekran kartında çalışıyor; bu yüzden aynı düzenin kartsız çalışan yarısı seçildi. Proje bu yarıyı düz BM25'e karşı
+  ayrıca öneriyor. Yapay zekâyla yazılmış bağlam ekleyen sürümün verisi depoda yok ve üretmek kart istiyor. Seçim, soru
+  yazılmadan ve arama yapılmadan önce kaydedildi.
+- Kurulum GitHub'da çalıştı: indirilen her dosyanın özeti projenin kaydıyla aynı. 33.341 parça çıktı; projenin
+  raporundaki sayı da bu. 24.041 tanesi 20 kelime ve üstünde.
+- Kök bulma 181.503 kelimede 4 dakika sürdüğü için sonuçları bir kez hesaplanıp saklanıyor; kök bulucu aynı.
+- **Bekliyor:** sorular, belgeler okunmadan yazılamaz; belgeler çalışma ortamına kapalı bir sitede. GitHub'ın makinesi
+  üzerinden dolaştırılmadı, çünkü bu, ortamın ağ sınırını aşmak olurdu. Dilara'nın izin vermesi gerekiyor.
+
 ### Sınavın kodu ve dondurulan araç (27 Aralık 2026)
 
 - **Araç donduruldu:** `af885a18ca4e5b587ea33b3fcc60a6a103b88208`. Sınav bitene kadar `src/`, `pyproject.toml` ve

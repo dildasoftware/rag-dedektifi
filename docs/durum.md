@@ -109,7 +109,7 @@ kuralları onaylandı, kura çekildi ve ilk sekiz uygun proje bulundu: [ucuncu-s
 **Sekiz projenin yedisinin soruları yazıldı:** no 28 (200 soruda 104 bulundu), no 45 (200'de 119), no 44 (200'de 156),
 no 67 (330'da 107), no 78 (200'de 141), no 79 (300'de 132) ve no 113 (300'de 105). İlk beşinin insan denetimi 10/10;
 no 79 ile no 113'ünki bekliyor. Bozuk yazım hiçbirinde denenmedi; o yüzden araç hakkında henüz yeni bir sonuç yok.
-Kalan tek proje no 95: belgeleri Hugging Face'te ve çalışma ortamından erişilemiyor. Koşullara uyduğu için yerine yedek
+Kalan tek proje no 95: araması kuruldu ve kaydedildi (33.341 parça), ama soru yazmak için gereken belgeleri Hugging Face'te ve çalışma ortamından erişilemiyor. Koşullara uyduğu için yerine yedek
 alınmadı; erişim bizim ortamımızın sorunu, projenin değil.
 
 Araç `af885a1` sürümünde donduruldu: sınav bitene kadar `src/` değişmez. Ölçüm ve karar kodu hazır, provası GitHub'da
