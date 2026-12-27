@@ -3,5 +3,5 @@
 kaynak = "https://github.com/arda-can/mevzuat-asistani"
 commit = "cc3ade3ac6808156b0d79bc0a07dda5f1120d96a"
 tur = "hibrit"
-paketler = ["sentence-transformers==5.2.0", "torch==2.9.1", "rank-bm25==0.2.2"]
+paketler = ["sentence-transformers==5.2.0", "torch==2.9.1", "rank-bm25==0.2.2", "requests==2.34.2"]
 hazirla = []
