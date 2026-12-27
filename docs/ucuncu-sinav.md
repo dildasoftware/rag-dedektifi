@@ -180,7 +180,13 @@ için bunun sonuca etkisi yok.
 ### No 44 (27 Aralık 2026)
 
 - Beş kanun resmî siteden GitHub'ın makinesine indi: 314 parça. Ölçülecek arama (bge-m3 + Chroma) kaydedildi.
-- Soru yazılmadı; metinler bekleniyor.
+- Sorular, GitHub'ın çıkardığı metinlerle yazıldı. Her ölçüm önce metinlerin özetini karşılaştırıyor; kanun metni
+  değişmişse duruyor.
+- 1. grup: 100 soruda 80 bulundu. 2. grupla 200 soruda 156 (terim 75/90, günlük 81/110). İki grup da aramadan
+  önce donduruldu.
+- 299 parça okundu, 96'sı atlandı: geçici maddeler, yürürlük maddeleri, kadro cetvelleri, yalnızca değişiklik bildiren
+  parçalar, uygunsuz konular ve kurala uygun soru yazılamayanlar.
+- İnsan denetimi bekliyor: rastgele 10 soru seçildi.
 
 ## Kime ne iş düşüyor?
 
