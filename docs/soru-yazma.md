@@ -173,3 +173,43 @@ bozuk yazımda kaybolan kısmı:
 - **Hangisi gerçeğe yakın, bilmiyoruz.** Belgeye çok benzeyen sorular kırılganlığı küçük, bizimkiler büyük
   gösteriyor olabilir. Bunu yalnızca gerçek kullanıcı soruları ayırır.
 - **Genellenmez:** tek proje, tek kelime araması.
+
+## Belgeye benzeyen sorular açığı gizler mi?
+
+Bu bölüm kayıplar ölçülmeden önce yazıldı (27 Aralık 2026; aşağıdaki usul hatasına bakın). Trafik projesinde iki soru kaynağı çok farklı
+kayıplar verdi; nedenin belgeyle ortak kelime sayısı olduğunu tahmin etmiştik. Tahmin, o projeden
+bağımsız yedi eski projede sınanıyor. Kod: `betikler/soru_yakinligi.py`.
+
+1. **Sistemler:** bağlı projelerin yedi kelime araması, yalnızca `kesif` soruları. Düzgün yazımda en az 20
+   sorusu bulunmayan ya da bütün soruları aynı oranda ortak olan proje sayılmaz.
+2. **Ölçü:** her projede, sorunun belgeyle ortak kelime oranı ile 11 bozulmadaki ortalama kaybı
+   arasındaki sıra ilişkisi (Spearman). Gözlem birimi proje.
+3. **Karar:** en az altı projede kesin Wilcoxon, iki yönlü. p < 0,05 ve ortalama ilişki eksiyse tahmin
+   geçer ve `check` komutu, belgeye çok benzeyen sorularda kullanıcıyı uyarır. Yoksa uyarı eklenmez.
+4. **Uyarı sınırı da şimdiden sabit:** soruların ortanca ortak oranı en az %70 ise.
+5. Bir kez çalıştırılır, sonuç ne çıkarsa çıksın yazılır. İlişki tek başına neden kanıtlamaz: soru ve
+   parça uzunluğu da etkili olabilir.
+
+**Neden gerekli?** SQuAD'de sorular parça görülerek yazıldı ve parçayla çok ortak kelime taşıyor; bu
+kelime aramasına belirgin üstünlük veriyor ([DPR, 2020](https://arxiv.org/abs/2004.04906)). Soruların
+parçadan bağımsız geldiği Lehçe PolQA'da ise köklerin yalnızca %36-52'si ortak
+([PolQA, 2022](https://arxiv.org/abs/2212.08897)). Bağlı projelerimizde ortanca %50-100, bizim
+yazdığımız sorularda ortalama %26 (ilk deneme). Sayma yöntemleri farklı; yalnızca kabaca karşılaştırılır.
+
+### Sonuç: kanıtlanmadı, uyarı eklenmedi
+
+| Proje | Bulunan soru | Kayıp, ortak oran < %60 | Kayıp, ≥ %60 | İlişki |
+|---|---:|---:|---:|---:|
+| bogazici-regulation-assistant | 25 | %10,3 (6 soru) | %4,5 (19) | -0,24 |
+| consultqa | 109 | %20,0 (4) | %3,5 (105) | -0,30 |
+| ilk-yardim | 33 | %11,1 (16) | %5,1 (17) | -0,58 |
+| telcoai-enterprise-agent | 54 | %7,9 (20) | %1,8 (34) | -0,34 |
+| turkish-rag-eval | 36 | - | %5,2 (36) | +0,07 |
+| turkish-regulation-rag | 36 | %4,8 (11) | %9,2 (25) | +0,21 |
+| yerel-rag-asistani | 81 | %31,5 (6) | %21,3 (75) | -0,07 |
+
+Ortalama ilişki -0,18, p = 0,11. Beş projede yön tahmin ettiğimiz gibi, ikisinde ters. Kural gereği `check`
+komutuna uyarı eklenmedi. Trafik projesindeki farkın nedeni de açık kalıyor.
+
+**Usul hatası:** kurallar ölçümden önce yazıldı, ama bir biçim hatası kaydı durdurduğu için git'e ölçümden
+sonra girdi. Sıra bu yüzden git geçmişinden doğrulanamaz.
