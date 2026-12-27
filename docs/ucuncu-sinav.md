@@ -299,7 +299,7 @@ Depo adları ve nedenleri bizde; dosyanın `sha256` özeti: `8d3f8367eb2d73b320e
 İlk bakışın sekiz projesinden biri değil; yalnızca ilk bakış geçmezse sınava girer. No 116'nın belgeleri Hugging Face'te
 olduğu için ona sonra dönülecek. Yedeklerin hepsi önceden seçildiğinden hazırlama sırası sonucu etkilemez.
 
-- **Ölçülecek arama:** projenin varsayılanı. Anlamsal model 1.291 kanun satırından en yakın 40'ını buluyor, ikinci bir
+- **Ölçülecek arama:** projenin varsayılanı. Anlamsal model 1.281 kanun satırından en yakın 40'ını buluyor, ikinci bir
   model yeniden sıralıyor, kullanıcıya ilk 5 madde gösteriliyor. Soru yazılmadan önce kaydedildi. Kod TypeScript;
   yeniden yazılmadı, aynen çağrılıyor. Paketler projenin kilit dosyasından, kurulum betikleri çalıştırılmadan kuruluyor.
 - **Parça, bütün maddedir,** çünkü proje kullanıcıya maddenin tamamını gösteriyor: 250 madde, üç kanun.
