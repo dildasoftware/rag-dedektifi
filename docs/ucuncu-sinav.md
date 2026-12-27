@@ -201,7 +201,7 @@ için bunun sonuca etkisi yok.
   aramadan önce donduruldu. Son grup 30 soru, çünkü belgede kurala uyan başka soru kalmadı.
 - Taslaktaki 665 parçanın 222'si tekrar yüzünden, 113'ü içindekiler, araç listeleri, uygunsuz konular ya da kurala uygun
   soru yazılamaması yüzünden atlandı.
-- İnsan denetimi bekliyor: rastgele 10 soru seçildi.
+- Dilara'nın baktığı rastgele 10 sorunun 10'u uygun bulundu.
 
 ## Kime ne iş düşüyor?
 

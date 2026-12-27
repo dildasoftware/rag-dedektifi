@@ -106,7 +106,7 @@ Dilara yolu 27 Aralık 2026'da onayladı. Hazırlık bitti: iki üsluplu sorular
 denetimini ve bozuk yazım denemesinin ana ölçüsünü geçti ([soru-yazma.md](soru-yazma.md)). 3. sınavın
 kuralları onaylandı, kura çekildi ve ilk sekiz uygun proje bulundu: [ucuncu-sinav.md](ucuncu-sinav.md).
 **Sekiz projenin dördünün soruları hazır:** no 28 (200 soruda 104 bulundu), no 45 (200'de 119), no 44 (200'de 156) ve no 67
-(330'da 107). İlk üçünün insan denetimi 10/10, no 67'ninki bekliyor. Bozuk yazım hiçbirinde denenmedi; o yüzden araç
+(330'da 107). Dördünün de insan denetimi 10/10. Bozuk yazım hiçbirinde denenmedi; o yüzden araç
 hakkında henüz yeni bir sonuç yok. Sıradaki: no 78.
 
 Kabul ölçütleri:
