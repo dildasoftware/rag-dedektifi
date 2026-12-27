@@ -1,0 +1,7 @@
+# 3. sınav, kura no 67. Lisans: MIT (belge projenin deposunda duran kasko kitapçığı).
+# Projenin araması: paraphrase-multilingual-MiniLM-L12-v2 + Chroma, 500 karakterlik parçalar, 50 örtüşme.
+kaynak = "https://github.com/yyg27/NLP_insurance_agent"
+commit = "3dbb84236786647139a7aea18b524497f327003e"
+tur = "anlamsal"
+paketler = ["langchain==1.2.0", "langchain-community==0.4.1", "langchain-text-splitters==1.1.0", "chromadb==1.4.0", "sentence-transformers==5.2.0", "torch==2.9.1", "pypdf==6.5.0"]
+hazirla = [["{aday}/metin_denetimi.py"]]
