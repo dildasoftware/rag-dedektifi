@@ -17,6 +17,10 @@ on:
         description: Dondurulan aracın commit'i (docs/ucuncu-sinav.md'de yazılı olmalı); provada boş
         required: false
         default: ''
+      onceki:
+        description: Kurulumu düşen projeler ayrı çalıştırılırsa, öteki ölçümlerin bulunduğu çalıştırmanın numarası
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -55,6 +59,13 @@ jobs:
           persist-credentials: false # dış projenin kodu depo anahtarını göremesin
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked
+      - id: model
+        if: matrix.aday != 'ornek'
+        run: echo "ad=$(sed -n 's/^ollama = "\(.*\)"/\1/p' "sinav/$ADAY/aday.toml")" >> "$GITHUB_OUTPUT"
+      - if: steps.model.outputs.ad
+        uses: ./.github/actions/ollama
+        with:
+          modeller: ${{ steps.model.outputs.ad }}
       - if: matrix.aday != 'ornek'
         run: uv run python betikler/sinav_hazirla.py "$ADAY"
       - if: matrix.aday == 'ornek'
@@ -74,6 +85,9 @@ jobs:
   karar:
     needs: olcum
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # önceki çalıştırmanın ölçümlerini indirmek için
     env:
       SAYI: ${{ inputs.sayi }}
     steps:
@@ -82,4 +96,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: olcum
+      - if: inputs.onceki != ''
+        uses: actions/download-artifact@v4
+        with:
+          path: olcum
+          run-id: ${{ inputs.onceki }}
+          github-token: ${{ github.token }}
       - run: uv run --locked python betikler/ucuncu_sinav.py karar olcum "$SAYI"

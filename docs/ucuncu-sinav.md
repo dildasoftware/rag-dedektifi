@@ -350,6 +350,15 @@ Bu da yalnızca ilk bakış geçmezse sınava girer.
   ölçüm yapmadan durduğu da denendi.
 - **Sınav henüz çalıştırılmadı.** Sekiz projenin de soruları hazır, insan denetimleri bitti.
 
+### İlk bakış (28 Aralık 2026)
+
+- Sınav 8 projeyle başlatıldı (çalıştırma 52248613021). **No 44 kurulumda durdu:** modeli Ollama ile çalışıyor ve sınavın iş
+  akışına Ollama kurulumu eklenmemişti. Hata bizim. Prova yalnızca aracın kendi kurgusal projesiyle yapıldığı için
+  görülmedi.
+- No 44'te hiçbir arama yapılmadı ve araç çalışmadı. Bu yüzden yalnızca no 44 yeniden başlatılır; ölçümü biten projeler
+  yinelenmez. Karar kodu değişmedi, iki çalıştırmanın ölçümlerini birlikte okur.
+- Bu not, hiçbir projenin sonucuna bakılmadan yazıldı.
+
 ## Kime ne iş düşüyor?
 
 Düzgün yazımda bulunma oranı hazırlıktaki gibi %43 ise proje başına yaklaşık 235 soru yazılır: 8 projede 1.900,
