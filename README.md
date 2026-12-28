@@ -7,7 +7,7 @@ dener ve gerçekten işe yarayıp yaramadığını yazar.
 - **Yapay zekâ modeli, hesap ya da API anahtarı istemez.** Belge ve sorularınız bilgisayarınızda kalır.
 - **Projenizin koduna dokunmaz.** İki küçük dosya doldurursunuz.
 - **Hiç görmediği projelerde sınandı.** Kurayla seçilen sekiz projenin sekizinde de kaybı, "benzer
-  projeler şöyledir" demekten iyi tahmin etti (p = 0,008). [Sonuç ve sınırlar](#işe-yaradığı-nasıl-sınandı)
+  projeler şöyledir" demekten iyi tahmin etti (p = 0,008). [Sonuç ve sınırlar](#nasıl-sınandı)
 
 *In English: RAG Dedektifi is a local, dependency-free tool that stress-tests Turkish RAG and search
 systems. It measures which spellings (missing diacritics, typos, uppercase) make your own retriever miss
@@ -144,7 +144,7 @@ Bir sohbet yapay zekâsı size "yazım düzeltme ekleyin" diye öneri verebilir.
 | Emin değilse | Belli olmayabilir | "SINIRDA" ya da "DOĞRULANMADI" yazar |
 | Belgeleriniz | Servise gidebilir | Bilgisayarınızda kalır |
 
-## İşe yaradığı nasıl sınandı?
+## Nasıl sınandı?
 
 Kuralları önceden yazılan, bir kez yapılan sınavda, kurayla seçilen ve araca hiç gösterilmemiş sekiz açık
 kaynak Türkçe arama projesi kullanıldı. Araç, soruların bir bölümüyle kaybı tahmin etti; tahmin, ondan

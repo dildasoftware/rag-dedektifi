@@ -5,7 +5,7 @@
 ## Üçüncü sınav: hiç görülmemiş projelerde aracı çalıştırmaya değer mi?
 
 **Evet, ana ölçü geçti: 8 projenin 8'i, p = 0,0078 (sınır 0,01).** Tablo ve sınırlar:
-[ucuncu-sinav.md](ucuncu-sinav.md#ilk-bakış-28-aralık-2026).
+[ucuncu-sinav.md](ucuncu-sinav.md#sonuç-ilk-bakış-28-aralık-2026).
 
 ## İkinci sınav: hiç görülmemiş projelerde de çalışıyor mu?
 

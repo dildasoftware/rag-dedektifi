@@ -1,6 +1,6 @@
 # Üçüncü sınav: hiç görülmemiş projeler
 
-**Sonuç (28 Aralık 2026): geçti.** 8 projenin 8'i, p = 0,0078; [tablo ve sınırlar](#ilk-bakış-28-aralık-2026).
+**Sonuç (28 Aralık 2026): geçti.** 8 projenin 8'i, p = 0,0078; [tablo ve sınırlar](#sonuç-ilk-bakış-28-aralık-2026).
 
 **Durum:** kesinleşti. Kurallar 27 Aralık 2026'da, hiçbir aday proje aranmadan yazıldı (`77dc97e`); Dilara
 aynı gün onayladı. Bundan sonra değişmez. Aynı gün benzer araçlara bakılırken bazı Türkçe RAG depolarının
@@ -352,7 +352,7 @@ Bu da yalnızca ilk bakış geçmezse sınava girer.
   ölçüm yapmadan durduğu da denendi.
 - Sınav 28 Aralık'ta, sekiz projenin insan denetimleri bittikten sonra çalıştırıldı; sonuç aşağıda.
 
-### İlk bakış (28 Aralık 2026)
+### Sonuç: ilk bakış (28 Aralık 2026)
 
 - Sınav 8 projeyle başlatıldı (çalıştırma 52248613021). **No 44 kurulumda durdu:** modeli Ollama ile çalışıyor ve sınavın iş
   akışına Ollama kurulumu eklenmemişti. Hata bizim. Prova yalnızca aracın kendi kurgusal projesiyle yapıldığı için
