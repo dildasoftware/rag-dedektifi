@@ -56,6 +56,7 @@ from rag_dedektifi.plain_report import (
 )
 from rag_dedektifi.projects import ProjectError, connect, load_project, open_search
 from rag_dedektifi.questions import DRAFT, GUIDE, collect, write_draft
+from rag_dedektifi.ready_code import proven, save_code, together
 from rag_dedektifi.report import (
     findings_json,
     score,
@@ -243,7 +244,21 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
             notes.append(f"Arama sınırı ({limit}) dolduğu için denenmeyen ek yazımlar: {left}.")
             print(f"DİKKAT {notes[-1]}")
     output = args.project / LOCAL_FOLDER / "rapor.md"
-    output.write_text(plain_report(args.dataset.name, lab, findings, verdicts, notes), "utf-8")
+    ready = None
+    if works := proven(findings, verdicts):
+        try:
+            fixes, results = together(lab, works)
+        except SearchLimitReached:
+            notes.append(
+                f"Arama sınırı ({limit}) dolduğu için düzeltmeler birlikte denenemedi; "
+                "hazır kod yazılmadı."
+            )
+            print(f"DİKKAT {notes[-1]}")
+        else:
+            if results:
+                ready = save_code(output.parent, fixes).name, fixes, results
+    report = plain_report(args.dataset.name, lab, findings, verdicts, notes, ready)
+    output.write_text(report, "utf-8")
     output.with_suffix(".json").write_text(findings_json(findings, verdicts, lab), "utf-8")
     for finding, verdict in zip(findings, verdicts, strict=True):
         if verdict.is_confirmed:
@@ -251,6 +266,8 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
     if not any(verdict.is_confirmed for verdict in verdicts):
         print(nothing_found(lab))
     print(f"Projenizde {args.opened.search_count} arama yapıldı")
+    if ready:
+        print(f"Hazır düzeltme kodu: {output.with_name(ready[0])}")
     print(f"Rapor: {output} (programlar için: {output.with_suffix('.json').name})")
     return 0
 

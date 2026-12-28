@@ -105,6 +105,8 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 | Tweet oranlarıyla ağırlıklı tek "gerçekçi kayıp" puanı eklenmedi | Oranlar hatalı kelimelerin dağılımı, sorguların değil; büyük harf hiç ölçülmemiş. Tek sayı yanıltır |
 | Dört yeni yazım hatası ayrı aşamada denenir | Asıl listeye eklemek 3. sınavın ve yöntem yarışlarının sonucunu geçersiz kılardı |
 | "Birkaç hata bir arada" denemesi eklenmedi | Önceden yazılan kural 9 projenin 7'sini istiyordu, 6'sında sağlandı |
+| Hazır kod, ölçen kodun kaynağından üretilir | Elle yazılmış kopya zamanla ölçülenden ayrılırdı; test ikisinin aynı sonucu verdiğini gösterir |
+| Hazır koddaki düzeltmeler birlikte de ölçülür | Tek tek işe yarayanlar birbirini bozabilir; bozarsa yalnızca en çok açığı onaran verilir |
 | Belgeye benzeyen soru uyarısı eklenmedi | Yedi projede kanıtlanmadı (p = 0,11) |
 
 ## Bitti: görülmemiş projelerde kanıt

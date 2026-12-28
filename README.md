@@ -119,7 +119,17 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 
 ## Onardığı yazım hataları
 
-Rapor, işe yarayan düzeltmeyi sizin sorularınızda deneyerek önerir:
+Rapor, işe yarayan düzeltmeyi sizin sorularınızda deneyerek önerir ve **hazır kodunu** verir:
+`dedektif/duzeltme.py`. Ek paket istemez, projenize kopyalayıp aramadan önce çağırırsınız:
+
+```python
+from duzeltme import Duzeltici
+
+duzelt = Duzeltici(metinler)  # aranan bütün parçaların metni; bir kez kurulur
+sonuclar = arama(duzelt(soru))
+```
+
+Bu dosya, ölçümde çalışan kodun aynısıdır; birden çok düzeltme varsa birlikte de ölçülür.
 
 | Hata | Düzeltme | Sınanması |
 |---|---|---|

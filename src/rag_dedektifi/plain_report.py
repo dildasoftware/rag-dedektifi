@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from itertools import count
 
 from rag_dedektifi.fixes import TARGETED_FIX_FOR, TARGETED_FIXES
-from rag_dedektifi.lab import MIN_LOSS, VERIFY_SEEDS, Experiment, Finding, Lab, Verdict
+from rag_dedektifi.lab import MIN_LOSS, VERIFY_SEEDS, Experiment, Finding, FixEffect, Lab, Verdict
 from rag_dedektifi.metrics import wilson_interval
 from rag_dedektifi.report import verdict_text
 from rag_dedektifi.variations import ALL_COMPONENTS, EXTRA_COMPONENTS
@@ -125,8 +125,51 @@ def _quiet_table(lab: Lab, singles: dict[str, Experiment], names: list[str]) -> 
     ]
 
 
+def _ready_section(
+    file: str, fixes: Sequence[str], results: Sequence[tuple[Finding, FixEffect, float]]
+) -> list[str]:
+    module = file.removesuffix(".py")
+    lines = [
+        "## Hazır kod",
+        "",
+        f"`{file}` dosyası bu düzeltmeleri içerir: {', '.join(fixes)}. Ek paket istemez; projenize "
+        "kopyalayın:",
+        "",
+        "```python",
+        f"from {module} import Duzeltici",
+        "",
+        "duzelt = Duzeltici(metinler)  # aranan bütün parçaların metni; bir kez kurulur",
+        "sonuclar = arama(duzelt(soru))",
+        "```",
+        "",
+        "Dosyadaki kod, ölçülen kodun aynısıdır. "
+        + ("Düzeltmeler birlikte de denendi:" if len(fixes) > 1 else "Sonucu:"),
+        "",
+        "| Yazım | Kayıp | Geri gelen | Yeni kayıp |",
+        "|---|---:|---:|---:|",
+    ]
+    lines += [
+        f"| {_title(finding)} | {_number(loss)} | {_number(effect.recovered)} | "
+        f"{_number(effect.newly_lost)} |"
+        for finding, effect, loss in results
+    ]
+    clean = results[0][1]  # düzgün yazımdaki etki yazım hatasına bağlı değil
+    return [
+        *lines,
+        "",
+        f"Düzgün yazılmış sorularda {_number(clean.clean_gained)} soru kazandırdı, "
+        f"{_number(clean.clean_lost)} soru kaybettirdi.",
+        "",
+    ]
+
+
 def plain_report(
-    name: str, lab: Lab, findings: Sequence[Finding], verdicts: Sequence[Verdict], notes: list[str]
+    name: str,
+    lab: Lab,
+    findings: Sequence[Finding],
+    verdicts: Sequence[Verdict],
+    notes: list[str],
+    ready: tuple[str, Sequence[str], Sequence[tuple[Finding, FixEffect, float]]] | None = None,
 ) -> str:
     pairs = list(zip(findings, verdicts, strict=True))
     weak = [(f, v) for f, v in pairs if not f.fixes and v.is_confirmed]
@@ -173,6 +216,8 @@ def plain_report(
     if useless:
         lines += ["İşe yaramayanlar:", ""]
         lines += [*(f"- {f.fixes[0]}: {_title(f)}" for f in useless), ""]
+    if ready:
+        lines += _ready_section(*ready)
     if unsure:
         lines += ["## İlk denemede kaybettiren, yeni denemelerde doğrulanmayanlar", ""]
         lines += [*(f"- {_title(finding)}" for finding in unsure), ""]

@@ -249,24 +249,34 @@ class _Prepared:
         return self._engine.search(query, limit)
 
 
+def plan(fixes: Collection[str]) -> list[tuple[type | None, dict[str, bool]]]:
+    """Sorgunun geçeceği adımlar, sırayla: (sınıf, seçenekler). None: küçük harfe çevirme.
+
+    Ölçüm de kullanıcıya verilen hazır kod da adımları buradan alır.
+    """
+    if unknown := set(fixes) - QUERY_FIXES.keys() - TARGETED_FIXES.keys():
+        raise ValueError(f"sorgu tarafında yapılamayan düzeltme: {', '.join(sorted(unknown))}")
+    steps: list[tuple[type | None, dict[str, bool]]] = []
+    if "uzayan_kisaltma" in fixes:
+        steps.append((StretchedLetters, {}))
+    if "ayrik_birlestirme" in fixes:
+        steps.append((WordJoiner, {}))
+    if "bitisik_ayirma" in fixes:
+        steps.append((WordSplitter, {}))
+    if set(fixes) - {"bitisik_ayirma", "kucuk_harfe_cevir"}:
+        options = {"short": "kisa_duzeltme" in fixes, "two": "iki_harf_duzeltme" in fixes}
+        steps.append((SpellingRepair, options))
+    if "kucuk_harfe_cevir" in fixes:
+        steps.append((None, {}))
+    return steps
+
+
 def with_query_fixes(
     corpus: Mapping[str, Passage], engine: Retriever, fixes: Collection[str]
 ) -> Retriever:
     """Hazır bir aramaya, yalnızca sorguyu değiştiren düzeltmeleri ekler."""
-    if unknown := set(fixes) - QUERY_FIXES.keys() - TARGETED_FIXES.keys():
-        raise ValueError(f"sorgu tarafında yapılamayan düzeltme: {', '.join(sorted(unknown))}")
-    steps: list[Callable[[str], str]] = []
     texts = [f"{p.title} {p.text}" for p in corpus.values()]
-    if "uzayan_kisaltma" in fixes:
-        steps.append(StretchedLetters(texts))
-    if "ayrik_birlestirme" in fixes:
-        steps.append(WordJoiner(texts))
-    if "bitisik_ayirma" in fixes:
-        steps.append(WordSplitter(texts))
-    if set(fixes) - {"bitisik_ayirma", "kucuk_harfe_cevir"}:
-        steps.append(SpellingRepair(texts, "kisa_duzeltme" in fixes, "iki_harf_duzeltme" in fixes))
-    if "kucuk_harfe_cevir" in fixes:
-        steps.append(lower_tr)
+    steps = [lower_tr if kind is None else kind(texts, **options) for kind, options in plan(fixes)]
     return _Prepared(engine, steps)
 
 

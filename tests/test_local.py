@@ -102,7 +102,7 @@ def test_check_then_inspect(project, capsys):
     assert absent.endswith("noktalama işaretleri yazılmaz; bütün harfler küçük yazılır.")
     # Yalnızca kullanıcının klasörüne yazılır.
     names = {p.name for p in (project / "dedektif").iterdir()} - {"__pycache__"}
-    assert names == {"arama.py", "sorular.csv", "rapor.md", "rapor.json"}
+    assert names == {"arama.py", "sorular.csv", "duzeltme.py", "rapor.md", "rapor.json"}
 
 
 def test_few_questions_are_warned_before_measuring(project, capsys):
