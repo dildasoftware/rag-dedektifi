@@ -7,7 +7,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 - Yedi projenin kelime araması, altı projenin modelli araması bağlı ve ölçüldü.
 - Sekizinci proje (`ilacasistani`) sahibinin izniyle bağlandı; 53 sorusu onaylı.
-- 11 bozulma, dış projelerde 2 düzeltme sınanabiliyor.
+- `inspect` 15 bozulma ve 7 düzeltme deniyor; ajan ve yöntem yarışları ilk 11 bozulmayı kullanıyor.
 - Kelime aramasında önerilen seçici `ucb-hafiza`, modelli aramada `ucb`. İkisi de dil modeli
   kullanmaz.
 - Hiç görülmemiş sekiz proje kolay yolla bağlandı, yalnızca düzgün yazımla denendi
@@ -76,8 +76,9 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 ## Sıradaki görev: 0.1.0 sürümünü yayımlamak
 
 Paket ve yayın akışı hazır ([yayin.md](yayin.md)). 28 Aralık 2026'da README baştan yazıldı: sonuç ve sınırlar öne,
-geliştirici bölümleri [gelistirme.md](gelistirme.md) sayfasına alındı. `src/` değişmedi; yayımlanacak araç, 3. sınavdan
-geçen kodun aynısı. PyPI'da yayımlamak herkese açık ve geri alınması
+geliştirici bölümleri [gelistirme.md](gelistirme.md) sayfasına alındı. Aynı gün dört yeni yazım hatası ve düzeltmesi eklendi
+([yeni-hatalar.md](yeni-hatalar.md)); 3. sınavdan geçen inceleme aynen duruyor, yeniler ondan sonra çalışıyor.
+Dilara yayını, araç geliştirilene kadar bekletiyor (28 Aralık 2026). PyPI'da yayımlamak herkese açık ve geri alınması
 zor olduğu için Dilara'nın onayını ve kendi PyPI hesabını bekler.
 
 Kabul ölçütleri:
@@ -102,6 +103,8 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 | Rapor, yazım hatasını onarmayan düzeltmeyi ayrı yazar | Gerçek denemede sıfır onarıma "işe yarıyor" deniyordu |
 | `bitisik_ayirma` düzeltmesi eklendi | Önceden yazılmış kuralın üç koşulu da sağlandı ([bitisik-yazim.md](bitisik-yazim.md)) |
 | Tweet oranlarıyla ağırlıklı tek "gerçekçi kayıp" puanı eklenmedi | Oranlar hatalı kelimelerin dağılımı, sorguların değil; büyük harf hiç ölçülmemiş. Tek sayı yanıltır |
+| Dört yeni yazım hatası ayrı aşamada denenir | Asıl listeye eklemek 3. sınavın ve yöntem yarışlarının sonucunu geçersiz kılardı |
+| "Birkaç hata bir arada" denemesi eklenmedi | Önceden yazılan kural 9 projenin 7'sini istiyordu, 6'sında sağlandı |
 | Belgeye benzeyen soru uyarısı eklenmedi | Yedi projede kanıtlanmadı (p = 0,11) |
 
 ## Bitti: görülmemiş projelerde kanıt

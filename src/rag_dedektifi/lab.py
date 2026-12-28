@@ -14,7 +14,13 @@ from rag_dedektifi.evaluation import Retriever
 from rag_dedektifi.failure import DEFAULT_K, first_relevant_rank
 from rag_dedektifi.fixes import FIXES
 from rag_dedektifi.metrics import wilson_interval
-from rag_dedektifi.variations import COMPONENTS, CONFLICTS, combine, known_words
+from rag_dedektifi.variations import (
+    ALL_COMPONENTS,
+    COMPONENTS,
+    CONFLICTS,
+    combine,
+    known_words,
+)
 
 VERIFY_SEEDS = range(1001, 1006)
 MIN_LOSS = 0.10  # Bundan küçük kayıp, bu kadar küçük bir sette bulgu sayılmaz.
@@ -264,12 +270,12 @@ class Lab:
         """Adları denetler ve sabit sıraya koyar: aynı deney hep aynı adla kaydedilir."""
         if not components:
             raise LabError("en az bir bozulma seçilmeli")
-        if unknown := set(components) - COMPONENTS.keys():
+        if unknown := set(components) - ALL_COMPONENTS.keys():
             raise LabError(f"bilinmeyen bozulma: {', '.join(sorted(unknown))}")
         if unknown := set(fixes) - set(self.allowed_fixes):
             raise LabError(f"bilinmeyen düzeltme: {', '.join(sorted(unknown))}")
         return (
-            tuple(name for name in COMPONENTS if name in components),
+            tuple(name for name in ALL_COMPONENTS if name in components),
             tuple(name for name in self.allowed_fixes if name in fixes),
         )
 

@@ -48,6 +48,7 @@ from rag_dedektifi.local import (
 )
 from rag_dedektifi.local import warnings as quality_notes
 from rag_dedektifi.plain_report import (
+    extra_findings,
     nothing_found,
     plain_report,
     questions_needed,
@@ -65,6 +66,7 @@ from rag_dedektifi.report import (
 )
 from rag_dedektifi.stress import stress_repeated
 from rag_dedektifi.text import ANALYZERS
+from rag_dedektifi.variations import EXTRA_COMPONENTS
 from rag_dedektifi.wiki_eval import write_wiki_dataset
 
 DIST = "rag-dedektifi"
@@ -188,11 +190,11 @@ def run_check(dataset: Dataset, args: argparse.Namespace) -> int:
         return 1
     for note in quality_notes(found, dataset):
         print(f"DİKKAT {note}")
-    # Denediğimiz projelerde inceleme, bulunan soru başına 14-42 arama yaptı.
-    fewest, most = (max(1, round(n * found * seconds / 60)) for n in (15, 45))
+    # Denediğimiz projelerde inceleme, bulunan soru başına 17-70 arama yaptı.
+    fewest, most = (max(1, round(n * found * seconds / 60)) for n in (15, 70))
     minutes = f"{fewest}-{most}" if fewest < most else f"{most}"
     print(
-        f"İnceleme genelde {15 * found}-{45 * found} arama yapar (yaklaşık {minutes} dakika). "
+        f"İnceleme genelde {15 * found}-{70 * found} arama yapar (yaklaşık {minutes} dakika). "
         "Aramanız ücretli ya da yavaşsa sınır koyun: "
         f"--max-searches {max(500, 10 * total)}"
     )
@@ -227,6 +229,19 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
         left = "; ".join(verdict_name(finding) for finding in planned[len(findings) :])
         notes.append(f"Arama sınırı ({limit}) dolduğu için sınanamayanlar: {left}.")
         print(f"DİKKAT {notes[-1]}")
+    else:
+        # Ayrı aşama: yukarıdaki sonuçlar, bu yazımlar hiç denenmemiş gibi kalır.
+        waiting = list(EXTRA_COMPONENTS)
+        try:
+            while waiting:
+                for finding in extra_findings(lab, waiting[0]):
+                    verdicts.append(lab.verify(finding))
+                    findings.append(finding)
+                waiting.pop(0)
+        except SearchLimitReached:
+            left = "; ".join(EXTRA_COMPONENTS[name][1] for name in waiting)
+            notes.append(f"Arama sınırı ({limit}) dolduğu için denenmeyen ek yazımlar: {left}.")
+            print(f"DİKKAT {notes[-1]}")
     output = args.project / LOCAL_FOLDER / "rapor.md"
     output.write_text(plain_report(args.dataset.name, lab, findings, verdicts, notes), "utf-8")
     output.with_suffix(".json").write_text(findings_json(findings, verdicts, lab), "utf-8")

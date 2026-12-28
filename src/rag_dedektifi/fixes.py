@@ -25,9 +25,22 @@ QUERY_FIXES = {
     "yazim_duzeltme": FIXES["yazim_duzeltme"],
 }
 # Tek bir yazım hatası için; ajanın deney listesine girmez, yalnızca o açık çıkınca sınanır.
+# Son dördü yazım düzeltmeyi de içerir: öyle ölçüldüler (docs/yeni-hatalar.md).
 TARGETED_FIXES = {
     "bitisik_ayirma": "sorguda bitişik yazılmış iki kelime, dokümanlardaki kelimelere göre ayrılır",
+    "uzayan_kisaltma": "sorguda üç ve daha çok yinelenen ünlü kısaltılır, sonra yazım düzeltilir",
+    "ayrik_birlestirme": "sorguda ikiye ayrılmış kelime, birleşiği dokümanlarda geçiyorsa "
+    "birleştirilir, sonra yazım düzeltilir",
+    "kisa_duzeltme": "yazım düzeltme, üç harfli kelimeleri de tek aday varsa düzeltir",
+    "iki_harf_duzeltme": "yazım düzeltme, iki harfi yanlış kelimeyi de tek aday varsa düzeltir",
 }
+TARGETED_FIX_FOR = dict(
+    zip(
+        ("bosluk_eksik", "uzayan_harf", "ayri_yazma", "kisa_kelime", "iki_harf"),
+        TARGETED_FIXES,
+        strict=True,
+    )
+)
 
 _WORD = re.compile(r"[^\W\d_]+")
 _LETTERS = "abcdefghijklmnopqrstuvwxyz"
@@ -38,9 +51,14 @@ class SpellingRepair:
 
     Önce yalnızca Türkçe harfleri eksik olanı arar (yanik → yanık), sonra tek harf hatasını
     (ynık → yanık). Sözlük yalnızca dokümanlardan kurulur; sorulara bakmaz.
+
+    `short` üç harfli kelimeye (kza → kaza), `two` iki hataya (bşavruu → başvuru) da bakar.
+    İkisi de belirsizse dokunmaz.
     """
 
-    def __init__(self, texts: Collection[str]) -> None:
+    def __init__(self, texts: Collection[str], short: bool = False, two: bool = False) -> None:
+        self._short, self._two = short, two
+        self._cache: dict[str, str] = {}
         counts = Counter(word for text in texts for word in _WORD.findall(lower_tr(text)))
         self._known = set(counts)
         self._spelling: dict[str, str] = {}
@@ -56,11 +74,14 @@ class SpellingRepair:
         plain = fold(word)
         if plain in self._spelling:
             return self._spelling[plain]
+        if self._short and len(plain) == 3 and plain not in _FOLDED_SMALL:
+            options = _missing_or_swapped(plain) & self._spelling.keys()
+            return self._spelling[options.pop()] if len(options) == 1 else word
         if len(plain) < 4:
             return word
         near = _one_edit_away(plain) & self._spelling.keys()
         if not near:
-            return word
+            return self._two_edits(word, plain) if self._two and len(plain) >= 5 else word
 
         def order(candidate: str) -> tuple[int, int, str]:
             # Türkçede ekler sonda: ortak başlangıcı uzun olan, aynı kökten gelme olasılığı
@@ -69,6 +90,23 @@ class SpellingRepair:
             return (-shared, -self._frequency[candidate], candidate)
 
         return self._spelling[min(near, key=order)]
+
+    def _two_edits(self, word: str, plain: str) -> str:
+        """İki adım uzaktaki adaylar yalnızca ekleriyle ayrılıyorsa (ilk 5 harf) en sık geçeni."""
+        if word not in self._cache:  # büyük sözlükte tek kelime için binlerce aday var
+            options = [
+                known
+                for known in self._spelling
+                if known[0] == plain[0]
+                and abs(len(known) - len(plain)) <= 2
+                and _distance(known, plain) == 2
+            ]
+            if len({option[:5] for option in options}) == 1:
+                best = min(options, key=lambda option: (-self._frequency[option], option))
+                self._cache[word] = self._spelling[best]
+            else:
+                self._cache[word] = word
+        return self._cache[word]
 
     def __call__(self, text: str) -> str:
         return _WORD.sub(self._repair_word, text)
@@ -79,6 +117,57 @@ _SMALL_WORDS = frozenset(
     "mi mı mu mü ne kaç kim nasıl neden nerede hangi hangisi bu şu bir ve de da ki için ile en çok "
     "var yok".split()
 )
+_FOLDED_SMALL = frozenset(fold(word) for word in _SMALL_WORDS)
+
+
+class StretchedLetters:
+    """Üç ve daha çok yinelenen ünlüyü kısaltır; ikilisi belgelerde geçiyorsa ikiye (saaat → saat).
+
+    Belgelerde geçen kelimeye ve Roma rakamına (III, VIII) dokunmaz.
+    """
+
+    _RUN = re.compile(r"([aeıioöuüAEIİOÖUÜ])\1{2,}")
+
+    def __init__(self, texts: Collection[str]) -> None:
+        self._known = {fold(word) for text in texts for word in _WORD.findall(text)}
+
+    def _shorten(self, match: re.Match[str]) -> str:
+        word = match.group()
+        if fold(word) in self._known or re.fullmatch("[IVXLCDM]+", word):
+            return word
+        double = self._RUN.sub(r"\1\1", word)
+        return double if fold(double) in self._known else self._RUN.sub(r"\1", word)
+
+    def __call__(self, text: str) -> str:
+        return _WORD.sub(self._shorten, text)
+
+
+class WordJoiner:
+    """İkiye ayrılmış kelimeyi birleştirir: her kes → herkes.
+
+    Yalnızca birleşiği dokümanlarda geçiyor ve parçalardan en az biri tanınmıyorsa. "bir çok"
+    gibi iki yarısı da kelime olan yazıma dokunmaz.
+    """
+
+    def __init__(self, texts: Collection[str]) -> None:
+        self._known = {fold(word) for text in texts for word in _WORD.findall(text)}
+
+    def _is_word(self, part: str) -> bool:
+        return fold(part) in self._known or fold(part) in _FOLDED_SMALL
+
+    def __call__(self, text: str) -> str:
+        parts, i = re.split(r"([^\W\d_]+)", text), 1
+        while i + 2 < len(parts):
+            first, gap, second = parts[i : i + 3]
+            if (
+                gap == " "
+                and fold(first + second) in self._known
+                and not (self._is_word(first) and self._is_word(second))
+            ):
+                parts[i : i + 3] = [first + second]
+            else:
+                i += 2
+        return "".join(parts)
 
 
 class WordSplitter:
@@ -125,6 +214,28 @@ def _one_edit_away(word: str) -> set[str]:
     return deletes | swaps | replaces | inserts
 
 
+def _missing_or_swapped(word: str) -> set[str]:
+    """Bir harfi eksik ya da iki komşu harfi yer değiştirmiş kelimenin asılları; ilk harf sabit."""
+    missing = {word[:i] + c + word[i:] for i in range(1, len(word) + 1) for c in _LETTERS}
+    swapped = {word[:i] + word[i + 1] + word[i] + word[i + 2 :] for i in range(1, len(word) - 1)}
+    return missing | swapped
+
+
+def _distance(a: str, b: str) -> int:
+    """Ekleme, silme, değiştirme ve komşu harflerin yer değiştirmesi birer adım sayılır."""
+    before_last: list[int] = []
+    last = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        row = [i]
+        for j, y in enumerate(b, 1):
+            best = min(last[j] + 1, row[-1] + 1, last[j - 1] + (x != y))
+            if i > 1 and j > 1 and x == b[j - 2] and a[i - 2] == y:
+                best = min(best, before_last[j - 2] + 1)
+            row.append(best)
+        before_last, last = last, row
+    return last[-1]
+
+
 class _Prepared:
     """Sorguyu bir dizi adımdan geçirip asıl aramaya verir."""
 
@@ -145,10 +256,15 @@ def with_query_fixes(
     if unknown := set(fixes) - QUERY_FIXES.keys() - TARGETED_FIXES.keys():
         raise ValueError(f"sorgu tarafında yapılamayan düzeltme: {', '.join(sorted(unknown))}")
     steps: list[Callable[[str], str]] = []
+    texts = [f"{p.title} {p.text}" for p in corpus.values()]
+    if "uzayan_kisaltma" in fixes:
+        steps.append(StretchedLetters(texts))
+    if "ayrik_birlestirme" in fixes:
+        steps.append(WordJoiner(texts))
     if "bitisik_ayirma" in fixes:
-        steps.append(WordSplitter([f"{p.title} {p.text}" for p in corpus.values()]))
-    if "yazim_duzeltme" in fixes:
-        steps.append(SpellingRepair([f"{p.title} {p.text}" for p in corpus.values()]))
+        steps.append(WordSplitter(texts))
+    if set(fixes) - {"bitisik_ayirma", "kucuk_harfe_cevir"}:
+        steps.append(SpellingRepair(texts, "kisa_duzeltme" in fixes, "iki_harf_duzeltme" in fixes))
     if "kucuk_harfe_cevir" in fixes:
         steps.append(lower_tr)
     return _Prepared(engine, steps)

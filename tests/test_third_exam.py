@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from rag_dedektifi.cli import main
+from rag_dedektifi.variations import COMPONENTS
 
 FOLDER = Path(__file__).parents[1] / "betikler"
 if not FOLDER.exists():
@@ -61,7 +62,7 @@ def test_report_lists_every_tried_corruption(exam, tmp_path):
     rows = json.loads((tmp_path / "p/dedektif/rapor.json").read_text(encoding="utf-8"))
     losses = exam.rapordan(rows)
     report = (tmp_path / "p/dedektif/rapor.md").read_text(encoding="utf-8")
-    assert "Bütçe yetmediği için denenmedi" in report or len(losses) == 11
+    assert "Bütçe yetmediği için denenmedi" in report or losses.keys() >= COMPONENTS.keys()
     assert {r["karar"] for r in rows} >= {"DOĞRULANDI", "BELİRGİN AÇIK YOK"}
     assert all(0 <= loss <= 1 for loss in losses.values())
 

@@ -87,7 +87,7 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 - **Belge ve sorularınız bilgisayarınızda kalır.** Araç hiçbir yere veri göndermez; kendi aramanız bir
   API çağırıyorsa o çağrılar sürer.
 - **Aramanız ücretli ya da yavaşsa sınır koyun:** `rag-dedektifi inspect . --max-searches 500`. Bu sayı aşılmaz;
-  sınır dolunca o ana kadarki sonuçlar rapora yazılır. Sınırsızken inceleme genelde soru başına 15-45
+  sınır dolunca o ana kadarki sonuçlar rapora yazılır. Sınırsızken inceleme genelde soru başına 15-70
   arama yapar.
 - **Projeniz Python değilse** (Node.js, C#...) aramanızı HTTP ile çağırın:
 
@@ -125,11 +125,15 @@ Rapor, işe yarayan düzeltmeyi sizin sorularınızda deneyerek önerir:
 |---|---|---|
 | "yanik" (Türkçe harfsiz) | `yazim_duzeltme`: belgelerinizdeki yazıma çevirir | Sekiz projenin yeni sorularında |
 | "hangişehirde" (bitişik) | `bitisik_ayirma`: iki yarısı da belgelerinizdeyse ayırır | [Yedi projede](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/bitisik-yazim.md) 47 kaybın 37'si geri geldi, 374 düzgün soru bozulmadı |
+| "çoook" (uzatılan harf) | `uzayan_kisaltma`: üç ve daha çok yinelenen ünlüyü kısaltır | [Dokuz projede](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/yeni-hatalar.md) 92 kaybın 83'ü geri geldi |
+| "her kes" (ayrı yazılan) | `ayrik_birlestirme`: birleşiği belgelerinizdeyse birleştirir | Aynı projelerde 94 kaybın 64'ü geri geldi |
+| "bşavruu" (iki harf hatası) | `iki_harf_duzeltme`: yalnızca tek aday varsa düzeltir | 92 kaybın 38'i geri geldi, 2 yeni kayıp; etkisi projeye göre değişiyor |
+| "kza" (kısa kelime) | `kisa_duzeltme`: yalnızca tek aday varsa düzeltir | 51 kaybın 13'ü geri geldi; en zayıf düzeltme |
 | "YANIK" (büyük harf) | `kucuk_harfe_cevir`: Türkçe kurala göre küçültür | Modelli aramalarda |
 
 **Yakın bir çalışma:** [turkish-rag-eval](https://github.com/RizgarOzan/turkish-rag-eval) da Türkçe harfsiz ve büyük harfli
 yazımı ölçüyor ve kendi 58 sorusunda kaybın çoğunu geri getiren bir düzeltici sunuyor. RAG Dedektifi ise sizin
-aramanızda çalışır, 11 yazım bozulmasını dener ve bulguyu yeni denemelerle doğrular.
+aramanızda çalışır, 15 yazım bozulmasını dener ve bulguyu yeni denemelerle doğrular.
 
 ## Genel bir yapay zekâdan farkı ne?
 
@@ -154,6 +158,7 @@ saklanan sorularla karşılaştırıldı.
 |---|---:|---:|
 | Kayıp tahmininde ortalama yanılma | **3,7 puan** | 10,2 puan |
 
+- Sınav ilk 11 yazım bozulmasıyla yapıldı. Sonradan eklenen dördü ayrı ölçüldü ve o sonuçları değiştirmiyor.
 - Sekiz projenin sekizinde araç önde (p = 0,008). Yazımı onardığını söylediği düzeltmeler de sekizinde kazandırdı.
 - "DOĞRULANDI" dediği 44 kaybın 43'ü, saklanan sorularda da en az %5 çıktı.
 

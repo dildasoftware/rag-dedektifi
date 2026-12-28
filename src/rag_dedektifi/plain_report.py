@@ -4,11 +4,11 @@ import math
 from collections.abc import Sequence
 from itertools import count
 
-from rag_dedektifi.fixes import TARGETED_FIXES
+from rag_dedektifi.fixes import TARGETED_FIX_FOR, TARGETED_FIXES
 from rag_dedektifi.lab import MIN_LOSS, VERIFY_SEEDS, Experiment, Finding, Lab, Verdict
 from rag_dedektifi.metrics import wilson_interval
 from rag_dedektifi.report import verdict_text
-from rag_dedektifi.variations import COMPONENTS
+from rag_dedektifi.variations import ALL_COMPONENTS, EXTRA_COMPONENTS
 
 FIXED_WEAKNESSES = 3  # düzeltmelerin sınandığı en büyük açık sayısı
 FIX_ADVICE = {
@@ -18,6 +18,14 @@ FIX_ADVICE = {
     "yaklaştırın (yanik → yanık).",
     "bitisik_ayirma": "Belgelerinizde geçmeyen bir kelimeyi, iki yarısı da geçiyorsa ayırın "
     "(hangişehirde → hangi şehirde).",
+    "uzayan_kisaltma": "Üç ve daha çok yinelenen ünlüyü kısaltın (çoook → çok), sonra yazım "
+    "düzeltmeyi uygulayın.",
+    "ayrik_birlestirme": "İkiye ayrılmış kelimeyi, birleşiği belgelerinizde geçiyorsa birleştirin "
+    "(her kes → herkes), sonra yazım düzeltmeyi uygulayın.",
+    "kisa_duzeltme": "Yazım düzeltmeyi üç harfli kelimelere de uygulayın, ama yalnızca tek aday "
+    "varsa (kza → kaza).",
+    "iki_harf_duzeltme": "Yazım düzeltmede iki harfi yanlış kelimeye de bakın, ama yalnızca tek "
+    "aday varsa (bşavruu → başvuru).",
 }
 SPACE = "bosluk_eksik"
 
@@ -46,8 +54,18 @@ def user_findings(lab: Lab) -> list[Finding]:
     return [Finding(e.components) for e in weak] + fixes
 
 
+def extra_findings(lab: Lab, name: str) -> list[Finding]:
+    """Araştırma bittikten sonra denenen yazım: kaybı büyükse kendisi ve ona özel düzeltmesi."""
+    if name not in EXTRA_COMPONENTS:
+        raise ValueError(f"{name} ek bir yazım değil")
+    lab.budget = lab.spent + lab.cost((name,))  # asıl araştırmanın bütçesine dokunmaz
+    if not lab.run((name,)).is_notable:
+        return []
+    return [Finding((name,)), Finding((name,), (TARGETED_FIX_FOR[name],))]
+
+
 def _title(finding: Finding) -> str:
-    text = " + ".join(COMPONENTS[c][1] for c in finding.components)
+    text = " + ".join(ALL_COMPONENTS[c][1] for c in finding.components)
     return {"i": "İ", "ı": "I"}.get(text[0], text[0].upper()) + text[1:]
 
 
@@ -159,10 +177,10 @@ def plain_report(
         lines += ["## İlk denemede kaybettiren, yeni denemelerde doğrulanmayanlar", ""]
         lines += [*(f"- {_title(finding)}" for finding in unsure), ""]
     singles = {e.components[0]: e for e in lab.measured if not e.fixes and len(e.components) == 1}
-    harmless = [c for c in COMPONENTS if c in singles and not singles[c].is_notable]
+    harmless = [c for c in ALL_COMPONENTS if c in singles and not singles[c].is_notable]
     quiet = [c for c in harmless if singles[c].changed]
-    absent = [COMPONENTS[c][1] for c in harmless if not singles[c].changed]
-    untried = [COMPONENTS[c][1] for c in COMPONENTS if c not in singles]
+    absent = [ALL_COMPONENTS[c][1] for c in harmless if not singles[c].changed]
+    untried = [ALL_COMPONENTS[c][1] for c in ALL_COMPONENTS if c not in singles]
     lines += ["## Belirgin açık görülmeyen yazımlar", ""]
     lines += _quiet_table(lab, singles, quiet) if quiet else ["Yok."]
     if absent:

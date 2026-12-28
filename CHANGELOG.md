@@ -10,7 +10,8 @@
 - **`rapor.json`:** denenip belirgin kayıp çıkmayan yazımları da "BELİRGİN AÇIK YOK" diye yazar.
 - **`questions`:** soru dosyası olmayan projeler için belgelerden rastgele parça seçer, yazılan
   soruları denetler. Soruyu siz ya da seçtiğiniz bir yapay zekâ yazar.
-- **11 yazım bozulması ve üç düzeltme:** küçük harfe çevirme, yazım düzeltme ve bitişik kelimeyi ayırma.
+- **15 yazım bozulması ve yedi düzeltme:** küçük harfe çevirme, yazım düzeltme, bitişik kelimeyi ayırma, uzatılan harfi
+  kısaltma, ayrı yazılan kelimeyi birleştirme, kısa kelimeyi ve iki harf hatasını düzeltme.
 - **Rapor:** bir düzeltme yazım hatasını onarmıyor, yalnızca düzgün yazımda kazandırıyorsa bunu
   ayrıca söyler. Her bulgu yeni denemelerle sınanır; az soruya dayanan bulgu "SINIRDA" diye işaretlenir.
   Açık çıkmazsa ne kadar büyük bir kaybın gözden kaçabileceği yazılır.
@@ -19,5 +20,5 @@
 
 **Bilinen sınırlar:** Bulduğu açıklar, geliştirmede kullanılan sekiz projenin yeni sorularında
 doğrulandı. Hiç görülmemiş sekiz projede de kaybı, projeyi ölçmeden yapılan tahminden iyi buldu
-(p = 0,008); bu projeler mevzuat ağırlıklıydı ve soruları yapay zekâ yazdı. Yalnızca doğru parçanın
+(p = 0,008; ilk 11 yazımla); bu projeler mevzuat ağırlıklıydı ve soruları yapay zekâ yazdı. Yalnızca doğru parçanın
 bulunup bulunmadığını ölçer, üretilen cevabı ölçmez.

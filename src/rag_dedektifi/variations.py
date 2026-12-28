@@ -125,6 +125,53 @@ def ascii_partial(text: str, rng: random.Random) -> str:
     return _outside_protected(text, change)
 
 
+def _edit_word_of(
+    text: str, rng: random.Random, suits: Callable[[str], bool], edit: Callable[[str], str]
+) -> str:
+    words = [word for word in _editable_words(text, minimum=3) if suits(word.group())]
+    if not words:
+        return text
+    word = rng.choice(words)
+    return text[: word.start()] + edit(word.group()) + text[word.end() :]
+
+
+def _slip(word: str, rng: random.Random) -> str:
+    """İlk harfe dokunmadan bir harfi siler ya da iki komşu harfin yerini değiştirir."""
+    if len(word) > 3 and rng.random() < 0.5:
+        i = rng.randrange(1, len(word))
+        return word[:i] + word[i + 1 :]
+    i = rng.randrange(1, len(word) - 1)
+    return word[:i] + word[i + 1] + word[i] + word[i + 2 :]
+
+
+def stretched(text: str, rng: random.Random) -> str:
+    """Bir ünlüyü uzatır: çok → çoook."""
+
+    def edit(word: str) -> str:
+        i = rng.choice([i for i, letter in enumerate(word) if lower_tr(letter) in _VOWEL])
+        return word[:i] + word[i] * rng.choice((3, 4, 5)) + word[i + 1 :]
+
+    return _edit_word_of(text, rng, lambda w: any(h in _VOWEL for h in lower_tr(w)), edit)
+
+
+def split_word(text: str, rng: random.Random) -> str:
+    """Kelimenin ortasına boşluk koyar: herkes → her kes."""
+
+    def edit(word: str) -> str:
+        i = rng.randrange(2, len(word) - 1)
+        return f"{word[:i]} {word[i:]}"
+
+    return _edit_word_of(text, rng, lambda w: len(w) >= 5, edit)
+
+
+def short_word_slip(text: str, rng: random.Random) -> str:
+    return _edit_word_of(text, rng, lambda w: len(w) in (3, 4), lambda w: _slip(w, rng))
+
+
+def two_slips(text: str, rng: random.Random) -> str:
+    return _edit_word_of(text, rng, lambda w: len(w) >= 6, lambda w: _slip(_slip(w, rng), rng))
+
+
 def upper(text: str, rng: random.Random) -> str:
     return _outside_protected(text, lambda part: part.translate(_UPPER).upper())
 
@@ -232,8 +279,20 @@ COMPONENTS: dict[str, tuple[Transform, str]] = {
     "kismi_ascii": (ascii_partial, "Türkçe harflerin yaklaşık yarısı ASCII yazılır"),
     "ascii": (ascii_full, "Türkçe harfler hiç kullanılmaz: ş→s, ı→i, ğ→g"),
 }
+# Yalnızca `inspect` dener, araştırma bittikten sonra ve tek başına. Ajan, yöntem yarışları ve
+# sınavlar COMPONENTS ile yapıldı; oraya eklemek onların sonuçlarını değiştirirdi.
+EXTRA_COMPONENTS: dict[str, tuple[Transform, str]] = {
+    "uzayan_harf": (stretched, "bir harf uzatılır: çoook"),
+    "ayri_yazma": (split_word, "bir kelime yanlışlıkla ikiye ayrılır: her kes"),
+    "kisa_kelime": (short_word_slip, "3-4 harfli bir kelimede harf hatası yapılır: kza"),
+    "iki_harf": (two_slips, "bir kelimede iki harf hatası birden yapılır: bşavruu"),
+}
+ALL_COMPONENTS = COMPONENTS | EXTRA_COMPONENTS
 # Başka bir kelime oluşturabilen, bu yüzden bilinen kelimelerle karşılaştırılan bozulmalar.
-_MAY_CHANGE_WORD = {"harf_eksik", "harf_yer_degistirme", "komsu_tus", "okundugu_gibi"}
+_MAY_CHANGE_WORD = {
+    *("harf_eksik", "harf_yer_degistirme", "komsu_tus", "okundugu_gibi"),
+    *("kisa_kelime", "iki_harf"),
+}
 CONFLICTS = ({"buyuk_harf", "kucuk_harf"}, {"ascii", "kismi_ascii"})
 
 
@@ -261,13 +320,13 @@ def combine(
     Bir harf hatası başka bir bilinen kelime oluşturursa yeni bir hata çekilir; 20 denemede
     güvenli hata bulunamazsa o bozulma atlanır.
     """
-    if unknown := set(components) - COMPONENTS.keys():
+    if unknown := set(components) - ALL_COMPONENTS.keys():
         raise ValueError(f"bilinmeyen bozulma: {', '.join(sorted(unknown))}")
     for conflict in CONFLICTS:
         if conflict <= set(components):
             raise ValueError(f"birlikte kullanılamaz: {', '.join(sorted(conflict))}")
     text = query.text
-    for name, (transform, _) in COMPONENTS.items():
+    for name, (transform, _) in ALL_COMPONENTS.items():
         if name not in components:
             continue
         for attempt in range(20):
