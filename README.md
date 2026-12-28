@@ -40,7 +40,9 @@ rag-dedektifi check .     # bağlantıyı düzgün yazılmış sorularla dener
 rag-dedektifi inspect .   # inceler, dedektif/rapor.md dosyasını yazar
 ```
 
-**1. `dedektif/arama.py`** projenizin aramasını çağırır:
+**1. `dedektif/arama.py`** projenizin aramasını çağırır. `init`, Python kodunuzu çalıştırmadan okur; aramaya benzeyen
+işlevleri gösterir ve bu dosyanın sonuna bir başlangıç yazar. Chroma, FAISS, Qdrant, LangChain ya da BM25 kullanıyorsanız
+onlara uygun örneği de ekler. Dosyanın son hali şöyle görünür:
 
 ```python
 from benim_projem import retriever  # kendi modülünüz

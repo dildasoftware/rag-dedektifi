@@ -53,14 +53,20 @@ def is_local(project: Path | None) -> bool:
     return project is not None and (project / FOLDER).is_dir()
 
 
-def create(project: Path) -> list[Path]:
-    """Doldurulacak iki dosyayı yazar. Var olan dosyaya dokunmaz."""
+def create(project: Path, hints: str = "") -> list[Path]:
+    """Doldurulacak iki dosyayı yazar. Var olan dosyaya dokunmaz.
+
+    `hints`: projeye göre öneriler, açıklama satırları olarak arama.py dosyasının sonuna eklenir.
+    """
     if not project.is_dir():
         raise LocalError(f"{project} diye bir klasör yok; projenizin ana klasörünü yazın")
     folder = project / FOLDER
     folder.mkdir(exist_ok=True)
     created = []
-    for name, content in (("arama.py", SEARCH_TEMPLATE), ("sorular.csv", QUESTIONS_TEMPLATE)):
+    for name, content in (
+        ("arama.py", SEARCH_TEMPLATE + hints),
+        ("sorular.csv", QUESTIONS_TEMPLATE),
+    ):
         path = folder / name
         if not path.exists():
             path.write_text(content, encoding="utf-8")

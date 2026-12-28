@@ -28,6 +28,7 @@ from rag_dedektifi.baselines import (
 from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.compare import RUNS, compare, load_scores, record_run, signed_rank_p
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
+from rag_dedektifi.detect import SHOWN, scan, suggestions
 from rag_dedektifi.diagnosis import BELOW, diagnose
 from rag_dedektifi.evaluation import Retriever, evaluate
 from rag_dedektifi.exam import measure
@@ -654,8 +655,18 @@ def main(argv: list[str] | None = None) -> int:
 
 def run(args: argparse.Namespace) -> int:
     if args.command == "init":
-        for path in create(args.project):
+        found = scan(args.project) if args.project.is_dir() else None
+        for path in create(args.project, suggestions(found) if found else ""):
             print(f"Oluşturuldu: {path}")
+        if found.candidates:
+            print("Projenizde aramaya benzeyen işlevler (kodunuz okundu, çalıştırılmadı):")
+            for candidate in found.candidates[:SHOWN]:
+                print(f"  {candidate.title}")
+            print("arama.py dosyasının sonunda ilki için bir başlangıç var; siz denetleyin.")
+        elif found.files:
+            print("Aramayı yapan işlev bulunamadı; dedektif/arama.py dosyasını siz doldurun.")
+        if found.notebooks and not found.candidates:
+            print("Aramanız not defterindeyse (.ipynb) önce bir .py dosyasına taşıyın.")
         print(f"İki dosyayı doldurun, sonra: rag-dedektifi check {args.project}")
         print(f"Hazır sorunuz yoksa arama.py yeter; sonra: rag-dedektifi questions {args.project}")
         return 0

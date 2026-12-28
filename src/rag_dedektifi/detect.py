@@ -8,7 +8,7 @@ import os
 import re
 import warnings
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 _SKIP = {"node_modules", "venv", "env", "site-packages", "__pycache__", "dedektif", "build", "dist"}
@@ -36,7 +36,6 @@ LIBRARIES = {
     "faiss": "faiss",
     "qdrant_client": "qdrant",
     "rank_bm25": "bm25",
-    "bm25s": "bm25",
 }
 
 
@@ -48,6 +47,8 @@ class Candidate:
     name: str
     arguments: tuple[str, ...]
     score: int
+    is_async: bool = False
+    module: str = ""  # projenin kendi içe aktarmasında görülen yol; görülmediyse boş
 
     @property
     def title(self) -> str:
@@ -125,8 +126,15 @@ def _libraries(node: ast.AST) -> Iterator[str]:
     yield from (LIBRARIES[name] for name in modules if name in LIBRARIES)
 
 
+def _imports(node: ast.AST) -> Iterator[tuple[str, str]]:
+    """(ad, modül): projenin kendi kodunda `from modül import ad` nasıl yazılmış?"""
+    if isinstance(node, ast.ImportFrom) and node.module and not node.level:
+        yield from ((alias.name, node.module) for alias in node.names)
+
+
 def scan(project: Path) -> Scan:
     candidates, libraries, files, notebooks = [], {}, 0, 0
+    modules: dict[tuple[str, str], str] = {}  # (ad, dosya adı) → modül
     for path in _python_files(project):
         if path.suffix == ".ipynb":
             notebooks += 1
@@ -139,6 +147,8 @@ def scan(project: Path) -> Scan:
             continue
         place = path.relative_to(project).as_posix()
         for node in ast.walk(tree):
+            for name, module in _imports(node):
+                modules.setdefault((name, module.split(".")[-1]), module)
             for library in _libraries(node):
                 if library not in libraries and not _SIDE.search(place.lower()):
                     libraries[library] = f"{place}:{node.lineno}"
@@ -151,9 +161,133 @@ def scan(project: Path) -> Scan:
                 if score is not None and score > 0:
                     arguments = [a.arg for a in [*node.args.args, *node.args.kwonlyargs]]
                     shown = tuple(a for a in arguments if a not in ("self", "cls"))
-                    candidates.append(Candidate(place, node.lineno, owner, node.name, shown, score))
+                    is_async = isinstance(node, ast.AsyncFunctionDef)
+                    candidates.append(
+                        Candidate(place, node.lineno, owner, node.name, shown, score, is_async)
+                    )
+    candidates = [
+        replace(c, module=modules.get((c.owner or c.name, Path(c.path).stem), ""))
+        for c in candidates
+    ]
     # Test ve deneme dosyalarındaki sahte aramalar yalnızca başka aday yoksa gösterilir.
     main = [c for c in candidates if not _SIDE.search(c.path.lower())]
     candidates = main or candidates
     candidates.sort(key=lambda c: (-c.score, c.path.count("/"), c.path, c.line))
     return Scan(candidates, libraries, files, notebooks)
+
+
+SHOWN = 5
+SNIPPETS = {
+    "chroma": """\
+def parcalar():
+    kayit = koleksiyon.get(include=["documents"])
+    return dict(zip(kayit["ids"], kayit["documents"]))
+
+def ara(soru, limit):
+    # Gömme modelini kendiniz çağırıyorsanız: query_embeddings=[modelim(soru)]
+    return koleksiyon.query(query_texts=[soru], n_results=limit)["ids"][0]""",
+    "langchain-chroma": """\
+def parcalar():
+    kayit = depo.get(include=["documents"])
+    return dict(zip(kayit["ids"], kayit["documents"]))
+
+def ara(soru, limit):
+    return [belge.id for belge in depo.similarity_search(soru, k=limit)]""",
+    "langchain-faiss": """\
+def parcalar():
+    return {kimlik: belge.page_content for kimlik, belge in depo.docstore._dict.items()}
+
+def ara(soru, limit):
+    return [belge.id for belge in depo.similarity_search(soru, k=limit)]""",
+    "qdrant": """\
+def parcalar():
+    hepsi, sira = {}, None
+    while True:
+        kayitlar, sira = istemci.scroll(KOLEKSIYON, limit=500, offset=sira, with_payload=True)
+        hepsi.update({k.id: k.payload["text"] for k in kayitlar})  # metnin alan adı sizde farklıysa
+        if sira is None:
+            return hepsi
+
+def ara(soru, limit):
+    sonuc = istemci.query_points(KOLEKSIYON, query=modelim(soru), limit=limit)
+    return [nokta.id for nokta in sonuc.points]""",
+    "faiss": """\
+def parcalar():
+    return dict(enumerate(metinler))  # dizine eklediğiniz sırayla
+
+def ara(soru, limit):
+    _, siralar = dizin.search(modelim([soru]), limit)
+    return [int(n) for n in siralar[0] if n >= 0]""",
+    "bm25": """\
+def parcalar():
+    return dict(enumerate(metinler))  # BM25Okapi'ye verdiğiniz sırayla
+
+def ara(soru, limit):
+    puan = bm25.get_scores(kelimelere_ayir(soru))
+    return sorted(range(len(puan)), key=lambda n: -puan[n])[:limit]""",
+}
+
+
+def _module(candidate: Candidate) -> tuple[str, str]:
+    """(modül, sys.path'e eklenecek klasör). Projenin kendi yazdığı yol, tahminden önce gelir."""
+    parts = Path(candidate.path).with_suffix("").parts
+    known = tuple(candidate.module.split(".")) if candidate.module else ()
+    if known and parts[-len(known) :] == known:
+        return candidate.module, "/".join(parts[: -len(known)])
+    root = 1 if parts[0] == "src" and len(parts) > 1 else 0
+    return ".".join(parts[root:]), "/".join(parts[:root])
+
+
+def _call(candidate: Candidate) -> list[str]:
+    module, folder = _module(candidate)
+    lines = ["import sys", "", f'sys.path.insert(0, "{folder}")'] if folder else []
+    name = candidate.name
+    imported = candidate.owner or name
+    if imported == "ara":  # aşağıdaki ara() kendini çağırmasın
+        name = "projenin_aramasi"
+        imported = f"ara as {name}"
+    lines.append(f"from {module} import {imported}")
+    given = []
+    for argument in candidate.arguments:
+        if _QUESTION.match(argument.lower()):
+            given.append("soru" if not given else f"{argument}=soru")
+        elif _LIMIT.match(argument.lower()):
+            given.append(f"{argument}=limit")
+        elif not given:
+            given.append("...")  # sorudan önce gelen, projeye özel değer
+    call = f"{name}({', '.join(given)})"
+    if candidate.owner:
+        lines += ["", f"arama = {candidate.owner}(...)  # projenizde nasıl kuruluyorsa"]
+        call = f"arama.{call}"
+    if candidate.is_async:
+        lines.insert(0, "import asyncio")
+        call = f"asyncio.run({call})"
+    return [
+        *lines,
+        "",
+        "def ara(soru, limit):",
+        f"    sonuclar = {call}",
+        "    return [s.id for s in sonuclar]  # her sonuçtan parçanın kimliği",
+    ]
+
+
+def suggestions(found: Scan) -> str:
+    """arama.py dosyasının sonuna eklenecek açıklama satırları; bulgu yoksa boş."""
+    lines = []
+    if found.candidates:
+        lines += [
+            "Projenizde aramaya benzeyen işlevler (kodunuz okundu, çalıştırılmadı).",
+            "Birden çoksa kullanıcılarınızın kullandığını seçin:",
+            "",
+            *(f"  {c.title}" for c in found.candidates[:SHOWN]),
+            "",
+            "İlki için bir başlangıç:",
+            "",
+            *(f"  {line}" for line in _call(found.candidates[0])),
+        ]
+    for library, place in found.libraries.items():
+        lines += ["", f"{library} kullanıyorsunuz ({place}). Doğrudan bağlamak isterseniz:", ""]
+        lines += [f"  {line}" for line in SNIPPETS[library].split("\n")]
+    if not lines:
+        return ""
+    return "\n\n" + "\n".join(f"# {line}".rstrip() for line in lines).strip() + "\n"

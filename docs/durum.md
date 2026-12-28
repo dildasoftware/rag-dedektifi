@@ -112,6 +112,8 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 | `diff` bozuk yazımları ilk ölçümden alır | Yeniden üretilseydi fark yeni bir rastgele hatadan gelebilirdi |
 | `diff` kararı işaret testiyle verir, sınır 0,025 | Düzgün ve bozuk yazım için iki karar var; 0,05 ikiye bölündü |
 | `diff` başlangıcı yalnızca `--save` ile değişir | Kendiliğinden değişseydi küçük kayıplar birikip görünmez olurdu |
+| `init` aramayı kod okuyarak tahmin eder | Bağlantıyı elle yazmak en zor adımdı; ikinci ölçümde 10 projenin 10'unda doğru işlev ilk beşteydi ([baglanma.md](baglanma.md)) |
+| Taslak kendiliğinden çalıştırılmaz | Tahmin yanlış olabilir; kullanıcının kodunu izinsiz çalıştırmak da doğru olmaz |
 | Belgeye benzeyen soru uyarısı eklenmedi | Yedi projede kanıtlanmadı (p = 0,11) |
 
 ## Bitti: görülmemiş projelerde kanıt

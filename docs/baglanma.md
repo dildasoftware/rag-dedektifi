@@ -20,3 +20,22 @@ Tarama kuralları, daha önce elle bağladığımız sekiz projeye bakılarak ya
 
 Tarama bu dört ada bakılarak genişletildi. **İkinci ölçüm:** aynı kural, aynı %80 sınırı, kalan projelerden
 `random.Random("tarama-2")` ile hiç bakılmamış 20 proje. Bir daha geçmezse adaylar gösterilmez.
+
+## İkinci ölçüm: geçti (10 / 10)
+
+Genişletilen tarama `5508cdd` ile donduruldu, 20 yeni projede bir kez çalıştırıldı. 10 projede uygun işlev vardı; doğru
+işlev 9'unda ilk, birinde ikinci sıradaydı. `init` artık adayları gösteriyor.
+
+**Sınırlar**
+
+- İki ölçüm birlikte 27 projenin 23'ü (%85). İkinci örneklemdeki iki proje aynı arama kodunu paylaşıyor; bağımsız proje
+  sayısı 9.
+- "Yok" yazılan 10 projenin 2'sinde aday önerildi. Doğru cevapları Claude kod okuyarak yazdı; ikinci bir kişi denetlemedi.
+- Tarama aramayı bulur, ama bağlantıyı tamamlamaz: nesnenin nasıl kurulduğunu ve sonuçtan kimliğin nasıl alındığını
+  kullanıcı doldurur.
+- Yalnızca Python dosyaları okunur. Elimizdeki 91 Python projesinin 62'sinde aday, 45'inde tanınan bir kütüphane bulundu;
+  19'unda hiçbiri yok (bir bölümü zaten belge araması yapmıyor).
+
+Kütüphanelere özel altı örnek (Chroma, LangChain ile Chroma ve FAISS, Qdrant, FAISS, BM25) 28 Aralık 2026'da gerçek
+kütüphanelerle çalıştırıldı: chromadb 1.5.9, langchain-chroma 1.2.0, langchain-community 0.4.2, qdrant-client 1.21.0,
+faiss-cpu 1.16.1, rank-bm25 0.2.2.
