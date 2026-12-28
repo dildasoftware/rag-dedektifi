@@ -53,7 +53,8 @@ def test_ready_code_shows_up_as_an_improvement(demo, capsys):
 def test_changed_questions_are_left_out_and_reported(demo, capsys):
     path = demo / "dedektif/sorular.csv"
     lines = path.read_text(encoding="utf-8").strip().split("\n")
-    path.write_text("\n".join([*lines[:-2], "Yepyeni bir soru mu?," + lines[-1].split(",")[-1]]))
+    new = "Yepyeni bir soru mu?," + lines[-1].split(",")[-1]
+    path.write_text("\n".join([*lines[:-2], new]), encoding="utf-8")
     assert main(["diff", str(demo)]) == 0
     out = capsys.readouterr().out
     assert "1 yeni, 2 silinmiş" in out and "ortak 25 soru" in out
@@ -68,7 +69,7 @@ def test_unreadable_baseline_is_not_overwritten(demo, capsys):
     path = demo / "dedektif/onceki.json"
     path.write_text("{bozuk", encoding="utf-8")
     assert main(["diff", str(demo)]) == 1
-    assert "okunamadı" in capsys.readouterr().err and path.read_text() == "{bozuk"
+    assert "okunamadı" in capsys.readouterr().err and path.read_text(encoding="utf-8") == "{bozuk"
 
 
 def shot(found, correct="p1", digest="a", kinds=()):
