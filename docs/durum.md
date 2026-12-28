@@ -3,7 +3,7 @@
 Uzun geliştirme sürecinde nerede kaldığımızı ve neden öyle yaptığımızı gösterir. Her adım sonunda
 güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yontem.md](yontem.md) içinde.
 
-## Şu an (28 Aralık 2026)
+## Şu an (29 Aralık 2026)
 
 - Yedi projenin kelime araması, altı projenin modelli araması bağlı ve ölçüldü.
 - Sekizinci proje (`ilacasistani`) sahibinin izniyle bağlandı; 53 sorusu onaylı.
@@ -47,7 +47,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Sınavda sekiz proje | Altı projede tek bir ters sonuç sınavı düşürürdü (p = 0,062) | – |
 | `inspect` ayrıca `rapor.json` yazar | Sınav ve başka programlar sonucu metinden ayıklamasın | – |
 | Ölçüm önceki deneyimle birleştirilmiyor | Kural önceden yazıldı, dört koşulun üçü sağlanmadı; en kötü durumda gerçek açığı %28 olasılıkla gizliyordu ([birlestirme.md](birlestirme.md)) | – |
-| Üçüncü sınav tasarlandı ama koşulmadı | Ölçü artık doğru susmayı da sayıyor; bugünkü soru sayılarıyla 24, proje başına 200 soruyla 10 yeni proje gerekiyor | 10 proje ve proje başına 200 soru |
+| Üçüncü sınavda proje başına en az 100 bulunan soru hedeflendi | Ölçü doğru susmayı da sayıyor; az soruyla 24 proje gerekiyordu. Sınav 28 Aralık'ta 8 projeyle geçti | – |
 | Rakip, ortalama değil ortanca tahmin | Ortalamaya karşı 12 proje yeter görünüyordu; güçlü rakiple 24 gerekti | – |
 | Rapor "açık yok" demez, gözden kaçabilecek kaybı yazar | Yeni projelerin yarısında bulgu çıkmadı; 20 soruda hiç kayıp olmaması %17'lik bir kaybı bile dışlamaz | – |
 | Soruları değiştirmeyen yazım "sınanmadı" sayılır | Eski rapor böyle bir yazım için de "0 kayıp" diyordu | – |
@@ -55,11 +55,16 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Kurulum yolu araç her değiştiğinde altı ortamda denenir | Testler kaynak koddan çalışıyordu; kurulmuş araç Windows ve macOS'ta hiç denenmemişti | – |
 | İlk aramaya da 30 dakika tanınır | Süreyi parça listesi harcıyordu; dizinini ilk aramada kuran proje 120 saniyede kesiliyordu (3. sınav hazırlığında çıktı) | – |
 | ÖSYM projesi sınavdan çıktı | Belgeler GitHub'ın sunucularına verilmiyor; engel dolanılmaz | Belgelerin açıkça sunulması |
+| Rapor, düzeltme denenmeyen açığı adıyla yazar | Düzeltme en büyük üç açıkta deneniyor; dördüncüsü çaresiz sanılabiliyordu | Aramaların çok hızlandığı bir düzen: hepsi denenir |
+| `check` yinelenen kimlikte uyarır | Dizine iki kez eklenmiş belge ölçümü sessizce düşürüyordu | – |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
 ## Bilinen açıklar ve teknik borç
 
-- Aracın başarısı bağlı projelerin yeni sorularında kanıtlı, hiç görmediği projelerde değil.
+- Hiç görülmemiş projelerdeki kanıt (3. sınav) ilk 11 yazım için geçerli; sonradan eklenen dört yazım yalnızca kelime
+  aramasında ölçüldü.
+- Bulunamayan düzgün sorular için yazılan öneriler (yeniden sıralama, bölme, anlamsal arama) hiçbir projede denenmedi.
+- Aracı bizden başka kimse denemedi.
 - `test` bölümü kullanıldı. Bundan sonraki iddialar için yeni soru ya da yeni proje gerekir.
 - Modelli aramada ne hafızanın ne dil modelinin üstünlüğü kanıtlı.
 - Ajan az bütçeyi düzeltmelere harcayabiliyor; 5 deneyde önerilmez.

@@ -50,6 +50,7 @@ class ExternalSearch:
         self._answered: set[bool] = set()  # hangi tür istek en az bir kez cevap aldı
         # Aynı metin farklı koşularda yinelenir; bütçeyi Lab sayar, burası yalnızca süre kazandırır.
         self._seen: dict[tuple[str, int], list[tuple[str, float]]] = {}
+        self.repeated = 0  # aynı kimliği birden çok kez döndüren arama sayısı
         self._log = tempfile.TemporaryFile()
         # Bizim sanal ortamımız dış projeye sızmasın.
         env = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
@@ -148,6 +149,7 @@ class ExternalSearch:
         best: dict[str, float] = {}
         for passage_id, score in rows:
             best.setdefault(passage_id, score)  # aynı parça iki kez gelirse üstteki sayılır
+        self.repeated += len(best) < len(rows)
         return list(best.items())
 
     def close(self, force: bool = False) -> None:

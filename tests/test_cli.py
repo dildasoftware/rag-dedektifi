@@ -1,6 +1,8 @@
 import shutil
 from pathlib import Path
 
+import pytest
+
 from rag_dedektifi.cli import main
 from rag_dedektifi.first_aid import split_steps
 
@@ -37,3 +39,11 @@ def test_validate_reports_errors(tmp_path, capsys):
     shutil.copy(REPO_DATA / "queries.jsonl", tmp_path)
     assert main(["validate", "--dataset", str(tmp_path)]) == 1
     assert "corpus.jsonl: dosya bulunamadı" in capsys.readouterr().err
+
+
+def test_help_lists_only_what_users_need(capsys):
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    out = capsys.readouterr().out
+    assert all(name in out for name in ("init", "check", "inspect", "questions", "diff", "demo"))
+    assert "baseline" not in out and "==SUPPRESS==" not in out

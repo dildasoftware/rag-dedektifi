@@ -6,7 +6,7 @@ import pytest
 
 from rag_dedektifi import local
 from rag_dedektifi.cli import main
-from rag_dedektifi.lab import Finding, Verdict
+from rag_dedektifi.lab import Finding, FixEffect, Verdict
 from rag_dedektifi.local import LocalError, build_dataset, find_python
 from rag_dedektifi.metrics import wilson_interval
 from rag_dedektifi.plain_report import (
@@ -194,6 +194,26 @@ def test_unconfirmed_loss_is_not_called_harmless(make_lab):
     assert "yeni denemelerde doğrulanmayanlar\n\n- Türkçe harfler hiç" in report
     assert "Türkçe harfler hiç" not in quiet.split("Bütçe")[0]
     assert "> **Dikkat:** az soru" in report
+
+
+def test_report_names_weaknesses_whose_fix_was_not_tried(make_lab):
+    lab = make_lab()
+    lab.run(["ascii"])
+    weak, fixed = Finding(("ascii",)), Finding(("ascii",), ("yazim_duzeltme",))
+    title = "şu açıklarda düzeltme denenmedi:\n\n- Türkçe harfler hiç"
+    assert title in plain_report("x", lab, [weak], [Verdict(4, 3)], [])
+    works = Verdict(4, 3, fix=FixEffect(3, 0, 0, 0))
+    assert title not in plain_report("x", lab, [weak, fixed], [Verdict(4, 3), works], [])
+
+
+def test_check_warns_about_repeated_passages(project, capsys):
+    fill(project, questions())
+    assert run("check", project) == 0
+    assert "birden çok kez" not in capsys.readouterr().out
+    twice = BRIDGE.replace("bul(soru)[:limit]", "[k for k in bul(soru) for _ in '12'][:limit]")
+    fill(project, questions(), twice)
+    assert run("check", project) == 0
+    assert "aynı kimlik birden çok kez" in capsys.readouterr().out
 
 
 def test_runner_needs_only_the_standard_library():

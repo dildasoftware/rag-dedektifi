@@ -218,6 +218,10 @@ def plain_report(
     if useless:
         lines += ["İşe yaramayanlar:", ""]
         lines += [*(f"- {f.fixes[0]}: {_title(f)}" for f in useless), ""]
+    tried = {f.components for f, _ in pairs if f.fixes}
+    if skipped := [_title(f) for f, _ in weak if f.components not in tried]:
+        lines += ["Araştırmayı kısa tutmak için şu açıklarda düzeltme denenmedi:", ""]
+        lines += [*(f"- {title}" for title in skipped), ""]
     if ready:
         lines += _ready_section(*ready)
     lines += diagnosis_section(misses, lab.query_count)

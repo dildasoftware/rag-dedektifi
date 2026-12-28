@@ -185,6 +185,12 @@ def run_check(dataset: Dataset, args: argparse.Namespace) -> int:
     for query in missed[:3]:
         correct = ", ".join(sorted(dataset.qrels[query.id]))
         print(f"  Bulunamadı: {query.text} (beklenen: {correct})")
+    if args.opened.repeated:
+        print(
+            f"DİKKAT {args.opened.repeated} aramada aynı kimlik birden çok kez geldi; ilki "
+            "sayılır. Sorularınız sayfa ya da belge düzeyindeyse bu normaldir. Değilse "
+            "dizininizde aynı parça iki kez olabilir"
+        )
     if not found:
         print(
             "HATA hiçbir sorunun doğru parçası bulunamadı. ara() ile parcalar() aynı kimlikleri "
@@ -547,7 +553,12 @@ def main(argv: list[str] | None = None) -> int:
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="rag-dedektifi")
     parser.add_argument("--version", action="version", version=f"rag-dedektifi {version(DIST)}")
-    commands = parser.add_subparsers(dest="command", required=True)
+    commands = parser.add_subparsers(
+        dest="command",
+        required=True,
+        metavar="komut",
+        title="komutlar (ayrıntı: rag-dedektifi KOMUT --help)",
+    )
     # Kendi projesini sınayan kullanıcının üç adımı.
     start = commands.add_parser("init", help="kendi projeniz için doldurulacak iki dosyayı açar")
     check = commands.add_parser("check", help="kendi projenizin bağlantısını dener")
@@ -576,29 +587,38 @@ def main(argv: list[str] | None = None) -> int:
             type=int,
             help="projeye en çok kaç arama gitsin (ücretli servis)",
         )
-    corpus = commands.add_parser("corpus", help="ilk yardım belgelerinden corpus.jsonl üretir")
+    # Araştırma komutları yardım listesinde görünmez; docs/gelistirme.md anlatır.
+    corpus = commands.add_parser(
+        "corpus", description="ilk yardım belgelerinden corpus.jsonl üretir"
+    )
     corpus.add_argument("--source", type=Path, help="belgelerin yerel kopyası (yoksa indirilir)")
-    wiki = commands.add_parser("wiki", help="Vikipedi tabanlı ikinci veri setini indirir")
+    wiki = commands.add_parser("wiki", description="Vikipedi tabanlı ikinci veri setini indirir")
     wiki.add_argument("--dataset", type=Path, default=WIKI_DATASET)
-    validate = commands.add_parser("validate", help="veri setini doğrular")
-    review = commands.add_parser("review", help="onay listesini yazar")
+    validate = commands.add_parser("validate", description="veri setini doğrular")
+    review = commands.add_parser("review", description="onay listesini yazar")
     review.add_argument("--output", type=Path, default=Path("results/onay-listesi.md"))
-    measure = commands.add_parser("evaluate", help="bir aramayı temiz sorularla ölçer")
-    strain = commands.add_parser("stress", help="yazım bozulmalarına dayanıklılığı ölçer")
+    measure = commands.add_parser("evaluate", description="bir aramayı temiz sorularla ölçer")
+    strain = commands.add_parser("stress", description="yazım bozulmalarına dayanıklılığı ölçer")
     strain.add_argument("--seed", type=int, default=1, help="ilk seed")
     strain.add_argument("--repeats", type=int, default=10, help="kaç farklı seed denensin")
-    detective = commands.add_parser("agent", help="ajanı çalıştırır (Ollama gerekir)")
+    detective = commands.add_parser("agent", description="ajanı çalıştırır (Ollama gerekir)")
     detective.add_argument("--llm", required=True, help="Ollama modeli, örneğin gemma4:e4b")
     detective.add_argument("--think", action="store_true", help="modelin düşünme modunu açar")
     detective.add_argument("--ollama-url", default="http://127.0.0.1:11434")
-    simple = commands.add_parser("baseline", help="rastgele, sabit ve UCB yöntemlerini çalıştırır")
+    simple = commands.add_parser(
+        "baseline", description="rastgele, sabit ve UCB yöntemlerini çalıştırır"
+    )
     simple.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")
     simple.add_argument("--methods", nargs="+", help="yalnızca bu yöntemler, örneğin: ucb adimli")
-    versus = commands.add_parser("compare", help="kaydedilmiş koşularda iki yöntemi karşılaştırır")
+    versus = commands.add_parser(
+        "compare", description="kaydedilmiş koşularda iki yöntemi karşılaştırır"
+    )
     versus.add_argument("first")
     versus.add_argument("second")
     versus.add_argument("--runs", type=Path, nargs="+", default=[RUNS], help="koşu dosyaları")
-    final = commands.add_parser("exam", help="bildirilen açıkları başka bir soru bölümünde ölçer")
+    final = commands.add_parser(
+        "exam", description="bildirilen açıkları başka bir soru bölümünde ölçer"
+    )
     final.add_argument("--repeats", type=int, default=5, help="kaç farklı seed denensin")
     # `test` bir kez kullanılabilir; bu yüzden varsayılan değildir.
     final.add_argument("--split", choices=SPLITS, default="kesif")
@@ -614,7 +634,7 @@ def main(argv: list[str] | None = None) -> int:
             action="store_true",
             help="sınav: yönteme yanlış deneylerin sonucunu gösterir",
         )
-    study = commands.add_parser("learn", help="bir sistemi ölçüp deneyim hafızasına ekler")
+    study = commands.add_parser("learn", description="bir sistemi ölçüp deneyim hafızasına ekler")
     study.add_argument("--memory", type=Path, default=MEMORY)
     study.set_defaults(experiments=0)  # öğrenme bütçe harcamaz
     for command, engine in (
@@ -632,7 +652,9 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--search", help="dış projenin arama biçimi (varsayılan: ilki)")
     for command in (questions, check, inspect, changed, measure, strain, detective, simple):
         command.add_argument("--python", help="projenizin Python'u (varsayılan: kendisi bulur)")
-    link = commands.add_parser("connect", help="bir dış projeyi indirir ve sorularını hazırlar")
+    link = commands.add_parser(
+        "connect", description="bir dış projeyi indirir ve sorularını hazırlar"
+    )
     link.add_argument("project", type=Path, help="örneğin projeler/turkish-regulation-rag")
     for command in (measure, strain):
         command.add_argument("--split", choices=SPLITS, default="kesif")
