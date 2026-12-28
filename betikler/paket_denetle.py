@@ -16,7 +16,7 @@ KOK = Path(__file__).resolve().parent.parent
 IZINLI = {
     "whl": re.compile(r"rag_dedektifi/|rag_dedektifi-[^/]+\.dist-info/"),
     "gz": re.compile(
-        r"(src/rag_dedektifi|tests)/|(README\.md|LICENSE|PKG-INFO|pyproject\.toml|\.gitignore)$"
+        r"src/rag_dedektifi/|(README\.md|LICENSE|PKG-INFO|pyproject\.toml|\.gitignore)$"
     ),
 }
 

@@ -1,35 +1,37 @@
 # RAG Dedektifi
 
-Türkçe arama sistemlerinin hangi sorularda başarısız olduğunu araştıran bir ajan (geliştiriliyor).
+**Türkçe RAG ve arama sisteminiz, soru "yanik" ya da "YANIK" diye yazılınca da doğru bilgiyi buluyor mu?**
+RAG Dedektifi bunu sizin aramanızda dener: hangi yazımın kaç soru kaybettirdiğini ölçer, düzeltmeyi
+dener ve gerçekten işe yarayıp yaramadığını yazar.
 
-Kullanıcılar "Kanama nasıl durdurulur?" yerine "kanamayı durduramıyom" yazabilir. RAG Dedektifi,
-aynı anlama gelen böyle yazımlarda doğru bilgiyi kaçıran sistemi bulmayı, nedenini deneylerle
-araştırmayı ve önerilen düzeltmenin gerçekten işe yarayıp yaramadığını ölçmeyi hedefler.
+- **Yapay zekâ modeli, hesap ya da API anahtarı istemez.** Belge ve sorularınız bilgisayarınızda kalır.
+- **Projenizin koduna dokunmaz.** İki küçük dosya doldurursunuz.
+- **Hiç görmediği projelerde sınandı.** Kurayla seçilen sekiz projenin sekizinde de kaybı, "benzer
+  projeler şöyledir" demekten iyi tahmin etti (p = 0,008). [Sonuç ve sınırlar](#işe-yaradığı-nasıl-sınandı)
 
-## Kendi projenizde deneyin
+*In English: RAG Dedektifi is a local, dependency-free tool that stress-tests Turkish RAG and search
+systems. It measures which spellings (missing diacritics, typos, uppercase) make your own retriever miss
+the right passage, then tests whether a fix really helps. Reports are in Turkish.*
 
-Türkçe belgelerde arama yapan projelerle çalışır. Yapay zekâ modeli, hesap ya da API anahtarı
-istemez; [uv](https://docs.astral.sh/uv/) ve git yeter.
+## Bir dakikada görün
 
-**Önce hazır örneği görün.** Kurgusal bir kütüphanenin aramasını inceler, birkaç saniye sürer:
+[uv](https://docs.astral.sh/uv/) ve git yeter. Örnek, kurgusal bir kütüphanenin aramasını birkaç saniyede inceler:
 
 ```bash
 uv tool install git+https://github.com/dildasoftware/rag-dedektifi
 rag-dedektifi demo        # rag-dedektifi-ornek/dedektif/rapor.md dosyasını açın
 ```
 
-Çıktının özü: Türkçe harfsiz yazım ("yanik" gibi) 27 sorunun 4'ünü kaybettiriyor, yazım düzeltme
-dördünü de geri getiriyor:
+Raporun özü:
 
-```text
-- ascii: DOĞRULANDI: 27 sorudan ortalama 4.0 kayıp (%14.8, güven aralığı %6–%32)
-- ascii (düzeltme: yazim_duzeltme): ... düzeltme işe yarıyor (bozuk yazımda 4.0 düzelen, 0.0 yeni kayıp; ...)
-```
+| | Sonuç |
+|---|---|
+| Bulunan açık | Türkçe harfsiz yazım ("Uyelik ucretli mi?") 27 sorunun 4'ünü kaybettiriyor |
+| Denenen düzeltme | Yazım düzeltme 4 kaybın 4'ünü geri getiriyor, hiçbir soruyu bozmuyor |
 
-Kurulum, araç her değiştiğinde Windows, macOS ve Linux'ta, Python 3.11 ve 3.14 ile baştan sona
-denenir.
+## Kendi projenizde deneyin
 
-**Sonra kendi projeniz:**
+Türkçe belgelerde arama yapan projelerle çalışır.
 
 ```bash
 cd projem
@@ -72,8 +74,8 @@ rag-dedektifi questions .   # yazılanları denetler, uygun olanları sorular.cs
 - **Neyi denetler?** Cevap gerçekten o parçada mı, soru belgenin cümlesini kopyalıyor mu, belgeden
   çok mu uzak? Rastgele 10 soruyu sizin okumanız için ayırır.
 - **Neden gerekli?** Belgenin cümlesini kopyalayan soruyu arama kolayca bulur; sonuç gerçek
-  kullanıcınızınkini yansıtmayabilir. Yöntem [bir hazırlık projesinde](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/soru-yazma.md)
-  sınandı; başka projelerde henüz sınanmadı.
+  kullanıcınızınkini yansıtmayabilir. [Yöntem](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/soru-yazma.md) bir hazırlık
+  projesinde sınandı, sonra üçüncü sınavın sekiz projesinde kullanıldı.
 - `taslak.csv` belgelerinizden metin içerir. Belgeleriniz gizliyse dışarıdaki bir servise vermeyin.
 
 Rapor; hangi yazımların soru kaybettirdiğini gerçek örneklerle, hangi düzeltmenin kaç soruyu geri
@@ -142,148 +144,30 @@ Bir sohbet yapay zekâsı size "yazım düzeltme ekleyin" diye öneri verebilir.
 | Emin değilse | Belli olmayabilir | "SINIRDA" ya da "DOĞRULANMADI" yazar |
 | Belgeleriniz | Servise gidebilir | Bilgisayarınızda kalır |
 
-## Durum
+## İşe yaradığı nasıl sınandı?
 
-| Adım | İçerik | Durum |
-|---|---|---|
-| 0 | Veri seti ve hata tanımı | Tamam |
-| 1 | BM25, metrikler, testler | Tamam |
-| 2 | Türkçe varyasyon üretici | Tamam |
-| 3 | Anlamsal ve hibrit arama | Tamam |
-| 4 | Ajan | Tamam |
-| 5a | Başka projelerin gerçek aramasına bağlanma | Sekiz proje bağlandı (yedi alan) |
-| 5a+ | Kendi projesini kolay bağlama: `init`, `questions`, `check`, `inspect` | Tamam; üç işletim sisteminde deneniyor |
-| 5b | Deneyim hafızası | Kelime aramasında az denemede faydalı (7 / 7 proje); modelli aramada kanıtlanmadı |
-| 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | Tamam |
-| 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |
-| 5e | Son sınav: hiç kullanılmamış sorular | Yeni sorularda geçti; hiç görülmemiş projelerde kanıtlanmadı |
-| 5f | Üçüncü sınav: kurayla seçilen, hiç görülmemiş sekiz proje | Geçti (8 / 8 proje, p = 0,008) |
-| 6 | Panel ve sonuçlar | |
+Kuralları önceden yazılan, bir kez yapılan sınavda, kurayla seçilen ve araca hiç gösterilmemiş sekiz açık
+kaynak Türkçe arama projesi kullanıldı. Araç, soruların bir bölümüyle kaybı tahmin etti; tahmin, ondan
+saklanan sorularla karşılaştırıldı.
 
-## İlk sonuçlar
+| | RAG Dedektifi | "Benzer projeler şöyledir" demek |
+|---|---:|---:|
+| Kayıp tahmininde ortalama yanılma | **3,7 puan** | 10,2 puan |
 
-- **Bulduğu açıklar yeni sorularda da çıkıyor.** Kuralları önceden yazılmış, bir kez yapılan sınavda
-  sekiz projenin sekizinde bildirilen açıklar ötekilerden çok kaybettirdi, önerilen düzeltmeler de
-  işe yaradı (ikisi de p = 0,008). Projeler yeni değildi. Az soruya
-  dayanan bir bulgu tutmadı; araç artık böyle bulguları "SINIRDA" diye işaretliyor.
-- **Hiç görülmemiş projelerde de işe yarıyor.** Kurayla seçilen sekiz yeni projenin sekizinde, saklanan
-  sorulardaki kaybı "benzer projeler şöyledir" demekten iyi tahmin etti: ortalama yanılma 10,2 yerine
-  3,7 puan (p = 0,008). Yazımı onardığını söylediği düzeltmeler de sekizinde kazandırdı. Kurallar önceden
-  yazıldı, sınav bir kez yapıldı. İki projede fark küçüktü; projeler mevzuat ağırlıklı, soruları yapay
-  zekâ yazdı. Önceki sınavda sonuç kanıtlanmamıştı (p = 0,125).
-  [Ayrıntılar](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/ucuncu-sinav.md)
-- `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
-  10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
-- **Büyük harf kaybını en çok model belirliyor:** sekiz veri setinde MiniLM soruların ortalama
-  %72'sini, bge-m3 %7'sini kaybetti. Kelime araması eklemek kaybı azaltıyor (ikisi de p = 0,008).
-- **Türkçe harfsiz yazım** ("yanik") kelime aramasında yedi projenin beşinde, modelli aramada altı
-  sistemin dördünde soruların %10'undan fazlasını kaybettiriyor.
-- **Deneyim hafızası kelime aramasında işe yarıyor:** az deneme hakkı varken yedi projenin
-  yedisinde daha çok hata buldurdu (p = 0,016). Modelli aramada (altı sistem) kanıtlanmadı
-  (p = 0,125).
-- Dil modelli ajan, dil modeli kullanmayan en iyi yöntemi kesin olarak geçmedi: kelime
-  aramasında da modelli aramada da çoğu projede önde, ama ikisinde de p = 0,125.
+- Sekiz projenin sekizinde araç önde (p = 0,008). Yazımı onardığını söylediği düzeltmeler de sekizinde kazandırdı.
+- "DOĞRULANDI" dediği 44 kaybın 43'ü, saklanan sorularda da en az %5 çıktı.
 
-Tablolar, sınırlar ve yeniden üretme adımları: [docs/sonuclar.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/sonuclar.md)
+**Sınırlar:** kelime araması kullanan iki projede fark küçüktü. Projeler mevzuat ağırlıklıydı ve soruları
+yapay zekâ yazdı. Araç yalnızca doğru parçanın bulunup bulunmadığını ölçer, üretilen cevabı ölçmez. Daha
+önceki bir sınavda sonuç kanıtlanmamıştı (p = 0,125).
 
-## Ajan nasıl çalışır?
+[Kurallar ve tam tablo](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/ucuncu-sinav.md) · [Bütün ölçümler](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/sonuclar.md)
 
-Her turda kod, yapılabilecek deneylerden kısa bir liste çıkarır. Dil modeli birini seçer, hipotezini
-ve gerekçesini yazar; kod deneyi yapar. Sınırlı bir arama bütçesi vardır, bütçe hiçbir seçeneğe
-yetmeyince araştırma biter.
+## Daha fazlası
 
-- **Kararı dil modeli verir, sayıları kod hesaplar.** Deneyi yapılmamış bulgu kabul edilmez.
-- **Az soruya dayanan bulgu ayrı işaretlenir.** "SINIRDA" yazıyorsa daha çok soruyla sınayın.
-- **Her bulgu bağımsız sınanır.** Kod, bulguyu ajanın görmediği yeni bozulmalarla yeniden ölçer.
-- **Test soruları ajana hiç gösterilmez.**
-
-## Çalıştırma
-
-[uv](https://docs.astral.sh/uv/) ve git gerekir.
-
-```bash
-uv sync
-uv run rag-dedektifi corpus     # belgeleri indirir, 277 parçaya böler
-uv run rag-dedektifi validate   # veri setini doğrular
-uv run rag-dedektifi review     # results/onay-listesi.md dosyasını yazar
-uv run rag-dedektifi evaluate   # BM25 sonuçlarını ölçer ve results/ içine yazar
-uv run rag-dedektifi stress     # aynı aramayı bozuk yazımlarla dener
-uv run pytest
-```
-
-Anlamsal ve hibrit arama ek paket ister; model ilk çalıştırmada indirilir (yaklaşık 0,5 GB):
-
-```bash
-uv sync --extra anlamsal
-uv run rag-dedektifi evaluate --engine anlamsal
-uv run rag-dedektifi stress --engine hibrit
-```
-
-Ajan için [Ollama](https://ollama.com) ve yüklü bir model gerekir. Raporu `results/` içine yazar:
-
-```bash
-uv run rag-dedektifi agent --llm gemma4:e4b
-uv run rag-dedektifi baseline    # karşılaştırılan basit yöntemler; Ollama gerekmez
-uv run rag-dedektifi compare ajan ucb   # kaydedilen koşuları karşılaştırır
-```
-
-## Bağladığımız projeler
-
-Aracı geliştirirken ve sınarken kullandığımız, sabit sürümle indirilen açık kaynak projeler:
-
-```bash
-uv run rag-dedektifi connect projeler/turkish-regulation-rag             # indirir
-uv run rag-dedektifi stress --project projeler/turkish-regulation-rag    # sınar
-uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/turkish-regulation-rag
-```
-
-| Proje | Konu | Bağlanan arama |
-|---|---|---|
-| [turkish-regulation-rag](https://github.com/SETOsfk/turkish-regulation-rag) (MIT) | KVKK ve bankacılık mevzuatı | `bm25`, `anlamsal`, `son` |
-| [bogazici-regulation-assistant](https://github.com/fzorbozan/bogazici-regulation-assistant) (MIT) | Boğaziçi Üniversitesi yönetmelikleri | `bm25`, `hibrit` |
-| [yerel-rag-asistani](https://github.com/HuseyincanErgin/yerel-rag-asistani) (MIT) | Yazılım ve yapay zekâ notları | `bm25` |
-| [turkish-rag-eval](https://github.com/RizgarOzan/turkish-rag-eval) (MIT, metin CC BY-SA 4.0) | Türkçe Vikipedi | `bm25`, `hibrit` |
-| [consultqa](https://github.com/ozlemhakdagli/consultqa) (Apache-2.0) | Yazılım sürüm notları | `bm25`, `hibrit` |
-| [telcoai-enterprise-agent](https://github.com/GokceKahraman/telcoai-enterprise-agent) (MIT) | Telekom müşteri desteği (kurgusal) | `kelime`, `anlamsal` |
-| [İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim) | İlk yardım ve afet | `bm25` (kelime araması kısmı) |
-| [ilacasistani](https://github.com/sudenurozturkk/ilacasistani) (lisans dosyası yok; sahibinin izniyle) | İlaç prospektüsleri | `hibrit`; Node.js ve Ollama ister |
-
-**Deneyim hafızası** (kelime aramasında önerilir): `learn` bir projeyi baştan sona ölçer ve
-yalnızca oranları saklar; soru veya belge saklamaz. `--memory` verilirse ajan yeni bir projede bu deneyimi ipucu olarak görür:
-
-```bash
-uv run rag-dedektifi learn --project projeler/turkish-regulation-rag
-uv run rag-dedektifi agent --llm gemma4:e4b --project projeler/ilk-yardim-asistani \
-  --memory deneyim
-```
-
-Bu listeye yeni proje eklemek için `projeler/` altında üç küçük dosya yeter: `proje.toml`, `veri.py` ve
-`arama.py` (Node.js projesinde `arama.mjs`). Kabul ölçütleri: [docs/yontem.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/yontem.md).
-**Bağlanan projenin kodu bilgisayarınızda çalışır; yalnızca okuyup güvendiğiniz projeleri
-bağlayın.** Projelerin kodu ve belgeleri bu depoya kopyalanmaz.
-
-## Veri
-
-**1. İlk yardım (varsayılan):** 277 parça, 62 soru. Sorular bu proje için yazıldı. Belgeler
-[Afet Anı Çevrimdışı İlk Yardım Asistanı](https://github.com/dildasoftware/afet-ani-cevrimdisi-ilk-yardim)
-deposundan sabit bir commit ile indirilir ve burada yeniden dağıtılmaz. Metinler Sağlık Bakanlığı,
-AFAD, İçişleri Bakanlığı ve İPKB/İSMEP kaynaklarına dayanır.
-
-**2. Türkçe Vikipedi:** 296 soru, altı alan. Bulguların başka konularda da geçerli olup olmadığını
-sınamak için kullanılır. [mteb/turkish-rag-eval](https://huggingface.co/datasets/mteb/turkish-rag-eval)
-setinden sabit bir sürümle indirilir (CC BY-SA 4.0):
-
-```bash
-uv run rag-dedektifi wiki
-uv run rag-dedektifi evaluate --engine anlamsal --dataset data/turkce-rag-eval
-```
-
-**Bu proje aramayı ölçer, tıbbi doğruluğu değil. İlk yardım rehberi olarak kullanmayın.
-Acil durumda 112'yi arayın.**
-
-Hata tanımı ve ölçüm kuralları: [docs/yontem.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/yontem.md) ·
-Benzer çalışmalar: [docs/literatur.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/literatur.md) ·
-Durum ve kararlar: [docs/durum.md](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/durum.md)
+- [Geliştirme](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/gelistirme.md): depoyu çalıştırma, dil modelli araştırma ajanı, bağlanan projeler, veri setleri
+- [Yöntem](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/yontem.md): hata tanımı ve ölçüm kuralları
+- [Benzer çalışmalar](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/literatur.md) · [Durum ve kararlar](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/durum.md)
 
 ## Lisans
 

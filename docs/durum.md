@@ -75,7 +75,9 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 ## Sıradaki görev: 0.1.0 sürümünü yayımlamak
 
-Paket ve yayın akışı hazır ([yayin.md](yayin.md)). PyPI'da yayımlamak herkese açık ve geri alınması
+Paket ve yayın akışı hazır ([yayin.md](yayin.md)). 28 Aralık 2026'da README baştan yazıldı: sonuç ve sınırlar öne,
+geliştirici bölümleri [gelistirme.md](gelistirme.md) sayfasına alındı. `src/` değişmedi; yayımlanacak araç, 3. sınavdan
+geçen kodun aynısı. PyPI'da yayımlamak herkese açık ve geri alınması
 zor olduğu için Dilara'nın onayını ve kendi PyPI hesabını bekler.
 
 Kabul ölçütleri:
