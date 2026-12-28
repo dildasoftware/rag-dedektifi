@@ -18,8 +18,11 @@ _QUESTION = re.compile(
 )
 _LIMIT = re.compile(r"^(top_?k|k|limit|n|top_?n|n_results|max_results|num_results|kac|adet)$")
 _EXACT = {"search", "retrieve", "ara", "getir", "similarity_search", "hybrid_search"}
-_EXACT |= {"semantic_search", "vector_search", "get_relevant_documents", "retriever"}
-_LIKELY = re.compile(r"search|retriev|similar|^ara_|_ara$|getir|^bul|_bul$|^query_|^hybrid|^rank")
+_EXACT |= {"semantic_search", "vector_search", "get_relevant_documents", "retriever", "sorgula"}
+_LIKELY = re.compile(
+    r"search|retriev|similar|^ara_|_ara$|getir|^bul|_bul$|^query|^hybrid|^rank|^sorgula|benzer"
+    r"|^(get|find|fetch|select|top)_\w*(chunk|passage|document|context|match|result)"
+)
 _OTHER_JOB = re.compile(r"web|google|internet|sql|cache|log|history|eval|test|print|build|prompt")
 _HOME = re.compile(r"retriev|search|rag|arama|index|store|knowledge")
 _SIDE = re.compile(
