@@ -332,7 +332,8 @@ Bu da yalnızca ilk bakış geçmezse sınava girer.
 - **Uygulamadan farkı:** uygulama soruyu aramadan önce yerel bir dil modeline genişlettiriyor. Ölçümde bu adım yok.
 - **Yalnızca 3 sonuç dönüyor;** yeniden sıralayıcının varsayılan ayarı bu ve değiştirilmedi. "İlk 5'te" ölçüsü burada
   "dönen 3 sonuçta" demek.
-- Projede paket sürümleri yazmadığı için bugünkü sürümler sabitlendi.
+- Projede paket sürümleri yazmıyor. Bugünkü sürümler sabitlendi; yalnızca `langchain-community` bir önceki sürümde (0.4.1),
+  çünkü en yenisi projenin kullandığı bir sınıfı kaldırmış ve proje onunla açılmıyor.
 
 ### Sınavın kodu ve dondurulan araç (27 Aralık 2026)
 
