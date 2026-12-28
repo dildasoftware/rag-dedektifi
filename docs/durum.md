@@ -3,7 +3,7 @@
 Uzun geliştirme sürecinde nerede kaldığımızı ve neden öyle yaptığımızı gösterir. Her adım sonunda
 güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yontem.md](yontem.md) içinde.
 
-## Şu an (26 Aralık 2026)
+## Şu an (28 Aralık 2026)
 
 - Yedi projenin kelime araması, altı projenin modelli araması bağlı ve ölçüldü.
 - Sekizinci proje (`ilacasistani`) sahibinin izniyle bağlandı; 53 sorusu onaylı.
@@ -11,7 +11,8 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 - Kelime aramasında önerilen seçici `ucb-hafiza`, modelli aramada `ucb`. İkisi de dil modeli
   kullanmaz.
 - Hiç görülmemiş sekiz proje kolay yolla bağlandı, yalnızca düzgün yazımla denendi
-  ([sinav/](../sinav)). Sınav yapıldı: yeni projelerde başarı kanıtlanmadı (4 / 8 projede bildirim, p = 0,125).
+  ([sinav/](../sinav)). 2. sınavda kanıtlanmadı
+  (p = 0,125). Kurayla seçilen başka sekiz projeyle yapılan 3. sınav geçti (8 / 8, p = 0,008).
 - Tek ajan var: kod kısa liste çıkarır, dil modeli seçer. UCB'nin kelime aramasında 7 projenin
   5'inde, modelli aramada 6 sistemin 5'inde önünde; ikisinde de fark kesin değil.
 
@@ -84,7 +85,7 @@ Kabul ölçütleri:
 2. Önce deneme deposu TestPyPI'da yayımlanır ve oradan kurulup denenir.
 3. Yayımlanan paketin içinde başka projelerin kodu, belgesi ya da sorusu bulunmaz.
 4. Kurulum altı ortamda geçer; README'deki komutlar yayımlanan paketle aynen çalışır.
-5. Sürüm notu, hiç görülmemiş projelerde başarının kanıtlanmadığını açıkça söyler.
+5. Sürüm notu, 3. sınavın sonucunu sınırlarıyla birlikte söyler.
 
 ## Yön: aranan bir araç olmak
 
@@ -101,21 +102,11 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 | Tweet oranlarıyla ağırlıklı tek "gerçekçi kayıp" puanı eklenmedi | Oranlar hatalı kelimelerin dağılımı, sorguların değil; büyük harf hiç ölçülmemiş. Tek sayı yanıltır |
 | Belgeye benzeyen soru uyarısı eklenmedi | Yedi projede kanıtlanmadı (p = 0,11) |
 
-## Sürüyor: görülmemiş projelerde kanıt
+## Bitti: görülmemiş projelerde kanıt
 
-Dilara yolu 27 Aralık 2026'da onayladı. Hazırlık bitti: iki üsluplu sorular insan
-denetimini ve bozuk yazım denemesinin ana ölçüsünü geçti ([soru-yazma.md](soru-yazma.md)). 3. sınavın
-kuralları onaylandı, kura çekildi ve ilk sekiz uygun proje bulundu: [ucuncu-sinav.md](ucuncu-sinav.md).
-**Sekiz projenin hepsinin soruları yazıldı:** no 28 (200 soruda 104 bulundu), no 45 (200'de 119), no 44 (200'de 156),
-no 67 (330'da 107), no 78 (200'de 141), no 79 (300'de 132), no 95 (200'de 116) ve no 113 (300'de 105). İlk beşinin
-insan denetimi 10/10; no 79'unki 6 uygun, 4 emin değil, 0 hatalı; no 113'ünki 9 uygun, 1 emin değil; no 95'inki topluca onaylandı.
-Bozuk yazım hiçbirinde denenmedi; o yüzden araç hakkında henüz yeni bir sonuç yok.
-Sınavın önünde engel kalmadı.
-
-İlk bakış geçmezse gerekecek yedi yedek proje de sınavdan önce, kura sırasıyla belirlendi.
-Birinin (no 121) soruları da hazır: 178 soruda 140 bulundu.
-Araç `af885a1` sürümünde donduruldu: sınav bitene kadar `src/` değişmez. Ölçüm ve karar kodu hazır, provası GitHub'da
-geçti.
+3\. sınav 28 Aralık 2026'da çalıştı ve ilk bakışta geçti: sekiz projenin sekizinde, p = 0,0078
+([ucuncu-sinav.md](ucuncu-sinav.md)). `af885a1` sürümündeki dondurma kalktı; kanıt o sürüme aittir. Davranışı değiştiren
+bir düzeltme bu sonuçtan otomatik olarak yararlanmaz. Yedek projeler hiç bozuk yazımla ölçülmedi, sonraki sınava saklanıyor.
 
 Kabul ölçütleri:
 

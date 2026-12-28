@@ -157,6 +157,7 @@ Bir sohbet yapay zekâsı size "yazım düzeltme ekleyin" diye öneri verebilir.
 | 5c | Rastgele, sabit sıralı ve UCB yöntemleriyle karşılaştırma | Tamam |
 | 5d | Listeli ajan: kod liste çıkarır, dil modeli seçer | Tek ajan oldu; UCB'nin biraz önünde, fark kesinleşmedi |
 | 5e | Son sınav: hiç kullanılmamış sorular | Yeni sorularda geçti; hiç görülmemiş projelerde kanıtlanmadı |
+| 5f | Üçüncü sınav: kurayla seçilen, hiç görülmemiş sekiz proje | Geçti (8 / 8 proje, p = 0,008) |
 | 6 | Panel ve sonuçlar | |
 
 ## İlk sonuçlar
@@ -165,10 +166,12 @@ Bir sohbet yapay zekâsı size "yazım düzeltme ekleyin" diye öneri verebilir.
   sekiz projenin sekizinde bildirilen açıklar ötekilerden çok kaybettirdi, önerilen düzeltmeler de
   işe yaradı (ikisi de p = 0,008). Projeler yeni değildi. Az soruya
   dayanan bir bulgu tutmadı; araç artık böyle bulguları "SINIRDA" diye işaretliyor.
-- **Hiç görülmemiş projelerde başarısı henüz kanıtlanmadı.** Önceden kurallı ikinci sınavda sekiz
-  yeni projenin dördünde açık bildirdi; karar için en az altısı gerekiyordu (p = 0,125).
-  Bildirdiği dokuz açığın dokuzu saklanan sorularda da kayıp verdi, sustuğu dört projede %5'i aşan
-  kayıp yoktu. Bunlara sonradan bakıldı; kanıt değil, umut verici bir işaret.
+- **Hiç görülmemiş projelerde de işe yarıyor.** Kurayla seçilen sekiz yeni projenin sekizinde, saklanan
+  sorulardaki kaybı "benzer projeler şöyledir" demekten iyi tahmin etti: ortalama yanılma 10,2 yerine
+  3,7 puan (p = 0,008). Yazımı onardığını söylediği düzeltmeler de sekizinde kazandırdı. Kurallar önceden
+  yazıldı, sınav bir kez yapıldı. İki projede fark küçüktü; projeler mevzuat ağırlıklı, soruları yapay
+  zekâ yazdı. Önceki sınavda sonuç kanıtlanmamıştı (p = 0,125).
+  [Ayrıntılar](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/ucuncu-sinav.md)
 - `e5-small` anlamsal araması BÜYÜK HARFLE yazılmış soruları kaçırıyor: ilk yardımda 41 sorunun
   10'unu, Vikipedi'de 139 sorunun 70'ini. Küçük harfe çevirmek bu kaybın çoğunu geri getiriyor.
 - **Büyük harf kaybını en çok model belirliyor:** sekiz veri setinde MiniLM soruların ortalama

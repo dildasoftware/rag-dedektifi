@@ -18,5 +18,6 @@
 - Ek paket, hesap, API anahtarı ya da dil modeli gerekmez.
 
 **Bilinen sınırlar:** Bulduğu açıklar, geliştirmede kullanılan sekiz projenin yeni sorularında
-doğrulandı. Hiç görülmemiş projelerdeki başarısı henüz kanıtlanmadı. Yalnızca doğru parçanın bulunup
-bulunmadığını ölçer, üretilen cevabı ölçmez.
+doğrulandı. Hiç görülmemiş sekiz projede de kaybı, projeyi ölçmeden yapılan tahminden iyi buldu
+(p = 0,008); bu projeler mevzuat ağırlıklıydı ve soruları yapay zekâ yazdı. Yalnızca doğru parçanın
+bulunup bulunmadığını ölçer, üretilen cevabı ölçmez.

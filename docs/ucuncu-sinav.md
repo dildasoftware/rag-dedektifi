@@ -1,5 +1,7 @@
 # Üçüncü sınav: hiç görülmemiş projeler
 
+**Sonuç (28 Aralık 2026): geçti.** 8 projenin 8'i, p = 0,0078; [tablo ve sınırlar](#ilk-bakış-28-aralık-2026).
+
 **Durum:** kesinleşti. Kurallar 27 Aralık 2026'da, hiçbir aday proje aranmadan yazıldı (`77dc97e`); Dilara
 aynı gün onayladı. Bundan sonra değişmez. Aynı gün benzer araçlara bakılırken bazı Türkçe RAG depolarının
 tanıtımları görüldü; adaylar oradan değil, aşağıdaki sorgular ve kurayla gelir. Ölçü ve karar kodu:
@@ -348,7 +350,7 @@ Bu da yalnızca ilk bakış geçmezse sınava girer.
   sorularda ölçmüyordu. Araç onu önerseydi karar adımı hata verirdi. Artık aracın önerebildiği her düzeltme ölçülüyor.
 - Prova, aracın kendi kurgusal projesiyle GitHub'da baştan sona çalıştı. Dondurulan commit verilmeden başlatılınca
   ölçüm yapmadan durduğu da denendi.
-- **Sınav henüz çalıştırılmadı.** Sekiz projenin de soruları hazır, insan denetimleri bitti.
+- Sınav 28 Aralık'ta, sekiz projenin insan denetimleri bittikten sonra çalıştırıldı; sonuç aşağıda.
 
 ### İlk bakış (28 Aralık 2026)
 
@@ -358,6 +360,42 @@ Bu da yalnızca ilk bakış geçmezse sınava girer.
 - No 44'te hiçbir arama yapılmadı ve araç çalışmadı. Bu yüzden yalnızca no 44 yeniden başlatılır; ölçümü biten projeler
   yinelenmez. Karar kodu değişmedi, iki çalıştırmanın ölçümlerini birlikte okur.
 - Bu not, hiçbir projenin sonucuna bakılmadan yazıldı.
+- Yeniden başlatılan no 44'te resmî mevzuat sitesi iki kez zaman aşımına uğradı; araç yine başlamadan durdu. Yalnızca o
+  iş yinelendi ve üçüncü denemede tamamlandı. Her projede araç bir kez çalıştı (çalıştırma 52253172182).
+
+**KARAR: görülmemiş projelerde de geçerli.** Sekiz projenin sekizinde araç rakibinden iyi tahmin etti: p = 0,0078, sınır
+0,01. Sekiz projeyle ulaşılabilecek en küçük p değeri bu; tek bir ters sonuç sınavı düşürürdü. Kural gereği sınav burada
+bitti, yedi yedek proje ölçülmedi.
+
+**İkinci ölçü de geçti:** aracın "yazımı onarıyor" dediği düzeltmeler sekiz projenin sekizinde de saklanan sorularda
+kazandırdı (p = 0,0078, sınır 0,05).
+
+Projeler adsız ve puan sırasıyla. Yanılma, 11 bozulmada tahmin edilen kayıpla gerçek kaybın ortalama farkı:
+
+| Proje | Arama | Aracın yanılması | Rakibin yanılması | Ana ölçü puanı | Düzeltmelerin neti |
+|---|---|---:|---:|---:|---:|
+| A | modelli | 3,6 | 16,8 | +0,0680 | +66,7 puan |
+| B | modelli | 3,6 | 16,1 | +0,0640 | +35,5 puan |
+| C | modelli | 3,1 | 10,4 | +0,0212 | +3,1 puan |
+| D | modelli | 1,4 | 10,5 | +0,0175 | +13,5 puan |
+| E | modelli | 4,4 | 9,7 | +0,0146 | +17,6 puan |
+| F | modelli | 4,8 | 6,9 | +0,0053 | +18,2 puan |
+| G | kelime | 4,0 | 5,7 | +0,0033 | +23,2 puan |
+| H | kelime | 4,5 | 5,3 | +0,0015 | +14,0 puan |
+| **Ortalama** | | **3,7** | **10,2** | **+0,0244** | |
+
+Karar ana ölçüyle verildi; yanılma sütunları sonradan, okumayı kolaylaştırmak için hesaplandı. Yalnızca bilgi için: araç
+44 kayba "DOĞRULANDI" dedi, 43'ü saklanan sorularda da en az %5 kaybettirdi.
+
+**Sınırlar**
+
+- **Kelime aramasında fark küçük** (G ve H). O iki projede aracı çalıştırmak, genel ortalamayı bilmekten az üstün.
+- **En büyük kazanç, büyük harfe çok duyarlı iki projeden geliyor** (A ve B): soruların %90'ından fazlası kayboluyor.
+- Araç tek tek bozulmalarda yanılabiliyor: bir projede küçük harf kaybını %13 dedi, saklanan sorularda %3 çıktı.
+- Projeler mevzuat ağırlıklı ve açık kaynak. Başka alanlarda ve kapalı sistemlerde sonuç değişebilir.
+- Soruları yapay zekâ yazdı. Dilara her projeden 10'una baktı; no 79'da 4, no 113'te 1 soruda emin olamadı, no 95'i
+  topluca onayladı.
+- Bazı projelerde uygulamanın dil modeli ya da ekran kartı isteyen adımı ölçülmedi; hangisi olduğu yukarıda yazılı.
 
 ## Kime ne iş düşüyor?
 

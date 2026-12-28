@@ -1,8 +1,13 @@
-# Sonuçlar (27 Aralık 2026)
+# Sonuçlar (28 Aralık 2026)
 
-İki sınav dışındaki bütün ölçümler `kesif` bölümünde yapıldı.
+Üç sınav dışındaki bütün ölçümler `kesif` bölümünde yapıldı.
 
-## Yeni proje sınavı: hiç görülmemiş projelerde de çalışıyor mu?
+## Üçüncü sınav: hiç görülmemiş projelerde aracı çalıştırmaya değer mi?
+
+**Evet, ana ölçü geçti: 8 projenin 8'i, p = 0,0078 (sınır 0,01).** Tablo ve sınırlar:
+[ucuncu-sinav.md](ucuncu-sinav.md#ilk-bakış-28-aralık-2026).
+
+## İkinci sınav: hiç görülmemiş projelerde de çalışıyor mu?
 
 **Kanıtlanmadı.** Kurallar koşudan önce yazıldı, sınav bir kez yapıldı
 ([son-sinav.md](son-sinav.md)). Sekiz yeni proje, beşer koşu; sınanan, kullanıcının çalıştırdığı
