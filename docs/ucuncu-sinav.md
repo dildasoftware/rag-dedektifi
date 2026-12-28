@@ -334,6 +334,8 @@ Bu da yalnızca ilk bakış geçmezse sınava girer.
   "dönen 3 sonuçta" demek.
 - Projede paket sürümleri yazmıyor. Bugünkü sürümler sabitlendi; yalnızca `langchain-community` bir önceki sürümde (0.4.1),
   çünkü en yenisi projenin kullandığı bir sınıfı kaldırmış ve proje onunla açılmıyor.
+- Kurulum GitHub'da çalıştı: projenin dizini 1.127 parçayı aynen içeriyor (612'si 20 kelime ve üstünde). Dizin kurmak
+  yaklaşık 5 dakika sürüyor. Henüz soru yazılmadı ve arama yapılmadı.
 
 ### Sınavın kodu ve dondurulan araç (27 Aralık 2026)
 
