@@ -109,6 +109,9 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 | Hazır koddaki düzeltmeler birlikte de ölçülür | Tek tek işe yarayanlar birbirini bozabilir; bozarsa yalnızca en çok açığı onaran verilir |
 | Bulunamayan düzgün sorular incelenir | 3. sınavın sekiz projesinde düzgün yazılmış 1.930 sorunun 980'i ilk 5'te bulundu; kaybın büyüğü yazımda değil |
 | Komşu parça ve ortak kelime "neden" diye yazılmaz | Yalnızca sıra ölçülüyor; ötekiler gözlem |
+| `diff` bozuk yazımları ilk ölçümden alır | Yeniden üretilseydi fark yeni bir rastgele hatadan gelebilirdi |
+| `diff` kararı işaret testiyle verir, sınır 0,025 | Düzgün ve bozuk yazım için iki karar var; 0,05 ikiye bölündü |
+| `diff` başlangıcı yalnızca `--save` ile değişir | Kendiliğinden değişseydi küçük kayıplar birikip görünmez olurdu |
 | Belgeye benzeyen soru uyarısı eklenmedi | Yedi projede kanıtlanmadı (p = 0,11) |
 
 ## Bitti: görülmemiş projelerde kanıt

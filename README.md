@@ -151,6 +151,22 @@ Bu dosya, ölçümde çalışan kodun aynısıdır; birden çok düzeltme varsa 
 yazımı ölçüyor ve kendi 58 sorusunda kaybın çoğunu geri getiren bir düzeltici sunuyor. RAG Dedektifi ise sizin
 aramanızda çalışır, 15 yazım bozulmasını dener ve bulguyu yeni denemelerle doğrular.
 
+## Aramanızı değiştirince ne oldu?
+
+Yeniden sıralama eklediniz, belgeleri farklı böldünüz ya da hazır kodu taktınız. İşe yaradı mı?
+
+```bash
+rag-dedektifi diff .      # değişiklikten önce: bugünkü hali saklar
+rag-dedektifi diff .      # değişiklikten sonra: kazanılan ve kaybedilen soruları gösterir
+```
+
+```text
+Düzgün yazım: kesin değil, fark şans olabilir. 6 soru daha iyi, 4 soru daha kötü.
+Bozuk yazımlar: İYİLEŞTİ. 66 soru daha iyi, 18 soru daha kötü.
+```
+
+Fark küçükse bunu açıkça söyler. Sorular ya da belgeler değiştiyse uyarır. Soru başına yaklaşık 7 arama yapar.
+
 ## Genel bir yapay zekâdan farkı ne?
 
 Bir sohbet yapay zekâsı size "yazım düzeltme ekleyin" diye öneri verebilir. RAG Dedektifi öneriyi

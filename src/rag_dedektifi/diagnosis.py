@@ -114,7 +114,8 @@ def diagnosis_section(misses: Sequence[Miss], total: int) -> list[str]:
     lines += [
         "",
         "İlk satır ölçümdür. Komşu parça ve ortak kelime ise birer gözlemdir; nedenin kesin o "
-        "olduğunu göstermez. Öneriler bu projede denenmedi: birini uygulayıp incelemeyi yineleyin.",
+        "olduğunu göstermez. Öneriler bu projede denenmedi. Birini uygulamadan önce ve sonra "
+        "`rag-dedektifi diff` çalıştırın; ne kazandırdığını görürsünüz.",
     ]
     if max(miss.returned for miss in misses) <= DEFAULT_K:
         lines += [

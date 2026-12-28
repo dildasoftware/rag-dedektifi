@@ -16,6 +16,7 @@ from importlib.metadata import version
 from pathlib import Path
 from statistics import mean
 
+from rag_dedektifi import change
 from rag_dedektifi.agent import Step, investigate
 from rag_dedektifi.baselines import (
     POLICIES,
@@ -201,6 +202,44 @@ def run_check(dataset: Dataset, args: argparse.Namespace) -> int:
         f"--max-searches {max(500, 10 * total)}"
     )
     print(f"Sıradaki adım: rag-dedektifi inspect {args.project}")
+    return 0
+
+
+def run_diff(dataset: Dataset, args: argparse.Namespace) -> int:
+    """İlk kez: bugünkü ölçümü saklar. Sonra: aramanın bugünkü haliyle karşılaştırır."""
+    folder = args.project / LOCAL_FOLDER
+    path = folder / change.NAME
+    before = change.load(path) if path.exists() else None
+    texts = change.make_texts(dataset)
+    if before and not args.save:
+        # Bozuk yazımlar ilk ölçümden alınır; belgeler değişse bile aynı metinler aranır.
+        texts |= {q: e["metin"] for q, e in before["sorular"].items() if q in texts}
+    needed = change.search_count(texts)
+    if args.max_searches is not None and needed > args.max_searches - args.opened.search_count:
+        raise LocalError(f"karşılaştırma {needed} arama gerektiriyor; --max-searches buna yetmiyor")
+    print(f"{len(texts)} soru, {needed} arama ile ölçülüyor...", flush=True)
+    now = change.take(dataset, args.opened, texts)
+    if before is None or args.save:
+        path.write_text(json.dumps(now, ensure_ascii=False, indent=1), encoding="utf-8")
+        found = sum(entry["bulundu"][change.CLEAN] for entry in now["sorular"].values())
+        print(f"Düzgün yazımda bulunan: {found} / {len(texts)}")
+        print(f"Bugünkü ölçüm saklandı: {path}")
+        print(f"Aramanızda bir şey değiştirince yeniden: rag-dedektifi diff {args.project}")
+        return 0
+    result = change.compare(before, now)
+    for warning in result.warnings:
+        print(f"DİKKAT {warning}")
+    for line in change.verdicts(result):
+        print(line)
+    for sign, questions in (("+", result.gained), ("-", result.lost)):
+        for question in questions[:5]:
+            print(f"  {sign} {question}")
+        if len(questions) > 5:
+            print(f"  {sign} ... ve {len(questions) - 5} soru daha")
+    output = folder / "karsilastirma.md"
+    output.write_text(change.change_report(args.dataset.name, result), encoding="utf-8")
+    print(f"Ayrıntı: {output}")
+    print(f"Yeni hali başlangıç yapmak için: rag-dedektifi diff {args.project} --save")
     return 0
 
 
@@ -517,7 +556,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     questions.add_argument("--count", type=int, default=100, help="taslağa kaç parça konsun")
     questions.add_argument("--seed", type=int, default=1)
-    for command in (start, questions, check, inspect):
+    changed = commands.add_parser(
+        "diff", help="aramanızı değiştirince ne kazandığınızı ve kaybettiğinizi gösterir"
+    )
+    changed.add_argument("--save", action="store_true", help="bugünkü hali yeni başlangıç yapar")
+    changed.add_argument("--max-searches", type=int, help="projeye en çok kaç arama gitsin")
+    for command in (start, questions, check, inspect, changed):
         command.add_argument("project", type=Path, help="projenizin ana klasörü")
     demo = commands.add_parser("demo", help="hazır bir örnek projeyi yazar ve inceler")
     demo.add_argument("project", type=Path, nargs="?", default=Path("rag-dedektifi-ornek"))
@@ -585,7 +629,7 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--analyzer", choices=ANALYZERS, default="ilk5")
         command.add_argument("--project", type=Path, help="dış proje klasörü (önce: connect)")
         command.add_argument("--search", help="dış projenin arama biçimi (varsayılan: ilki)")
-    for command in (questions, check, inspect, measure, strain, detective, simple):
+    for command in (questions, check, inspect, changed, measure, strain, detective, simple):
         command.add_argument("--python", help="projenizin Python'u (varsayılan: kendisi bulur)")
     link = commands.add_parser("connect", help="bir dış projeyi indirir ve sorularını hazırlar")
     link.add_argument("project", type=Path, help="örneğin projeler/turkish-regulation-rag")
@@ -622,7 +666,7 @@ def run(args: argparse.Namespace) -> int:
         print(f"Örnek proje yazıldı: {args.project}")
         args.python = sys.executable  # örnek hiçbir paket istemez
         args.command = "inspect"
-    if args.command in ("check", "inspect") or is_local(getattr(args, "project", None)):
+    if args.command in ("check", "inspect", "diff") or is_local(getattr(args, "project", None)):
         if args.command in ("connect", "learn", "exam"):
             raise LocalError(f"{args.command} komutu kendi projeniz için gerekmez")
         return run_measurement(open_user_project(args), args)
@@ -669,6 +713,8 @@ def run_measurement(dataset: Dataset, args: argparse.Namespace) -> int:
         return run_check(dataset, args)
     if args.command == "inspect":
         return run_inspect(dataset, args)
+    if args.command == "diff":
+        return run_diff(dataset, args)
     if args.command == "agent":
         return run_agent(dataset, args)
     if args.command == "exam":

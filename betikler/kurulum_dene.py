@@ -102,6 +102,10 @@ def main():
         )
         # Kullanıcı başka bir klasördeyken de çalışmalı.
         calistir("inspect", str(proje), "--max-searches", "400", yer=masaustu)
+        calistir("diff", str(proje), yer=masaustu)
+        kopru = KOPRU.replace("return bul(soru)", "return bul(soru)[1:]")
+        (proje / "dedektif/arama.py").write_text(kopru, encoding="utf-8")
+        bekle("KÖTÜLEŞTİ" in calistir("diff", str(proje), yer=masaustu), "bozulan arama görülmedi")
         bulgular = json.loads((proje / "dedektif/rapor.json").read_text("utf-8"))
         dogrulanan = {b["bozulma"][0] for b in bulgular if b["karar"] == "DOĞRULANDI"}
         bekle("ascii" in dogrulanan, f"Türkçe harfe bağımlı aramanın açığı çıkmadı: {dogrulanan}")
