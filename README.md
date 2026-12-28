@@ -117,6 +117,12 @@ getirdiğini ve sonucun ne kadar kesin olduğunu yazar.
 - Denediniz mi? [Nasıl gittiğini yazın](https://github.com/dildasoftware/rag-dedektifi/issues/new?template=geri-bildirim.yml);
   takıldığınız her yer aracı düzeltmemizi sağlar.
 
+## Düzgün soruları neden kaçırıyor?
+
+Rapor yalnızca yazım hatalarına bakmaz. Düzgün yazıldığı halde bulunamayan sorularda doğru parçanın nerede kaldığını da
+yazar: 6-20. sırada mı, yalnızca komşu parça mı gelmiş, sorudaki kelimeler o parçada geçiyor mu? Hiçbiri uymuyorsa
+"neden belirlenemedi" der. Denediğimiz dokuz projede kaçan 365 sorunun 141'inde doğru parça 6-20. sıradaydı.
+
 ## Onardığı yazım hataları
 
 Rapor, işe yarayan düzeltmeyi sizin sorularınızda deneyerek önerir ve **hazır kodunu** verir:

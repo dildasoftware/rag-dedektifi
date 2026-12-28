@@ -166,6 +166,11 @@ class Lab:
         self.allowed_fixes = tuple(self.fixes)
 
     @property
+    def missed(self) -> list:
+        """Düzgün yazıldığı halde doğru parçası ilk 5'te olmayan sorular."""
+        return list(self._missed)
+
+    @property
     def measured(self) -> list[Experiment]:
         """Deneylerin gerçek sonuçları; puanlama hep bunları kullanır."""
         return self.experiments

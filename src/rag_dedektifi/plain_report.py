@@ -4,6 +4,7 @@ import math
 from collections.abc import Sequence
 from itertools import count
 
+from rag_dedektifi.diagnosis import Miss, diagnosis_section
 from rag_dedektifi.fixes import TARGETED_FIX_FOR, TARGETED_FIXES
 from rag_dedektifi.lab import MIN_LOSS, VERIFY_SEEDS, Experiment, Finding, FixEffect, Lab, Verdict
 from rag_dedektifi.metrics import wilson_interval
@@ -170,6 +171,7 @@ def plain_report(
     verdicts: Sequence[Verdict],
     notes: list[str],
     ready: tuple[str, Sequence[str], Sequence[tuple[Finding, FixEffect, float]]] | None = None,
+    misses: Sequence[Miss] = (),
 ) -> str:
     pairs = list(zip(findings, verdicts, strict=True))
     weak = [(f, v) for f, v in pairs if not f.fixes and v.is_confirmed]
@@ -218,6 +220,7 @@ def plain_report(
         lines += [*(f"- {f.fixes[0]}: {_title(f)}" for f in useless), ""]
     if ready:
         lines += _ready_section(*ready)
+    lines += diagnosis_section(misses, lab.query_count)
     if unsure:
         lines += ["## İlk denemede kaybettiren, yeni denemelerde doğrulanmayanlar", ""]
         lines += [*(f"- {_title(finding)}" for finding in unsure), ""]

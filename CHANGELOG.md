@@ -13,6 +13,8 @@
 - **15 yazım bozulması ve yedi düzeltme:** küçük harfe çevirme, yazım düzeltme, bitişik kelimeyi ayırma, uzatılan harfi
   kısaltma, ayrı yazılan kelimeyi birleştirme, kısa kelimeyi ve iki harf hatasını düzeltme.
 - **Hazır kod:** işe yaradığı ölçülen düzeltmeler `dedektif/duzeltme.py` olarak yazılır; ek paket istemez.
+- **Bulunamayan düzgün sorular:** doğru parçanın 6-20. sırada mı kaldığını, komşusunun mu geldiğini, sorudaki
+  kelimelerin onda geçip geçmediğini yazar.
 - **Rapor:** bir düzeltme yazım hatasını onarmıyor, yalnızca düzgün yazımda kazandırıyorsa bunu
   ayrıca söyler. Her bulgu yeni denemelerle sınanır; az soruya dayanan bulgu "SINIRDA" diye işaretlenir.
   Açık çıkmazsa ne kadar büyük bir kaybın gözden kaçabileceği yazılır.

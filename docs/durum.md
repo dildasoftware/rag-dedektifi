@@ -107,6 +107,8 @@ Tarama kısaydı; "ilk" ya da "tek" denmez.
 | "Birkaç hata bir arada" denemesi eklenmedi | Önceden yazılan kural 9 projenin 7'sini istiyordu, 6'sında sağlandı |
 | Hazır kod, ölçen kodun kaynağından üretilir | Elle yazılmış kopya zamanla ölçülenden ayrılırdı; test ikisinin aynı sonucu verdiğini gösterir |
 | Hazır koddaki düzeltmeler birlikte de ölçülür | Tek tek işe yarayanlar birbirini bozabilir; bozarsa yalnızca en çok açığı onaran verilir |
+| Bulunamayan düzgün sorular incelenir | 3. sınavın sekiz projesinde düzgün yazılmış 1.930 sorunun 980'i ilk 5'te bulundu; kaybın büyüğü yazımda değil |
+| Komşu parça ve ortak kelime "neden" diye yazılmaz | Yalnızca sıra ölçülüyor; ötekiler gözlem |
 | Belgeye benzeyen soru uyarısı eklenmedi | Yedi projede kanıtlanmadı (p = 0,11) |
 
 ## Bitti: görülmemiş projelerde kanıt

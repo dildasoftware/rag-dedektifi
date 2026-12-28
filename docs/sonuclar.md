@@ -7,6 +7,23 @@
 **Evet, ana ölçü geçti: 8 projenin 8'i, p = 0,0078 (sınır 0,01).** Tablo ve sınırlar:
 [ucuncu-sinav.md](ucuncu-sinav.md#sonuç-ilk-bakış-28-aralık-2026).
 
+## Düzgün yazılmış sorular neden kaçıyor?
+
+Dokuz kelime araması (yedi eski proje, no 79 ve 95), düzgün yazılmış 987 soru, 365'i ilk 5'te bulunamadı
+(28 Aralık 2026, sonradan bakıldı; önceden yazılmış bir kuralı yok):
+
+| Doğru parça | Soru |
+|---|---:|
+| 6-20. sırada | 141 |
+| İlk 20'de yok, komşusu ilk 5'te | 26 |
+| İlk 20'de yok, sorudaki kelimelerin üçte birinden azı onda geçiyor | 105 |
+| İlk 20'de yok, neden belirlenemedi | 93 |
+
+- Kelimelerinin üçte birinden azı doğru parçada geçen 247 sorunun 170'i (%69), ötekilerin 740'ta 195'i (%26) kaçtı.
+  Bu bir ilişki; nedeni kanıtlamaz.
+- Kaçan soruların çoğu üç projeden geliyor (consultqa, no 79, no 95). Soruların bir bölümü bilerek belgeden uzak yazıldı.
+- Önerilen çözümler (yeniden sıralama, bölmeyi değiştirme, anlamsal arama) bu projelerde denenmedi.
+
 ## İkinci sınav: hiç görülmemiş projelerde de çalışıyor mu?
 
 **Kanıtlanmadı.** Kurallar koşudan önce yazıldı, sınav bir kez yapıldı

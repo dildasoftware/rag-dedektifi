@@ -27,6 +27,7 @@ from rag_dedektifi.baselines import (
 from rag_dedektifi.bm25 import BM25
 from rag_dedektifi.compare import RUNS, compare, load_scores, record_run, signed_rank_p
 from rag_dedektifi.dataset import SPLITS, Dataset, DatasetError, Passage, load_dataset
+from rag_dedektifi.diagnosis import BELOW, diagnose
 from rag_dedektifi.evaluation import Retriever, evaluate
 from rag_dedektifi.exam import measure
 from rag_dedektifi.experience import Memory, learn, save
@@ -257,7 +258,13 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
         else:
             if results:
                 ready = save_code(output.parent, fixes).name, fixes, results
-    report = plain_report(args.dataset.name, lab, findings, verdicts, notes, ready)
+    misses = []
+    try:
+        misses = diagnose(dataset, args.opened, lab.missed)
+    except SearchLimitReached:
+        notes.append(f"Arama sınırı ({limit}) dolduğu için bulunamayan sorular incelenemedi.")
+        print(f"DİKKAT {notes[-1]}")
+    report = plain_report(args.dataset.name, lab, findings, verdicts, notes, ready, misses)
     output.write_text(report, "utf-8")
     output.with_suffix(".json").write_text(findings_json(findings, verdicts, lab), "utf-8")
     for finding, verdict in zip(findings, verdicts, strict=True):
@@ -266,6 +273,11 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
     if not any(verdict.is_confirmed for verdict in verdicts):
         print(nothing_found(lab))
     print(f"Projenizde {args.opened.search_count} arama yapıldı")
+    if below := sum(miss.reason == BELOW for miss in misses):
+        print(
+            f"Düzgün yazıldığı halde bulunamayan {len(misses)} sorunun {below} tanesinde doğru "
+            "parça 6-20. sırada kalmış"
+        )
     if ready:
         print(f"Hazır düzeltme kodu: {output.with_name(ready[0])}")
     print(f"Rapor: {output} (programlar için: {output.with_suffix('.json').name})")
