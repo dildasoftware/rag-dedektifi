@@ -108,9 +108,9 @@ denetimini ve bozuk yazım denemesinin ana ölçüsünü geçti ([soru-yazma.md]
 kuralları onaylandı, kura çekildi ve ilk sekiz uygun proje bulundu: [ucuncu-sinav.md](ucuncu-sinav.md).
 **Sekiz projenin hepsinin soruları yazıldı:** no 28 (200 soruda 104 bulundu), no 45 (200'de 119), no 44 (200'de 156),
 no 67 (330'da 107), no 78 (200'de 141), no 79 (300'de 132), no 95 (200'de 116) ve no 113 (300'de 105). İlk beşinin
-insan denetimi 10/10; no 79'unki 6 uygun, 4 emin değil, 0 hatalı; no 113'te 3, no 95'te 10 soru yanıt bekliyor.
+insan denetimi 10/10; no 79'unki 6 uygun, 4 emin değil, 0 hatalı; no 113'ünki 9 uygun, 1 emin değil; no 95'inki topluca onaylandı.
 Bozuk yazım hiçbirinde denenmedi; o yüzden araç hakkında henüz yeni bir sonuç yok.
-Sınavın önünde yalnızca bu 13 yanıt kaldı.
+Sınavın önünde engel kalmadı.
 
 İlk bakış geçmezse gerekecek yedi yedek proje de sınavdan önce, kura sırasıyla belirlendi.
 Birinin (no 121) soruları da hazır: 178 soruda 140 bulundu.

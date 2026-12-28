@@ -249,9 +249,8 @@ için bunun sonuca etkisi yok.
   için; 121'i yarım cümle, tanım listesi, geçici hüküm ya da tek başına anlaşılmayan hesap ayrıntısı olduğu için.
 - **Kodun yakaladığı hata:** önce boş geçilen üç parçaya sonradan soru yazılınca dondurulmuş soruların sırası kaydı.
   `soru_grubu.py` dosyayı yazmadı. Üç yeni soru, hiç aranmadan taslaktan çıkarıldı; dondurulmuş 200 soru aynı kaldı.
-- **İnsan denetimi sürüyor:** Dilara 6 soruyu uygun buldu, 1. soruda emin olamadı; no 79'daki kural burada da geçerli.
-  8, 9 ve 10. sorular henüz yanıtlanmadı.
-  Hatalı dediği yok.
+- **İnsan denetimi:** Dilara 9 soruyu uygun buldu (8, 9 ve 10'u 28 Aralık'ta), 1. soruda emin olamadı; no 79'daki kural
+  burada da geçerli. Hatalı dediği yok.
 
 ### No 95 (27-28 Aralık 2026)
 
@@ -273,7 +272,9 @@ için bunun sonuca etkisi yok.
   cümle ya da uygun olmayan konu olduğu için.
 - Dondurmadan önce 200 soru kanıtıyla tek tek karşılaştırıldı; kanıtı soruyu cevaplamayan ya da ifadesi yanlış veya
   belirsiz kalan on soru düzeltildi.
-- **İnsan denetimi bekliyor:** 10 soru çekildi, henüz yanıtlanmadı.
+- **İnsan denetimi:** Dilara 10 soruyu tek tek değil topluca, "bilgiler doğruysa uygundur" koşuluyla onayladı. Bunun
+  üzerine soruları yazan yapay zekâ 10 cevabı belge metniyle karşılaştırdı; hepsi belgede aynen geçiyor. Bilgilerin belge
+  dışındaki doğruluğu ayrıca araştırılmadı. Bu onay, öteki projelerdeki tek tek denetimden daha zayıf sayılmalı.
 
 ### Yedekler: 15 projeye kadar (27 Aralık 2026)
 
@@ -347,8 +348,7 @@ Bu da yalnızca ilk bakış geçmezse sınava girer.
   sorularda ölçmüyordu. Araç onu önerseydi karar adımı hata verirdi. Artık aracın önerebildiği her düzeltme ölçülüyor.
 - Prova, aracın kendi kurgusal projesiyle GitHub'da baştan sona çalıştı. Dondurulan commit verilmeden başlatılınca
   ölçüm yapmadan durduğu da denendi.
-- **Sınav henüz çalıştırılmadı.** Sekiz projenin de soruları hazır. Önce no 95'in ve no 113'ün insan denetimi
-  bitmeli.
+- **Sınav henüz çalıştırılmadı.** Sekiz projenin de soruları hazır, insan denetimleri bitti.
 
 ## Kime ne iş düşüyor?
 
