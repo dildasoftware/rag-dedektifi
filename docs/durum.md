@@ -7,7 +7,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 
 - Yedi projenin kelime araması, altı projenin modelli araması bağlı ve ölçüldü.
 - Sekizinci proje (`ilacasistani`) sahibinin izniyle bağlandı; 53 sorusu onaylı.
-- `inspect` 15 bozulma ve 7 düzeltme deniyor; ajan ve yöntem yarışları ilk 11 bozulmayı kullanıyor.
+- `inspect` 16 bozulma ve 7 düzeltme deniyor; ajan ve yöntem yarışları ilk 11 bozulmayı kullanıyor.
 - Kelime aramasında önerilen seçici `ucb-hafiza`, modelli aramada `ucb`. İkisi de dil modeli
   kullanmaz.
 - Hiç görülmemiş sekiz proje kolay yolla bağlandı, yalnızca düzgün yazımla denendi
@@ -58,6 +58,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | Rapor, düzeltme denenmeyen açığı adıyla yazar | Düzeltme en büyük üç açıkta deneniyor; dördüncüsü çaresiz sanılabiliyordu | Aramaların çok hızlandığı bir düzen: hepsi denenir |
 | `check` yinelenen kimlikte uyarır | Dizine iki kez eklenmiş belge ölçümü sessizce düşürüyordu | – |
 | Rapor "Özet: ne yapmalı?" ile başlar; ekranda iç adlar yerine Türkçe adlar | İlk gerçek kullanıcı denemesinde rapor okunduğu halde asıl sorun ve yapılacak iş anlaşılmadı | İkinci denemede de anlaşılmaması |
+| Harf ikilenmesi ("yannık") 16. yazım olarak eklendi; yeni düzeltme yok | Dokuz projede ortalama %12,6 kayıp (p = 0,0039); bugünkü yazım düzeltme net +10 puan onarıyor (p = 0,0078) | – |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
 ## Bilinen açıklar ve teknik borç

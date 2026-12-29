@@ -86,3 +86,32 @@ Eklenirse README'de ne yazacağımızı ikinci ölçüm belirler:
    kurallanır.
 
 Sonuç ne çıkarsa çıksın yazılır.
+
+## Sonuç: harf ikilenmesi eklendi, yeni düzeltme gerekmedi
+
+Kural `b6c0cbe` ile GitHub'a gönderildi, ardından bir kez ölçüldü. Beş denemenin ortalaması:
+
+| Proje | Bulunan soru | Kayıp, düzeltmesiz | Yazım düzeltmeyle geri gelen | Yeni kayıp |
+|---|---:|---:|---:|---:|
+| bogazici-regulation-assistant | 25 | 3,2 | 3,2 | 0 |
+| consultqa | 109 | 4,4 | 4,2 | 0,4 |
+| ilk-yardim | 33 | 3,0 | 1,4 | 1,4 |
+| telcoai-enterprise-agent | 54 | 2,0 | 1,8 | 0 |
+| turkish-rag-eval | 36 | 2,2 | 2,2 | 0 |
+| turkish-regulation-rag | 36 | 3,2 | 2,6 | 0,6 |
+| yerel-rag-asistani | 81 | 33,6 | 31,0 | 1,0 |
+| no 79 | 132 | 14,8 | 13,8 | 1,6 |
+| no 95 | 116 | 18,4 | 16,2 | 2,0 |
+
+1. **Kaybettiriyor:** proje başına ortalama kayıp %12,6, p = 0,0039. **Eklendi.**
+2. **Yazım düzeltme onarıyor:** ortalama net onarım +10,0 puan, p = 0,0078.
+
+**Sınırlar**
+
+- **Ortalamayı bir proje yükseltiyor:** `yerel-rag-asistani` (%41 kayıp). Öteki projelerin çoğunda kayıp %4-16.
+- **İlk yardımda net onarım sıfır:** 1,4 soru geri geldi, 1,4 soru yeni kayboldu. Araç o projede bu açığı "doğrulanmadı"
+  olarak yazıyor.
+- Hata yapay üretildi; gerçek sorgulardaki sıklığını bilmiyoruz. Yalnızca kelime araması ölçüldü.
+
+**Araca etkisi:** bozulma betikteki tanımla aynı (3.300 denemede aynı metin). İlk yardım projesinde eski 24 bulgunun hepsi
+aynı değerle duruyor; arama sayısı %12 arttı (2.881 → 3.222).

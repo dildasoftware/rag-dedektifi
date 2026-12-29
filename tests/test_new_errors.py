@@ -1,3 +1,5 @@
+import random
+import re
 import sys
 from pathlib import Path
 
@@ -5,7 +7,7 @@ import pytest
 
 from rag_dedektifi.dataset import Passage, Query
 from rag_dedektifi.fixes import TARGETED_FIX_FOR, _distance, with_query_fixes
-from rag_dedektifi.variations import COMPONENTS, EXTRA_COMPONENTS, combine
+from rag_dedektifi.variations import COMPONENTS, EXTRA_COMPONENTS, combine, doubled
 
 BETIKLER = Path(__file__).parents[1] / "betikler"
 TEXTS = [
@@ -90,3 +92,18 @@ def test_search_limit_names_the_untried_extras(tmp_path):
     assert main(["inspect", str(folder), "--max-searches", "380"]) == 0
     limited = (folder / "dedektif/rapor.md").read_text(encoding="utf-8")
     assert "Arama sınırı (380) dolduğu için" in limited
+
+
+def test_doubled_letter_never_makes_a_triple_vowel():
+    for seed in range(200):
+        text = doubled("Saat kaçta açılıyor, yanığa ne sürülür?", random.Random(seed))
+        assert len(text) == len("Saat kaçta açılıyor, yanığa ne sürülür?") + 1
+        assert not re.search(r"([aeıioöuü])\1\1", text)
+
+
+def test_spelling_repair_fixes_a_doubled_letter():
+    corpus = {"1": Passage("1", "", TEXTS[0])}
+    seen = []
+    engine = type("Spy", (), {"search": lambda self, query, limit=10: seen.append(query) or []})()
+    with_query_fixes(corpus, engine, (TARGETED_FIX_FOR["harf_ikilenme"],)).search("Yannık olan yer")
+    assert seen == ["yanık olan yer"]

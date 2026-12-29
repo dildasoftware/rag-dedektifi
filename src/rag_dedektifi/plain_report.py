@@ -270,7 +270,9 @@ def plain_report(
         if examples := _examples(lab, finding):
             lines += ["Kaybolan sorulardan örnekler:", "", *examples, ""]
     lines += ["## Düzeltme önerileri", ""]
-    if tested := len({f.components for f, _ in pairs if {*f.fixes} - TARGETED_FIXES.keys()}):
+    general = [f for f, _ in pairs if {*f.fixes} - TARGETED_FIXES.keys()]
+    # Ek yazımlar yazım düzeltmeyle de sınanabilir; onlar "en büyük açıklar" sayısına girmez.
+    if tested := len({f.components for f in general if f.components[0] not in EXTRA_COMPONENTS}):
         lines += [f"Düzeltmeler en büyük {tested} açıkta sınandı.", ""]
     for fix, advice in FIX_ADVICE.items():
         if works := [(f, v) for f, v in fixed if f.fixes == (fix,)]:

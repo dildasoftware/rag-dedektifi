@@ -154,6 +154,26 @@ def stretched(text: str, rng: random.Random) -> str:
     return _edit_word_of(text, rng, lambda w: any(h in _VOWEL for h in lower_tr(w)), edit)
 
 
+def doubled(text: str, rng: random.Random) -> str:
+    """Bir harfi bir kez daha yazar: yanık → yannık. Yanındaki harf aynıysa o yer seçilmez.
+
+    Ölçümdeki tanımın aynısı (betikler/harf_ikilenme.py); üçlü ünlü çıkmaz, o `uzayan_harf`.
+    """
+
+    def edit(word: str) -> str:
+        places = [
+            i
+            for i in range(1, len(word))
+            if word[i] != word[i - 1] and (i + 1 == len(word) or word[i] != word[i + 1])
+        ]
+        if not places:
+            return word
+        i = rng.choice(places)
+        return word[: i + 1] + word[i] + word[i + 1 :]
+
+    return _edit_one_word(text, rng, edit)
+
+
 def split_word(text: str, rng: random.Random) -> str:
     """Kelimenin ortasına boşluk koyar: herkes → her kes."""
 
@@ -286,12 +306,13 @@ EXTRA_COMPONENTS: dict[str, tuple[Transform, str]] = {
     "ayri_yazma": (split_word, "bir kelime yanlışlıkla ikiye ayrılır: her kes"),
     "kisa_kelime": (short_word_slip, "3-4 harfli bir kelimede harf hatası yapılır: kza"),
     "iki_harf": (two_slips, "bir kelimede iki harf hatası birden yapılır: bşavruu"),
+    "harf_ikilenme": (doubled, "bir harf iki kez yazılır: yannık"),
 }
 ALL_COMPONENTS = COMPONENTS | EXTRA_COMPONENTS
 # Başka bir kelime oluşturabilen, bu yüzden bilinen kelimelerle karşılaştırılan bozulmalar.
 _MAY_CHANGE_WORD = {
     *("harf_eksik", "harf_yer_degistirme", "komsu_tus", "okundugu_gibi"),
-    *("kisa_kelime", "iki_harf"),
+    *("kisa_kelime", "iki_harf", "harf_ikilenme"),
 }
 CONFLICTS = ({"buyuk_harf", "kucuk_harf"}, {"ascii", "kismi_ascii"})
 

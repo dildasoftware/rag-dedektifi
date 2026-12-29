@@ -34,13 +34,14 @@ TARGETED_FIXES = {
     "kisa_duzeltme": "yazım düzeltme, üç harfli kelimeleri de tek aday varsa düzeltir",
     "iki_harf_duzeltme": "yazım düzeltme, iki harfi yanlış kelimeyi de tek aday varsa düzeltir",
 }
+# Harf ikilenmesine yeni düzeltme gerekmedi: bugünkü yazım düzeltme onarıyor (docs/yeni-hatalar.md).
 TARGETED_FIX_FOR = dict(
     zip(
         ("bosluk_eksik", "uzayan_harf", "ayri_yazma", "kisa_kelime", "iki_harf"),
         TARGETED_FIXES,
         strict=True,
     )
-)
+) | {"harf_ikilenme": "yazim_duzeltme"}
 
 _WORD = re.compile(r"[^\W\d_]+")
 _LETTERS = "abcdefghijklmnopqrstuvwxyz"

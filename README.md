@@ -145,13 +145,14 @@ Bu dosya, ölçümde çalışan kodun aynısıdır; birden çok düzeltme varsa 
 | "hangişehirde" (bitişik) | `bitisik_ayirma`: iki yarısı da belgelerinizdeyse ayırır | [Yedi projede](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/bitisik-yazim.md) 47 kaybın 37'si geri geldi, 374 düzgün soru bozulmadı |
 | "çoook" (uzatılan harf) | `uzayan_kisaltma`: üç ve daha çok yinelenen ünlüyü kısaltır | [Dokuz projede](https://github.com/dildasoftware/rag-dedektifi/blob/main/docs/yeni-hatalar.md) 92 kaybın 83'ü geri geldi |
 | "her kes" (ayrı yazılan) | `ayrik_birlestirme`: birleşiği belgelerinizdeyse birleştirir | Aynı projelerde 94 kaybın 64'ü geri geldi |
+| "yannık" (harf ikilenmesi) | `yazim_duzeltme`: tek harf hatası gibi onarır | [Dokuz projede](docs/yeni-hatalar.md#harf-ikilenmesi-kural-ölçümden-önce-30-aralık-2026) ortalama %12,6 kayıp; net %10 geri geldi |
 | "bşavruu" (iki harf hatası) | `iki_harf_duzeltme`: yalnızca tek aday varsa düzeltir | 92 kaybın 38'i geri geldi, 2 yeni kayıp; etkisi projeye göre değişiyor |
 | "kza" (kısa kelime) | `kisa_duzeltme`: yalnızca tek aday varsa düzeltir | 51 kaybın 13'ü geri geldi; en zayıf düzeltme |
 | "YANIK" (büyük harf) | `kucuk_harfe_cevir`: Türkçe kurala göre küçültür | Modelli aramalarda |
 
 **Yakın bir çalışma:** [turkish-rag-eval](https://github.com/RizgarOzan/turkish-rag-eval) da Türkçe harfsiz ve büyük harfli
 yazımı ölçüyor ve kendi 58 sorusunda kaybın çoğunu geri getiren bir düzeltici sunuyor. RAG Dedektifi ise sizin
-aramanızda çalışır, 15 yazım bozulmasını dener ve bulguyu yeni denemelerle doğrular.
+aramanızda çalışır, 16 yazım bozulmasını dener ve bulguyu yeni denemelerle doğrular.
 
 ## Aramanızı değiştirince ne oldu?
 
