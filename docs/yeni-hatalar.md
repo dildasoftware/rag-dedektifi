@@ -61,3 +61,28 @@ kazanılan ve 1 bozulan soru var; ikisi de `iki_harf` düzeltmesinden.
 **Araca etkisi:** `inspect` bu dört yazımı, asıl inceleme bittikten sonra ayrı bir aşamada dener. 3. sınavdan geçen sürümle
 (`af885a1`) yeni sürüm üç projede yan yana çalıştırıldı; eski bulguların hepsi aynı değerle duruyor. Arama sayısı bu
 projelerde %26-46 arttı.
+
+## Harf ikilenmesi: kural, ölçümden önce (30 Aralık 2026)
+
+**Neden?** Hızlı yazarken bir harf iki kez basılır: "yannık", "kittap". Araçta yalnızca üç ve daha çok yinelenen ünlü
+(`uzayan_harf`) var. Fikir, Ebruli projesinin yazım hatası listesinden geldi; kodundan bir şey alınmadı (kodu lisanssız).
+
+| Hata | Nasıl üretilir? | Denenen düzeltme |
+|---|---|---|
+| `harf_ikilenme` | En az 4 harfli bir kelimede, ilk harf dışında bir harf bir kez daha yazılır. Yanındaki harf zaten aynıysa o yer seçilmez, böylece üçlü ünlü (`uzayan_harf`) çıkmaz. Başka bir bilinen kelime oluşursa öteki harf hataları gibi yeniden çekilir. | **Yeni düzeltme yok.** Varsayım: bugünkü `yazim_duzeltme` bunu tek harf hatası olarak zaten onarır. |
+
+Ölçüm: `betikler/harf_ikilenme.py`, yukarıdaki dokuz proje, aynı seed'ler (3001-3005), `kesif` soruları. Yedek projelere
+dokunulmaz. Araç (`src/`) ölçüm bitene kadar değişmez; bozulma betikte tanımlanır.
+
+Araca **ancak şu sağlanırsa eklenir:**
+
+1. **Kaybettiriyor:** düzeltmesiz aramada, düzgün yazımda bulunan soruların proje başına kaybı ortalama en az %5 (aracın
+   raporlama eşiği) ve kesin Wilcoxon, iki yönlü, p < 0,05.
+
+Eklenirse README'de ne yazacağımızı ikinci ölçüm belirler:
+
+2. **Bugünkü düzeltme onarıyor mu:** `yazim_duzeltme`nin proje başına net onarımı (düzelen eksi yeni kaybedilen) sıfırdan
+   büyük ve p < 0,05 ise "yazım düzeltme onarıyor" yazılır; değilse "düzeltmesi yok" yazılır ve yeni bir düzeltme ayrıca
+   kurallanır.
+
+Sonuç ne çıkarsa çıksın yazılır.
