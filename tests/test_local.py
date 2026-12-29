@@ -89,7 +89,7 @@ def test_check_then_inspect(project, capsys):
     out = capsys.readouterr().out
     assert "36 parça, 24 soru" in out and "24 / 24" in out and "DİKKAT" not in out
     assert run("inspect", project) == 0
-    assert "- ascii: DOĞRULANDI" in capsys.readouterr().out
+    assert "- Türkçe harfler hiç kullanılmaz: ş→s, ı→i, ğ→g: DOĞRULANDI" in capsys.readouterr().out
     report = (project / "dedektif" / "rapor.md").read_text(encoding="utf-8")
     assert "### Türkçe harfler hiç kullanılmaz" in report
     assert "“çığlık ğçığlık” → “ciglik gciglik”" in report
@@ -206,6 +206,16 @@ def test_report_names_weaknesses_whose_fix_was_not_tried(make_lab):
     assert title not in plain_report("x", lab, [weak, fixed], [Verdict(4, 3), works], [])
 
 
+def test_report_opens_with_what_to_do(project):
+    fill(project, questions())
+    assert run("inspect", project) == 0
+    report = (project / "dedektif" / "rapor.md").read_text(encoding="utf-8")
+    summary = report.split("## Özet: ne yapmalı?")[1].split("## Bulunan açıklar")[0]
+    assert "**En büyük açık:** Bütün harfler BÜYÜK yazılır" in summary
+    assert "**Önce bunu yapın:** `dedektif/duzeltme.py`" in summary
+    assert "i̇" not in report  # Python'un lower() işlevi İ harfini bozar
+
+
 def test_check_warns_about_repeated_passages(project, capsys):
     fill(project, questions())
     assert run("check", project) == 0
@@ -239,7 +249,7 @@ def test_search_limit_is_never_exceeded(project, capsys):
 def test_demo_runs_without_any_setup(tmp_path, capsys):
     target = tmp_path / "ornek"
     assert main(["demo", str(target)]) == 0
-    assert "- ascii: DOĞRULANDI" in capsys.readouterr().out
+    assert "- Türkçe harfler hiç kullanılmaz: ş→s, ı→i, ğ→g: DOĞRULANDI" in capsys.readouterr().out
     assert (target / "dedektif" / "rapor.md").exists()
     assert not (local.EXAMPLE / "dedektif" / "rapor.md").exists()  # paketin içi kirlenmez
     assert main(["demo", str(target)]) == 1

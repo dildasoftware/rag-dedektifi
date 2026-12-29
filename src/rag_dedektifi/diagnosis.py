@@ -82,6 +82,7 @@ _ROWS = {
     ),
     UNKNOWN: (f"Doğru parça ilk {DEPTH}'de yok; neden belirlenemedi", "Örneklere kendiniz bakın"),
 }
+REASONS = _ROWS  # rapor özeti de aynı açıklamaları kullanır
 
 
 def diagnosis_section(misses: Sequence[Miss], total: int) -> list[str]:

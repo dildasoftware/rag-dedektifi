@@ -52,6 +52,7 @@ from rag_dedektifi.local import (
 from rag_dedektifi.local import warnings as quality_notes
 from rag_dedektifi.plain_report import (
     extra_findings,
+    finding_title,
     nothing_found,
     plain_report,
     questions_needed,
@@ -315,7 +316,7 @@ def run_inspect(dataset: Dataset, args: argparse.Namespace) -> int:
     output.with_suffix(".json").write_text(findings_json(findings, verdicts, lab), "utf-8")
     for finding, verdict in zip(findings, verdicts, strict=True):
         if verdict.is_confirmed:
-            print(f"- {verdict_name(finding)}: {verdict_text(finding, verdict)}")
+            print(f"- {finding_title(finding)}: {verdict_text(finding, verdict)}")
     if not any(verdict.is_confirmed for verdict in verdicts):
         print(nothing_found(lab))
     print(f"Projenizde {args.opened.search_count} arama yapıldı")

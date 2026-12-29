@@ -4,7 +4,7 @@ import math
 from collections.abc import Sequence
 from itertools import count
 
-from rag_dedektifi.diagnosis import Miss, diagnosis_section
+from rag_dedektifi.diagnosis import REASONS, Miss, diagnosis_section
 from rag_dedektifi.fixes import TARGETED_FIX_FOR, TARGETED_FIXES
 from rag_dedektifi.lab import MIN_LOSS, VERIFY_SEEDS, Experiment, Finding, FixEffect, Lab, Verdict
 from rag_dedektifi.metrics import wilson_interval
@@ -68,6 +68,80 @@ def extra_findings(lab: Lab, name: str) -> list[Finding]:
 def _title(finding: Finding) -> str:
     text = " + ".join(ALL_COMPONENTS[c][1] for c in finding.components)
     return {"i": "İ", "ı": "I"}.get(text[0], text[0].upper()) + text[1:]
+
+
+def finding_title(finding: Finding) -> str:
+    """Ekranda gösterilecek ad: kodun iç adı yerine Türkçe açıklama."""
+    fix = f" (düzeltme: {' + '.join(finding.fixes)})" if finding.fixes else ""
+    return _title(finding) + fix
+
+
+def _lower_first(text: str) -> str:
+    """Cümle ortasına girecek metin; Türkçe kurala göre (İ → i, I → ı)."""
+    return {"İ": "i", "I": "ı"}.get(text[0], text[0].lower()) + text[1:]
+
+
+def _summary(
+    lab: Lab,
+    weak: Sequence[tuple[Finding, Verdict]],
+    ready: tuple[str, Sequence[str], Sequence[tuple[Finding, FixEffect, float]]] | None,
+    misses: Sequence[Miss],
+) -> list[str]:
+    """Raporun başı: ne bulundu, önce ne yapılmalı, ne çözülmeden kalıyor.
+
+    Yeni sayı üretmez; aşağıdaki bölümlerin sayılarını tek yerde toplar.
+    """
+    lines = ["## Özet: ne yapmalı?", ""]
+    found = len(lab.found)
+    if weak:
+        biggest, verdict = max(weak, key=lambda pair: pair[1].loss)
+        others = f" Toplam {len(weak)} yazımda kayıp doğrulandı." if len(weak) > 1 else ""
+        lines.append(
+            f"- **En büyük açık:** {_title(biggest)}. Bulunan {found} sorunun ortalama "
+            f"{_number(verdict.loss)} tanesi kayboluyor.{others}"
+        )
+    else:
+        lines.append(f"- **Yazım hataları:** {nothing_found(lab)}")
+    covered: set[tuple[str, ...]] = set()
+    if ready:
+        file, _, results = ready
+        covered = {finding.components for finding, _, _ in results}
+        lost = sum(loss for _, _, loss in results)
+        back = sum(effect.recovered for _, effect, _ in results)
+        clean = results[0][1]
+        harm = (
+            "düzgün yazılmış hiçbir soruyu bozmadı"
+            if not clean.clean_lost
+            else f"düzgün yazılmış {_number(clean.clean_lost)} soruyu bozdu"
+        )
+        lines.append(
+            f"- **Önce bunu yapın:** `dedektif/{file}` dosyasını aramanızdan önce çağırın "
+            f'(aşağıda "Hazır kod"). Ölçümde ortalama {_number(lost)} kaybın '
+            f"{_number(back)} tanesini geri getirdi, {harm}."
+        )
+    elif weak:
+        lines.append("- **Hazır düzeltme:** İşe yaradığı doğrulanan bir düzeltme çıkmadı.")
+    if left := [_title(f) for f, _ in weak if f.components not in covered]:
+        names = "; ".join([left[0], *map(_lower_first, left[1:])])
+        lines.append(
+            f"- **Düzeltmesi olmayanlar:** {names}. Bunlar için elimizde işe yarayan bir "
+            "düzeltme yok."
+        )
+    if misses:
+        groups = {reason: sum(m.reason == reason for m in misses) for reason in REASONS}
+        reason = max(groups, key=lambda r: groups[r])
+        what, advice = REASONS[reason]
+        lines.append(
+            f"- **Yazımdan bağımsız sorun:** Düzgün yazılmış {lab.query_count} sorunun "
+            f"{len(misses)} tanesi de bulunamıyor; yazım düzeltmesi bunu çözmez. En sık görülen "
+            f"({groups[reason]} soru): {_lower_first(what)}. Öneri: {_lower_first(advice)}."
+        )
+    lines += [
+        "- **Değiştirince:** Değişiklikten önce ve sonra `rag-dedektifi diff .` çalıştırın; "
+        "neyin iyileşip neyin bozulduğunu görürsünüz.",
+        "",
+    ]
+    return lines
 
 
 def _number(value: float) -> str:
@@ -185,6 +259,7 @@ def plain_report(
         "ilk 5'te. Aşağıdaki kayıplar bu sorular üzerinden hesaplandı.",
         "",
         *(f"> **Dikkat:** {note}\n" for note in notes),
+        *_summary(lab, weak, ready, misses),
         "## Bulunan açıklar",
         "",
     ]

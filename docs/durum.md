@@ -57,6 +57,7 @@ güncellenir. Sayıların ayrıntısı [sonuclar.md](sonuclar.md), kurallar [yon
 | ÖSYM projesi sınavdan çıktı | Belgeler GitHub'ın sunucularına verilmiyor; engel dolanılmaz | Belgelerin açıkça sunulması |
 | Rapor, düzeltme denenmeyen açığı adıyla yazar | Düzeltme en büyük üç açıkta deneniyor; dördüncüsü çaresiz sanılabiliyordu | Aramaların çok hızlandığı bir düzen: hepsi denenir |
 | `check` yinelenen kimlikte uyarır | Dizine iki kez eklenmiş belge ölçümü sessizce düşürüyordu | – |
+| Rapor "Özet: ne yapmalı?" ile başlar; ekranda iç adlar yerine Türkçe adlar | İlk gerçek kullanıcı denemesinde rapor okunduğu halde asıl sorun ve yapılacak iş anlaşılmadı | İkinci denemede de anlaşılmaması |
 | Başka projelerin zayıflığı adıyla yazılmaz | Önce sahibine haber verilmeli | Sahibinin izni |
 
 ## Bilinen açıklar ve teknik borç
